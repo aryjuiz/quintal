@@ -10,6 +10,7 @@ const config: Config = {
   testEnvironment: "node",
   moduleDirectories: ["node_modules", "<rootDir>"],
   testTimeout: 60000,
+  setupFilesAfterEnv: ["<rootDir>/tests/setup.ts"],
 };
 
 export default createJestConfig(config);

@@ -20,7 +20,3 @@ test("a wrong password never shows up in the error", async () => {
     process.env.DATABASE_URL = original;
   }
 });
-
-afterAll(async () => {
-  await database.getPool().end();
-});

@@ -6,10 +6,6 @@ beforeAll(async () => {
   await orchestrator.clearDatabase();
 });
 
-afterAll(async () => {
-  await database.getPool().end();
-});
-
 test("lists every migration as pending, in order", async () => {
   const pending = await listPendingMigrations();
   expect(pending[0]).toMatch(/^\d+_extensions$/);

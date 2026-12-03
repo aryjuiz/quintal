@@ -4,6 +4,10 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Toda segunda, 6h em São Paulo: avisos e consultas novas valem para o
+  # código que já está no main, mesmo sem commit.
+  schedule:
+    - cron: "0 9 * * 1"
 
 permissions:
   contents: read
@@ -20,3 +24,27 @@ jobs:
       # Falha só em vulnerabilidade alta ou crítica; as moderadas aparecem no
       # log e o Renovate cuida delas.
       - run: npm audit --audit-level=high
+
+  # Análise estática do GitHub (grátis em repositório público). Segue o dado
+  # da entrada até o uso (SQL, HTML, caminhos, redirecionamentos) e também
+  # confere os próprios workflows. Os alertas aparecem na aba Security e
+  # comentados no PR.
+  codeql:
+    name: codeql (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [javascript-typescript, actions]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: /language:${{ matrix.language }}

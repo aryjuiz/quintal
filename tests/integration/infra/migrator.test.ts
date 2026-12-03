@@ -10,14 +10,15 @@ afterAll(async () => {
   await database.getPool().end();
 });
 
-test("lists the extensions migration as pending", async () => {
-  expect(await listPendingMigrations()).toEqual([
-    expect.stringMatching(/^\d+_extensions$/),
-  ]);
+test("lists every migration as pending, in order", async () => {
+  const pending = await listPendingMigrations();
+  expect(pending[0]).toMatch(/^\d+_extensions$/);
+  expect(pending).toEqual([...pending].sort());
 });
 
 test("runs pending migrations only once", async () => {
-  expect(await runPendingMigrations()).toHaveLength(1);
+  const pending = await listPendingMigrations();
+  expect(await runPendingMigrations()).toEqual(pending);
   expect(await runPendingMigrations()).toEqual([]);
   const result = await database.query(
     "SELECT count(*)::int AS total FROM pg_extension WHERE extname = 'unaccent'",

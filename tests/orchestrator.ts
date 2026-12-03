@@ -1,6 +1,9 @@
 import retry from "async-retry";
+import { randomUUID } from "node:crypto";
 import database from "infra/database";
 import { runPendingMigrations } from "infra/migrator";
+import { normalizeEmail } from "models/access";
+import type { Viewer } from "models/session";
 
 /** Só para testes: apaga tudo do banco local. */
 async function clearDatabase(): Promise<void> {
@@ -52,12 +55,87 @@ async function getLastEmail(): Promise<{
   };
 }
 
+/** Só para testes: o primeiro link do texto de um e-mail. */
+function extractMagicLink(text: string): string {
+  const link = text.match(/https?:\/\/\S+/)?.[0];
+  if (!link) throw new Error("Nenhum link no e-mail.");
+  return link;
+}
+
+/** Só para testes: cria uma pessoa direto no banco, sem passar pelo link. */
+async function createUser(input: {
+  email: string;
+  name?: string;
+}): Promise<Viewer> {
+  const result = await database.query({
+    text: `INSERT INTO users (id, email, name, role)
+           VALUES ($1, $2, $3, 'member')
+           RETURNING id, email, name, role`,
+    values: [
+      randomUUID(),
+      normalizeEmail(input.email),
+      input.name ?? "Pessoa de teste",
+    ],
+  });
+  return result.rows[0] as Viewer;
+}
+
+const ORIGIN = "http://localhost:3000";
+const AUTH = `${ORIGIN}/api/auth`;
+let fakeIp = 0;
+
+/** Um IP diferente por chamada, para o limite de tentativas não atrapalhar. */
+function nextFakeIp(): string {
+  fakeIp += 1;
+  return `10.250.${Math.floor(fakeIp / 250) % 250}.${(fakeIp % 250) + 1}`;
+}
+
+/**
+ * Só para testes: entra pelo link mágico de verdade (pede, lê no Mailpit e
+ * abre) e devolve o par `quintal.session_token=...` para o cabeçalho cookie.
+ */
+async function signInAs(
+  email: string,
+): Promise<{ cookie: string; userId: string }> {
+  await deleteAllEmails();
+  const ip = nextFakeIp();
+  const asked = await fetch(`${AUTH}/sign-in/magic-link`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "x-forwarded-for": ip,
+      origin: ORIGIN, // como um navegador; sem ele o Better Auth recusa
+    },
+    body: JSON.stringify({ email, callbackURL: "/diario" }),
+  });
+  if (asked.status !== 200) throw new Error(`sign-in ${asked.status}`);
+  const message = await getLastEmail();
+  if (!message) throw new Error("O link não chegou.");
+  const verify = await fetch(extractMagicLink(message.text), {
+    redirect: "manual",
+    headers: { "x-forwarded-for": ip },
+  });
+  const cookie = verify.headers
+    .getSetCookie()
+    .map((header) => header.split(";")[0])
+    .find((pair) => pair.startsWith("quintal.session_token="));
+  if (!cookie) throw new Error(`Sem cookie de sessão (${verify.status}).`);
+  const user = await database.query({
+    text: "SELECT id FROM users WHERE email = $1",
+    values: [normalizeEmail(email)],
+  });
+  return { cookie, userId: user.rows[0].id };
+}
+
 const orchestrator = {
   waitForAllServices,
   deleteAllEmails,
   getLastEmail,
   clearDatabase,
   runPendingMigrations,
+  extractMagicLink,
+  createUser,
+  signInAs,
 };
 
 export default orchestrator;

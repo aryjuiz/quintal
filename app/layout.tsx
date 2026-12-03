@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Figtree, Literata } from "next/font/google";
+import { cookies } from "next/headers";
+import { parseTheme, THEME_COOKIE } from "lib/theme";
 import "design/tokens.css";
 import "./globals.css";
 
@@ -21,11 +23,17 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  // Sem escolha, o modo segue o sistema pelo light-dark() dos tokens.
+  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
   return (
-    <html lang="pt-BR" className={`${literata.variable} ${figtree.variable}`}>
+    <html
+      lang="pt-BR"
+      className={`${literata.variable} ${figtree.variable}`}
+      data-theme={theme === "system" ? undefined : theme}
+    >
       <body>{children}</body>
     </html>
   );

@@ -30,3 +30,19 @@
   line-height: var(--leading-read);
   text-wrap: pretty;
 }
+
+.actions {
+  margin: var(--space-5) 0 0;
+}
+
+.enter {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  text-decoration: none;
+}

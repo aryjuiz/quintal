@@ -45,10 +45,20 @@ export function getPool(): Pool {
   return pool;
 }
 
+/** Fecha o Pool deste processo, se houver. Os testes chamam ao fim de cada arquivo. */
+export async function closePool(): Promise<void> {
+  if (!pool) return;
+  const current = pool;
+  pool = undefined;
+  await current.end();
+}
+
 /** Repassa o erro original e não escreve nada no console. */
 export async function query<R extends QueryResultRow = QueryResultRow>(
   input: string | QueryConfig,
+  values?: unknown[],
 ): Promise<QueryResult<R>> {
+  if (typeof input === "string") return getPool().query<R>(input, values);
   return getPool().query<R>(input);
 }
 
@@ -78,6 +88,6 @@ export async function withTransaction<T>(
   }
 }
 
-const database = { query, getNewClient, withTransaction, getPool };
+const database = { query, getNewClient, withTransaction, getPool, closePool };
 
 export default database;

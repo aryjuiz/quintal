@@ -22,6 +22,9 @@ const TEXT_PAIRS: [string, string][] = [
   ["--aud-select-ink", "--aud-select-bg"],
   ["--aud-community-ink", "--aud-community-bg"],
   ["--aud-link-ink", "--aud-link-bg"],
+  ["--face-a-ink", "--face-a-bg"],
+  ["--face-b-ink", "--face-b-bg"],
+  ["--face-c-ink", "--face-c-bg"],
 ];
 const NON_TEXT_PAIRS: [string, string][] = [
   ["--mosaic-filled", "--surface"],

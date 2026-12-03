@@ -6,3 +6,10 @@ services:
       - ../.env.development
     ports:
       - "5433:5432"
+
+  mailpit:
+    container_name: quintal-mailpit
+    image: axllent/mailpit:latest
+    ports:
+      - "1025:1025"
+      - "8025:8025"

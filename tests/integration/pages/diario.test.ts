@@ -1,0 +1,38 @@
+import { createMoment } from "models/moment";
+import orchestrator from "tests/orchestrator";
+
+let cookie: string;
+let viewer: Awaited<ReturnType<typeof orchestrator.createUser>>;
+const diary = async () =>
+  (await fetch("http://localhost:3000/diario", { headers: { cookie } })).text();
+
+beforeAll(async () => {
+  await orchestrator.waitForAllServices();
+  await orchestrator.clearDatabase();
+  await orchestrator.runPendingMigrations();
+  viewer = await orchestrator.createUser({
+    email: "ana@quintal.local",
+    name: "Ana",
+  });
+  await orchestrator.grantAllConsents(viewer.id);
+  ({ cookie } = await orchestrator.signInAs("ana@quintal.local"));
+});
+
+test("an empty diary welcomes instead of asking to follow people", async () => {
+  const html = await diary();
+  expect(html).toContain("Tudo aqui é privado.");
+  expect(html).toContain("Escrever meu primeiro momento");
+});
+
+test("moments show escaped, under Hoje, marked Só eu", async () => {
+  await createMoment(viewer, {
+    kind: "thought",
+    body: '<script>alert(1)</script><img src=x onerror="alert(2)">',
+  });
+  const html = await diary();
+  expect(html).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
+  expect(html).not.toContain("<script>alert(1)</script>");
+  expect(html).not.toContain('onerror="alert(2)"');
+  expect(html).toContain("Hoje");
+  expect(html).toContain("Só eu");
+});

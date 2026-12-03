@@ -33,6 +33,8 @@ export const auth = betterAuth({
   secret: process.env.BETTER_AUTH_SECRET,
   baseURL: process.env.BETTER_AUTH_URL,
   telemetry: { enabled: false },
+  // O perfil muda só por updateProfile, que valida nome, título e bio.
+  disabledPaths: ["/update-user"],
   logger: {
     log(level, message, ...args: unknown[]) {
       const fields = { source: "better-auth", detail: sanitize(message) };

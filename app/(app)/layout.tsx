@@ -1,12 +1,9 @@
-import { redirect } from "next/navigation";
-import { missingConsents } from "models/consent";
-import { requireViewer } from "models/session";
+import { requireConsentedViewer } from "models/session";
 
-/** O diário só abre com sessão e com todos os consentimentos da versão atual. */
+/** Primeira barreira; cada página e action do diário repete a checagem. */
 export default async function AppLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const viewer = await requireViewer();
-  if ((await missingConsents(viewer.id)).length > 0) redirect("/boas-vindas");
+  await requireConsentedViewer();
   return children;
 }

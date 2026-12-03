@@ -17,7 +17,12 @@ export function ArteBiblioteca() {
     <span className={`${styles.art} ${styles.artBooks}`} aria-hidden="true">
       {books.slice(0, 4).map((book) => (
         <span key={book.id} className={styles.miniBook}>
-          <Foto src={coverUrl(book.coverId, "M")} width={60} height={90} />
+          <Foto
+            src={coverUrl(book.coverId, "M")}
+            width={60}
+            height={90}
+            eager
+          />
         </span>
       ))}
     </span>
@@ -29,7 +34,12 @@ export function ArteLocadora() {
     <span className={`${styles.art} ${styles.artFilms}`} aria-hidden="true">
       {films.slice(0, 3).map((film) => (
         <span key={film.id} className={styles.miniTape}>
-          <Foto src={wikipediaPtFileUrl(film.poster)} width={60} height={96} />
+          <Foto
+            src={wikipediaPtFileUrl(film.poster)}
+            width={60}
+            height={96}
+            eager
+          />
         </span>
       ))}
     </span>
@@ -46,6 +56,7 @@ export function ArteDiscoteca() {
           src={itunesArtworkUrl(album.artwork, 200)}
           width={200}
           height={200}
+          eager
         />
       </span>
     </span>
@@ -65,6 +76,7 @@ export function ArteVaral() {
             src={commonsThumbUrl(photo.file, 120)}
             width={120}
             height={120}
+            eager
           />
         </span>
       ))}

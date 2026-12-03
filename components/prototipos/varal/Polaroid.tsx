@@ -11,9 +11,11 @@ import styles from "./varal.module.css";
 export function PolaroidFace({
   photo,
   width,
+  eager = width > 500,
 }: {
   photo: Photo;
   width: number;
+  eager?: boolean;
 }) {
   return (
     <>
@@ -22,7 +24,7 @@ export function PolaroidFace({
         src={commonsThumbUrl(photo.file, width)}
         width={width}
         height={width}
-        eager={width > 500}
+        eager={eager}
       />
       <span className={styles.caption}>
         {photo.caption}
@@ -39,10 +41,12 @@ export function PolaroidFace({
 export default function Polaroid({
   photo,
   drop,
+  eager,
   onOpen,
 }: {
   photo: Photo;
   drop: number;
+  eager: boolean;
   onOpen: (photo: Photo) => void;
 }) {
   return (
@@ -67,7 +71,7 @@ export default function Polaroid({
           whileTap={{ scale: 0.96, rotate: -2 }}
           transition={springSoft}
         >
-          <PolaroidFace photo={photo} width={330} />
+          <PolaroidFace photo={photo} width={330} eager={eager} />
         </motion.button>
       </span>
     </li>

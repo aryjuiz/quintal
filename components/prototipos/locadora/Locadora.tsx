@@ -78,12 +78,13 @@ export default function Locadora() {
         />
         <p className={styles.hint}>Toque numa fita para virar e ler o verso.</p>
 
-        <main>
+        <main id="conteudo">
           <ol className={styles.wall} aria-label="Filmes que você viu">
-            {films.map((film) => (
+            {films.map((film, index) => (
               <Fita
                 key={film.id}
                 film={film}
+                eager={index < 4}
                 flipped={flipped === film.id}
                 onFlip={setFlipped}
                 onOpen={setOpen}

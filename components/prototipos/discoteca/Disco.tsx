@@ -39,11 +39,13 @@ export function Vinil({
 /** Capa de disco na prateleira: tocar tira o vinil da capa e ele gira. */
 export default function Disco({
   album,
+  eager,
   playing,
   paused,
   onToggle,
 }: {
   album: Album;
+  eager: boolean;
   playing: boolean;
   paused: boolean;
   onToggle: (id: string) => void;
@@ -56,6 +58,7 @@ export default function Disco({
         aria-pressed={playing}
         aria-label={`${album.title}, ${album.artist}. Pôr na vitrola`}
         onClick={() => onToggle(album.id)}
+        whileHover={{ y: -4 }}
         whileTap={{ scale: 0.97 }}
         transition={spring}
       >
@@ -78,6 +81,7 @@ export default function Disco({
             src={itunesArtworkUrl(album.artwork, 600)}
             width={600}
             height={600}
+            eager={eager}
           />
         </motion.span>
       </motion.button>

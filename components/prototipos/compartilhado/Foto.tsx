@@ -1,3 +1,5 @@
+import { preconnect } from "react-dom";
+
 /**
  * Imagem remota dos protótipos (capas, pôsteres, fotos). O <img> simples
  * evita configurar o otimizador do next/image para domínios de terceiros
@@ -18,6 +20,8 @@ export default function Foto({
   alt?: string;
   eager?: boolean;
 }) {
+  // Abre a conexão com o servidor das imagens cedo (o React junta as repetidas).
+  preconnect(new URL(src).origin);
   return (
     // eslint-disable-next-line @next/next/no-img-element -- protótipo: imagens direto da fonte, com crédito na tela
     <img
@@ -27,6 +31,7 @@ export default function Foto({
       width={width}
       height={height}
       loading={eager ? "eager" : "lazy"}
+      fetchPriority={eager ? "high" : "auto"}
       decoding="async"
       draggable={false}
     />

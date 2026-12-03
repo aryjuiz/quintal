@@ -16,10 +16,12 @@ const SAG = 26;
 function Corda({
   items,
   label,
+  eager,
   onOpen,
 }: {
   items: Photo[];
   label: string;
+  eager: boolean;
   onOpen: (photo: Photo) => void;
 }) {
   return (
@@ -40,6 +42,7 @@ function Corda({
               key={photo.id}
               photo={photo}
               drop={ropeDrop(index, items.length, SAG)}
+              eager={eager}
               onOpen={onOpen}
             />
           ))}
@@ -64,15 +67,17 @@ export default function Varal() {
             </IconButton>
           }
         />
-        <main className={styles.lines}>
+        <main id="conteudo" className={styles.lines}>
           <Corda
             items={photos.slice(0, half)}
             label="Fotos deste ano"
+            eager
             onOpen={setOpen}
           />
           <Corda
             items={photos.slice(half)}
             label="Fotos de antes"
+            eager={false}
             onOpen={setOpen}
           />
           <p className={styles.end}>

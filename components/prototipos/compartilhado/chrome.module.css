@@ -103,3 +103,22 @@
   color: var(--pill-ink);
   font-weight: 600;
 }
+
+/* Pular para o conteúdo: aparece só com o foco do teclado. */
+.skip {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 30;
+  padding: 10px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  translate: 0 -200%;
+}
+
+.skip:focus-visible {
+  translate: 0 0;
+}

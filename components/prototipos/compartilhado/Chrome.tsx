@@ -17,6 +17,9 @@ export function RoomBar({
 }) {
   return (
     <header className={styles.bar}>
+      <a className={styles.skip} href="#conteudo">
+        Pular para o conteúdo
+      </a>
       <Link
         className={styles.iconBtn}
         href="/prototipos/comodos"

@@ -86,12 +86,13 @@ export default function Discoteca() {
           Toque num disco para tirar da capa e pôr na vitrola.
         </p>
 
-        <main>
+        <main id="conteudo">
           <ol className={styles.crate} aria-label="Discos que você ouviu">
-            {albums.map((album) => (
+            {albums.map((album, index) => (
               <Disco
                 key={album.id}
                 album={album}
+                eager={index < 4}
                 playing={album.id === playingId}
                 paused={paused}
                 onToggle={toggle}

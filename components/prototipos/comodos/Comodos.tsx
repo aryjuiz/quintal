@@ -77,7 +77,7 @@ export default function Comodos() {
           </div>
         </header>
 
-        <main>
+        <main id="conteudo">
           <nav aria-label="Cômodos">
             <ul className={styles.doors}>
               {portas.map((porta, index) => (

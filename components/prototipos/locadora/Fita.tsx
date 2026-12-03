@@ -21,11 +21,13 @@ import styles from "./locadora.module.css";
  */
 export default function Fita({
   film,
+  eager,
   flipped,
   onFlip,
   onOpen,
 }: {
   film: Film;
+  eager: boolean;
   flipped: boolean;
   onFlip: (id: string | null) => void;
   onOpen: (film: Film) => void;
@@ -69,6 +71,7 @@ export default function Fita({
               src={wikipediaPtFileUrl(film.poster)}
               width={340}
               height={500}
+              eager={eager}
             />
             <span className={styles.band} aria-hidden="true">
               Quintal Vídeo

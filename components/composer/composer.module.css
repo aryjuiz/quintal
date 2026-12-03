@@ -89,9 +89,10 @@
 }
 
 .kind {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  min-height: 38px;
+  min-height: var(--target-min);
   padding: 0 var(--space-3);
   border-radius: var(--radius-pill);
   color: var(--ink-muted);

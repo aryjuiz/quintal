@@ -1,0 +1,68 @@
+/* Espaço para a barra inferior não cobrir o fim da página. */
+.withNav {
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}
+
+.nav {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 7rem));
+  justify-content: center;
+  padding: var(--space-1) var(--space-2)
+    calc(var(--space-3) + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.nav a {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  border-radius: var(--radius-sm);
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  text-decoration: none;
+  transition: color var(--dur-out) var(--ease-soft);
+}
+
+.nav a[aria-current="page"] {
+  color: var(--accent-strong);
+  font-weight: 600;
+}
+
+.nav .write {
+  color: var(--accent-strong);
+  font-weight: 500;
+}
+
+.bubble {
+  display: grid;
+  place-content: center;
+  width: 46px;
+  height: 46px;
+  margin-top: -18px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: var(--shadow-float);
+  color: var(--accent-ink);
+  transition: transform var(--dur-out) var(--ease-soft);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav a:not(.write):hover {
+    color: var(--ink);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .write:hover .bubble {
+    transform: translateY(-2px);
+  }
+}

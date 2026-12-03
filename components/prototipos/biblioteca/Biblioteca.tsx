@@ -351,7 +351,7 @@ export default function Biblioteca() {
         <header className={styles.bar}>
           <a
             className={styles.iconBtn}
-            href="#"
+            href="/prototipos/comodos"
             aria-label="Voltar aos cômodos"
           >
             <CaretLeft size={22} weight="bold" />

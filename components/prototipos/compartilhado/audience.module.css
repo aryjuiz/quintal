@@ -1,0 +1,20 @@
+.badge {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 5px 12px 5px 10px;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.private {
+  background: var(--aud-private-bg);
+  color: var(--aud-private-ink);
+}
+
+.circle {
+  background: var(--aud-circle-bg);
+  color: var(--aud-circle-ink);
+}

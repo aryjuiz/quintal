@@ -19,7 +19,7 @@ export type DatabaseConfig = {
  * ambiente em mensagens de erro (o clone-tabnews imprimia a senha; aqui não).
  */
 export function getDatabaseConfig(
-  env: NodeJS.ProcessEnv = process.env,
+  env: Record<string, string | undefined> = process.env,
 ): DatabaseConfig {
   const connectionString = env.DATABASE_URL;
   if (!connectionString) {
@@ -41,9 +41,6 @@ export function getPool(): Pool {
   if (!pool) {
     pool = new Pool(getDatabaseConfig());
     if (process.env.VERCEL === "1") attachDatabasePool(pool);
-    pool.on("end", () => {
-      pool = undefined;
-    });
   }
   return pool;
 }

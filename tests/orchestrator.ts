@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import database from "infra/database";
 import { runPendingMigrations } from "infra/migrator";
 import { normalizeEmail } from "models/access";
+import { grantConsents, REQUIRED_CONSENTS } from "models/consent";
 import type { Viewer } from "models/session";
 
 /** Só para testes: apaga tudo do banco local. */
@@ -129,6 +130,11 @@ async function signInAs(
   return { cookie, userId: user.rows[0].id };
 }
 
+/** Só para testes: aceita todos os consentimentos da versão atual. */
+async function grantAllConsents(userId: string): Promise<void> {
+  await grantConsents(userId, [...REQUIRED_CONSENTS]);
+}
+
 const orchestrator = {
   waitForAllServices,
   deleteAllEmails,
@@ -138,6 +144,7 @@ const orchestrator = {
   extractMagicLink,
   createUser,
   signInAs,
+  grantAllConsents,
 };
 
 export default orchestrator;

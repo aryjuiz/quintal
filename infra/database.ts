@@ -48,7 +48,9 @@ export function getPool(): Pool {
 /** Repassa o erro original e não escreve nada no console. */
 export async function query<R extends QueryResultRow = QueryResultRow>(
   input: string | QueryConfig,
+  values?: unknown[],
 ): Promise<QueryResult<R>> {
+  if (typeof input === "string") return getPool().query<R>(input, values);
   return getPool().query<R>(input);
 }
 

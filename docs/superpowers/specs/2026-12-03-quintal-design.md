@@ -37,7 +37,7 @@ Escalar é um caminho possível, não uma meta agora.
    - Meu círculo;
    - Círculo, exceto…;
    - Só com… (pessoas escolhidas);
-   - em "mais": uma comunidade ou um link secreto.
+   - um link secreto, num link discreto. Comunidade não entra aqui: tem página própria.
 
    A leitura é assimétrica: ler alguém não dá a essa pessoa acesso a você (modelo Dreamwidth).
 2. **Diário de gosto completo.** Filmes, séries, livros, músicas e viagens viram cartões com capa, nota em ½ estrela, status (vi/li/ouvi/quero, revi/reli) e o que você achou. O perfil tem abas e filtros por tipo.
@@ -173,7 +173,7 @@ O princípio: saber exatamente quem vai ler, sem pressa e sem plateia de estranh
 - Ampliar a plateia pede confirmação, compartilhar tem "desfazer" e o histórico de compartilhamento mostra quem recebeu o quê. Como a vontade de manter algo compartilhado cai com o tempo (Ayalon & Toch), dá para fechar momentos antigos em lote.
 
 **Sem pressão**
-- Sem streaks: quebrar uma sequência desmotiva (Silverman & Barasch) e pular um dia não atrapalha o hábito (Lally). No lugar, um **calendário-mosaico** dos dias com momentos, sem contador e sem destacar falhas.
+- Sem streaks: quebrar uma sequência desmotiva (Silverman & Barasch) e pular um dia não atrapalha o hábito (Lally). No lugar, um calendário só para navegar ("Voltar a um dia"), aberto por um ícone, sem contador e sem marca de dia vazio.
 - Sem números no diário e no círculo; reações só o autor vê.
 - "Novidades do círculo" cronológico e finito, terminando em "você está em dia" (Guess, 2023), mais a página-diário de cada pessoa, no estilo blog.
 - Notificações desligadas por padrão. Há um resumo diário ou semanal opcional e aviso imediato só para respostas a você: agrupar ajuda, e zero absoluto aumenta o medo de ficar de fora (Fitz, 2019).
@@ -195,6 +195,16 @@ O princípio: saber exatamente quem vai ler, sem pressa e sem plateia de estranh
 - PWA: no Android (75–79% dos celulares no Brasil), receber pelo menu "compartilhar"; no iPhone, colar ou enviar arquivo, e push só depois de instalar na Tela de Início.
 - Exportação em formatos abertos (Markdown, JSON e fotos), no espírito POSSE: o diário é seu.
 
+## Ajustes de design depois da aprovação (03/12/2026)
+Vieram da revisão das telas de exemplo (`design/mockups/index.html`) e valem sobre o que estiver diferente acima.
+- **Dois modos com nome:** Café (claro), para ler e escrever com calma, e Vinho (escuro), para filmes e conversas. A marca muda junto: no Café o Q é uma xícara vista de cima, com vapor; no Vinho o t é uma taça. Os textos também mudam de tom ("Puxa uma cadeira." / "Serve uma taça."; "O café pode esfriar." / "Saideira por hoje.").
+- **Identidade:** marrom-café e creme de leite (`--brand`, `--brand-soft`), textura leve de papel e o anel de xícara como detalhe. Datas como margem de caderno, pequenas e discretas.
+- **Perfil pessoal:** foto (iniciais e cor até as fotos chegarem), nome, título do diário, bio de até 160 caracteres, capa e "Agora" (ouvindo, lendo, viu por último), com plateia própria e "Ver como…".
+- **"Seus dias" virou "Voltar a um dia":** saiu da tela inicial e do perfil; é um ícone de calendário que abre o mês para ir direto a um dia, sem rolar. Dias vazios não ganham nenhuma marca.
+- **"Quem pode ler?" com três escolhas:** Só eu, Círculo ou Escolher (tocar nos rostos para pôr ou tirar alguém). Uma frase diz quem vai ler e há um único botão, "Guardar". Por baixo, continuam as concessões allow/deny.
+- **Comunidade com página própria**, como no TabNews: você entra, lê e posta direto ali ("Postar aqui"), com ordem por Relevantes, Recentes ou Melhores notas. O post continua sendo um momento seu, com a concessão para aquela comunidade.
+- **Música com capa do álbum**, como livros e filmes, no diário, no composer e no "Agora".
+
 ## Engajamento estilo TabCoins (confirmado)
 - **Onde vale:** só dentro de cada comunidade. Diário e círculo continuam sem números, e não existe ranking global.
 - **O que rende pontos:**
@@ -214,7 +224,7 @@ Tamanho relativo (P, M, G) do trabalho de código e de revisão. Cada milestone 
 | # | Entrega | Pronto quando | Tamanho |
 |---|---|---|---|
 | M0 Fundação | Repo, Next 16 + TS, Docker Postgres, migrations, Jest, CI, deploy (Vercel + Neon), `/api/v1/status`, 3 telas de exemplo do visual + tokens de design | CI verde e preview no ar | P |
-| M1 Meu diário | Login por link mágico (só você), consentimento LGPD, composer com atalhos, pensamentos e ideias, data retroativa, linha do tempo, calendário-mosaico, busca em português, música do momento, estado vazio, exportar e excluir conta | 1 semana de uso real | M |
+| M1 Meu diário | Login por link mágico (só você), consentimento LGPD, composer com atalhos, pensamentos e ideias, data retroativa, linha do tempo, "Voltar a um dia", perfil (nome, título do diário, bio), modos Café e Vinho, busca em português, música do momento, estado vazio, exportar e excluir conta | 1 semana de uso real | M |
 | M2 Cartões de gosto | TMDB, Open Library e iTunes; nota, status (inclusive revi/reli), lista "quero", abas e filtros no perfil | 2 semanas registrando o que vê, lê e ouve | M |
 | M3 Círculo | Domínio próprio, passkeys e convites com cota; seletor de plateia com "exceto" e "só com"; confirmação com rostos; "Ver como"; novidades finitas e página-diário; link secreto com prévia neutra; reações, respostas, comentários com escopo e "guardar"; histórico e recolhimento em lote; resumo opcional; matriz de testes completa | 3–5 pessoas usando por 2–4 semanas, zero vazamentos | G |
 | M4 Fotos e lugares | R2 sem GPS, lugares com precisão, dicas de viagem, mapa só seu, clima | Uma viagem compartilhada; teste de EXIF passa | M |

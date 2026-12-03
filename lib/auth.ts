@@ -34,9 +34,11 @@ export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL,
   telemetry: { enabled: false },
   logger: {
-    log(level, message) {
+    log(level, message, ...args: unknown[]) {
       const fields = { source: "better-auth", detail: sanitize(message) };
-      if (level === "error") logger.error("auth.error", undefined, fields);
+      // O logger guarda só nome e código do erro, nunca a mensagem.
+      const error = args.find((arg) => arg instanceof Error) ?? args[0];
+      if (level === "error") logger.error("auth.error", error, fields);
       else if (level === "warn") logger.warn("auth.warn", fields);
       else logger.info("auth.info", fields);
     },
@@ -130,6 +132,7 @@ export const auth = betterAuth({
       async sendMagicLink({ email, url, token }, ctx) {
         if (!(await canReceiveMagicLink(email))) {
           // Mesma resposta para quem não tem acesso, e sem guardar o e-mail.
+          // Depende de storeToken "plain" (o padrão); um teste protege isso.
           await ctx?.context.internalAdapter.deleteVerificationByIdentifier(
             `magic-link:${token}`,
           );

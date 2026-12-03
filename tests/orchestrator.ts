@@ -82,7 +82,9 @@ async function createUser(input: {
 
 const ORIGIN = "http://localhost:3000";
 const AUTH = `${ORIGIN}/api/auth`;
-let fakeIp = 0;
+// Começa num ponto aleatório para arquivos de teste diferentes não repetirem
+// o mesmo IP dentro de um minuto.
+let fakeIp = Math.floor(Math.random() * 60000);
 
 /** Um IP diferente por chamada, para o limite de tentativas não atrapalhar. */
 function nextFakeIp(): string {

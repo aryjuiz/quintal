@@ -2,11 +2,21 @@
 
 import { redirect } from "next/navigation";
 import { ValidationError } from "infra/errors";
-import { grantConsents, REQUIRED_CONSENTS } from "models/consent";
+import {
+  grantConsents,
+  REQUIRED_CONSENTS,
+  type ConsentKind,
+} from "models/consent";
 import { updateProfile } from "models/profile";
 import { requireViewer } from "models/session";
 
-export type WelcomeState = { ok: boolean; message?: string };
+/** O que a pessoa enviou volta junto, para o formulário não se apagar. */
+export type WelcomeState = {
+  ok: boolean;
+  message?: string;
+  name?: string;
+  checked?: ConsentKind[];
+};
 
 /**
  * Valida tudo no servidor: as três caixas, uma a uma, e o nome. Só então
@@ -17,18 +27,24 @@ export async function acceptConsentsAction(
   formData: FormData,
 ): Promise<WelcomeState> {
   const viewer = await requireViewer();
-  if (!REQUIRED_CONSENTS.every((kind) => formData.get(kind) === "on")) {
+  const rawName = formData.get("name");
+  const name = typeof rawName === "string" ? rawName : "";
+  const checked = REQUIRED_CONSENTS.filter(
+    (kind) => formData.get(kind) === "on",
+  );
+  if (checked.length !== REQUIRED_CONSENTS.length) {
     return {
       ok: false,
       message: "Para usar o Quintal, marque as três caixas.",
+      name,
+      checked,
     };
   }
-  const name = formData.get("name");
   try {
-    await updateProfile(viewer, { name: typeof name === "string" ? name : "" });
+    await updateProfile(viewer, { name });
   } catch (error) {
     if (error instanceof ValidationError) {
-      return { ok: false, message: error.message };
+      return { ok: false, message: error.message, name, checked };
     }
     throw error;
   }

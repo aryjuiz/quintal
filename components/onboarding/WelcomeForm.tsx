@@ -7,6 +7,7 @@ import {
   type WelcomeState,
 } from "app/(onboarding)/boas-vindas/actions";
 import styles from "components/form.module.css";
+import type { ConsentKind } from "models/consent";
 import welcome from "./welcome.module.css";
 
 const initialState: WelcomeState = { ok: true };
@@ -17,6 +18,9 @@ export function WelcomeForm({ defaultName }: { defaultName: string }) {
     acceptConsentsAction,
     initialState,
   );
+
+  const isChecked = (kind: ConsentKind) =>
+    state.checked?.includes(kind) ?? false;
 
   return (
     <form className={styles.form} action={formAction}>
@@ -31,7 +35,7 @@ export function WelcomeForm({ defaultName }: { defaultName: string }) {
           type="text"
           autoComplete="nickname"
           maxLength={60}
-          defaultValue={defaultName}
+          defaultValue={state.name ?? defaultName}
           required
         />
       </div>
@@ -39,11 +43,19 @@ export function WelcomeForm({ defaultName }: { defaultName: string }) {
       <fieldset className={styles.checks}>
         <legend className={welcome.legend}>Para usar o Quintal</legend>
         <label className={styles.check}>
-          <input type="checkbox" name="age_18" />
+          <input
+            type="checkbox"
+            name="age_18"
+            defaultChecked={isChecked("age_18")}
+          />
           <span>Tenho 18 anos ou mais.</span>
         </label>
         <label className={styles.check}>
-          <input type="checkbox" name="terms" />
+          <input
+            type="checkbox"
+            name="terms"
+            defaultChecked={isChecked("terms")}
+          />
           <span>
             Li e aceito os{" "}
             <Link href="/termos" target="_blank">
@@ -53,7 +65,11 @@ export function WelcomeForm({ defaultName }: { defaultName: string }) {
           </span>
         </label>
         <label className={styles.check}>
-          <input type="checkbox" name="sensitive_data" />
+          <input
+            type="checkbox"
+            name="sensitive_data"
+            defaultChecked={isChecked("sensitive_data")}
+          />
           <span>
             Autorizo o Quintal a guardar o que eu escrever aqui, que pode
             incluir dados sensíveis sobre mim (como saúde, crenças ou vida

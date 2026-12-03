@@ -77,3 +77,16 @@ Imports pela raiz (`import database from "infra/database"`). Estrutura: `app/` (
 7. **Resend sem domínio verificado** só entrega para o e-mail do dono da conta (por isso o domínio entra antes da M3).
 8. **O GitHub exige o escopo `workflow`** para enviar arquivos de `.github/workflows`; o login do `gh` precisa dele.
 9. **Prints de referência** (`design/referencias/*`) ficam fora do repositório público: direito de imagem e dados de terceiros.
+10. **Node 26 no shell, worktree sem `node_modules`**: o terminal abre em Node 26; rode `nvm use && npm ci` antes de lint, typecheck ou Jest. O `npm ci` (npm 11) bloqueia os install scripts de `esbuild`, `fsevents` e `@parcel/watcher`, e `tsx` e `next dev` funcionam assim mesmo.
+11. **`npm test -- <caminhos>` não filtra**: o script sobe o `next dev` e o Jest roda tudo.
+12. **Trocar o `.env.development` recria o Postgres**: o `compose.yaml` usa o arquivo como `env_file`, e o `docker compose up -d` recria o container. Sem volume, os dados de dev somem.
+13. **ESLint (flat config) não lê o `.gitignore`**: pastas geradas (como `coverage/`) vão nos `globalIgnores` do `eslint.config.mjs`.
+14. **A cobertura não enxerga as rotas de `app/`**: elas rodam no processo do `next dev`. Para medir, teste o handler importado além do teste por HTTP.
+15. **Neon com `sslmode=require` gera aviso a cada conexão** no `pg` 8.23. Use `sslmode=verify-full` nas variáveis da Vercel.
+16. **O `fetch` do Node não manda `Origin`** e o Better Auth recusa (403 `MISSING_OR_NULL_ORIGIN`). Os testes mandam `origin`, como um navegador; não afrouxe o CSRF.
+17. **iTunes Search API**: não acha filmes (pôster de filme vem do TMDB, que pede chave) e limita cerca de 20 pedidos por minuto, respondendo com corpo vazio quando passa.
+18. **Wikimedia só serve miniaturas em degraus** (250, 330, 500, 960, 1280 px); arredonde para cima. Pôster da Wikipédia é de uso restrito: só em protótipo.
+19. **Nome de arquivo com acento quebra o preload** de imagem com `fetchPriority="high"` (codificação dupla no cabeçalho `Link`). Codifique o nome com `encodeURIComponent`.
+20. **O atributo `height` do `<img>` vence o `aspect-ratio`** do CSS: use `height: auto` quando o quadro vier da proporção.
+21. **O `click` do Playwright espera o elemento parar**: em elementos animados, teste com foco + Enter ou com movimento reduzido.
+22. **O modo estrito roda os efeitos duas vezes**: devolva o foco de um diálogo de forma síncrona, nunca com `requestAnimationFrame` na limpeza.

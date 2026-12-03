@@ -1,0 +1,22 @@
+name: Segurança
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+      # Falha só em vulnerabilidade alta ou crítica; as moderadas aparecem no
+      # log e o Renovate cuida delas.
+      - run: npm audit --audit-level=high

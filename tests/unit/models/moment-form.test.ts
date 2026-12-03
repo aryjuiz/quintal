@@ -88,3 +88,31 @@ test("editing without a date keeps the old date and zone together", () => {
   expect(dated.occurredTz).toBe("Asia/Tokyo");
   expect(dated.occurredAt).toEqual(new Date("2026-11-30T23:00:00Z"));
 });
+
+test("editing without a date never changes the precision alone", () => {
+  const edit = momentEditFromForm(
+    formWith({
+      occurred_local: "",
+      occurred_precision: "minute",
+      occurred_tz: "America/Sao_Paulo",
+    }),
+  );
+  expect(edit.occurredAt).toBeUndefined();
+  expect(edit.occurredTz).toBeUndefined();
+  expect(edit.occurredPrecision).toBeUndefined();
+});
+
+test("editing back to now sends date, zone and precision together", () => {
+  const edit = momentEditFromForm(
+    formWith({
+      occurred_local: "2026-12-03T18:30",
+      occurred_precision: "minute",
+      occurred_tz: "America/Sao_Paulo",
+    }),
+  );
+  expect(edit).toMatchObject({
+    occurredAt: new Date("2026-12-03T21:30:00Z"),
+    occurredPrecision: "minute",
+    occurredTz: "America/Sao_Paulo",
+  });
+});

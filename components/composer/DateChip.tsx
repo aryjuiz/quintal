@@ -26,8 +26,10 @@ const PRECISIONS: { value: Precision; label: string }[] = [
  */
 export function useDateChoice(
   tz: string,
-  initial: { local?: string; precision?: Precision } = {},
+  initial: { local?: string; precision?: Precision; editing?: boolean } = {},
 ) {
+  // Ao editar, a data nunca fica vazia: o que se guarda é o que a tela mostra.
+  const editing = initial.editing ?? false;
   const [open, setOpen] = useState(false);
   const [local, setLocal] = useState(initial.local ?? "");
   const [precision, setPrecision] = useState<Precision>(
@@ -39,7 +41,10 @@ export function useDateChoice(
     open,
     local,
     precision,
-    setLocal,
+    setLocal(value: string) {
+      if (editing && value === "") return;
+      setLocal(value);
+    },
     openPanel() {
       if (local === "") setLocal(nowIn(precision));
       setOpen(true);
@@ -52,7 +57,9 @@ export function useDateChoice(
       setLocal(local === "" ? nowIn(next) : reshapeLocalInput(local, next));
     },
     backToNow() {
-      setLocal("");
+      // Novo momento: vazio quer dizer agora. Editar: um agora explícito, para
+      // data, fuso e precisão chegarem juntos ao servidor.
+      setLocal(editing ? nowIn("minute") : "");
       setPrecision("minute");
       setOpen(false);
     },

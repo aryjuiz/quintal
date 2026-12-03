@@ -51,11 +51,15 @@ export function momentInputFromForm(formData: FormData): MomentInput {
 }
 
 /**
- * Para editar: sem data, o fuso também fica de fora, para updateMoment manter
- * os dois como estavam (trocar só o fuso moveria a hora local).
+ * Para editar: data, fuso e precisão andam juntos. Sem data, os três ficam de
+ * fora e updateMoment mantém os de antes (trocar só o fuso moveria a hora
+ * local; trocar só a precisão arredondaria a data antiga em silêncio).
  */
 export function momentEditFromForm(formData: FormData): MomentInput {
   const input = momentInputFromForm(formData);
-  if (input.occurredAt === undefined) delete input.occurredTz;
+  if (input.occurredAt === undefined) {
+    delete input.occurredTz;
+    delete input.occurredPrecision;
+  }
   return input;
 }

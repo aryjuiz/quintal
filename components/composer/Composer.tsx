@@ -47,6 +47,7 @@ export function Composer({ moment }: { moment?: ComposerMoment }) {
   const date = useDateChoice(tz, {
     local: moment?.local,
     precision: moment?.precision,
+    editing: moment !== undefined,
   });
 
   const changeBody = (text: string) => {

@@ -1,0 +1,79 @@
+# Quintal — guia do projeto para agentes
+
+Este arquivo é a spec viva do projeto: todo agente lê antes de começar. Cada problema descoberto vira uma entrada em **Obstáculos conhecidos**, para a próxima sessão não tropeçar de novo. Regras do Next.js 16 instalado: @AGENTS.md
+
+## O que é
+
+Diário de momentos e gostos em que cada página escolhe quem pode ler. Tudo nasce privado ("Só eu"); a pessoa divide com o círculo, com pessoas escolhidas, com uma comunidade ou por link secreto. Os gostos (livros, filmes, discos, viagens) viram os **Cômodos**: Biblioteca, Locadora, Discoteca e Varal.
+
+- Design aprovado e ajustes: `docs/superpowers/specs/2026-12-03-quintal-design.md` (a autoridade).
+- Planos de execução: `docs/superpowers/plans/` (M0 fundação, M1 meu diário).
+- Telas de referência: `design/mockups/` (index, estantes) e o protótipo `app/prototipos/biblioteca`.
+- Pesquisa completa: fora do repositório, em `~/Documents/Projects/reports/`.
+
+## Papéis (do jeito Extreme Programming)
+
+- **A pessoa dona do projeto decide o quê e o porquê**: escopo, prioridade, visual, o que é aceitável para privacidade. Pergunte quando a decisão é dela.
+- **O agente decide o como**, em passos pequenos, com teste antes do código.
+- **O agente não diz só sim.** Se o pedido superengenheira, fere o design ou abre risco de privacidade, diga e proponha o simples.
+- **Nunca delegado ao agente sem confirmação**: merge no `main`, push em branch dos outros, criar contas ou chaves, mudar quem vê o quê no modelo de autorização, apagar dados.
+
+## Stack e comandos
+
+Next.js 16 (App Router) + TypeScript strict · Postgres 17 (Docker local na porta **5433**, Neon `aws-sa-east-1` em produção) · `pg` + node-pg-migrate (SQL, sem ORM) · Better Auth (M1) · Jest 30 · Vercel `gru1`.
+
+```bash
+nvm use                      # Node 24 (CI e Vercel usam 24)
+npm run dev                  # sobe Postgres, espera, migra e roda o next dev
+npm test                     # Postgres + next dev + Jest, de ponta a ponta
+npm run lint:prettier:check && npm run lint:eslint:check && npm run typecheck
+npm run migrations:create -- nome   # nova migração .sql
+```
+
+Imports pela raiz (`import database from "infra/database"`). Estrutura: `app/` (páginas e `app/api/v1/**`), `models/` (regras, sempre recebendo o `viewer`), `models/authorization/` (o único lugar que decide quem vê o quê), `infra/` (banco, migrações, e-mail, erros), `lib/` (funções puras), `components/`, `tests/unit` e `tests/integration`.
+
+## Regras de trabalho
+
+1. **Commits pequenos e sempre verdes.** Cada commit passa em Prettier, ESLint, typecheck e testes. Nada de "conserto depois".
+2. **Teste antes do código** (RED → GREEN). Um teste que passa antes da implementação existir é um defeito do teste.
+3. **Um branch por frente, PR pequeno, o merge é da pessoa.** Mensagens de commit em pt-BR: `tipo: descrição` e a linha `Co-Authored-By` pedida pela sessão.
+4. **Refatoração contínua.** Nenhum arquivo passa de ~300 linhas sem uma divisão discutida; componente novo em vez de crescer o antigo.
+5. **Segurança é hábito, não fase**: valide entrada nas bordas, use o predicado de visibilidade em toda leitura, 404 (nunca 403) para o que a pessoa não pode ver, logs sem conteúdo de momento, e-mail, token ou termo de busca.
+6. **Documentação na hora**: ao descobrir um obstáculo, escreva-o abaixo (ou no corpo do PR, se outro agente cuida deste arquivo).
+7. **Simples primeiro.** Se a solução precisa de uma máquina de estados de 8 estados, provavelmente cabe em 4.
+
+## Regras do produto que nenhum código pode quebrar
+
+- Tudo nasce "Só eu". Ler alguém não dá acesso a você (leitura assimétrica).
+- Privado inclui metadados: quem não tem acesso não vê datas, contagens nem buracos.
+- Sem streaks, sem números de popularidade no diário e no círculo, sem feed algorítmico; listas terminam ("Você está em dia").
+- Lugar nunca em tempo real; fotos sem EXIF/GPS.
+- Interface em pt-BR, datas com `Intl`, relógio de 24 h, fuso padrão `America/Sao_Paulo`.
+
+## Design
+
+- Tokens únicos em `design/tokens.css` (cores com `light-dark()`: modo **Café** claro, **Vinho** escuro). Nada de cor solta em componente.
+- Fontes: Literata (leitura) e Figtree (interface), via `next/font`. Ícones: Phosphor.
+- WCAG 2.2 AA: texto ≥ 4,5:1 (há teste em `tests/unit/design/contrast.test.ts`), alvos ≥ 44 px, foco visível, tudo para sob movimento reduzido.
+- Movimento com `motion` (molas), reordenar com `@dnd-kit` (toque longo + teclado). Conteúdo real (capas, pôsteres, fotos) em vez de desenho: é o que dá aspecto premium.
+- Conferir telas com o Playwright CLI (`playwright-cli`) em 390 e 1280, nos dois modos, antes de abrir o PR.
+
+## Checklist antes do PR
+
+- [ ] Testes novos cobrem o que mudou (inclui um caso de quem **não** pode ver).
+- [ ] `npm test`, Prettier, ESLint e typecheck verdes.
+- [ ] Nenhum segredo, nome real de terceiro ou dado pessoal no diff.
+- [ ] Telas conferidas com capturas (quando houver interface).
+- [ ] Obstáculos novos anotados.
+
+## Obstáculos conhecidos
+
+1. **node-pg-migrate 9 é só ESM** e o Jest do `next/jest` não carrega a cadeia (glob, jiti). `infra/migrator.ts` chama a CLI num processo separado.
+2. **`tsx` não entende `baseUrl`**: scripts em `infra/scripts/` importam por caminho relativo.
+3. **Docker é o OrbStack** nesta máquina; o Postgres do projeto usa a porta 5433 para não brigar com o clone-tabnews.
+4. **`next dev` 16.5 reescreve `AGENTS.md`**: mantenha-o versionado.
+5. **Capas do Open Library** redirecionam para `archive.org` (use `-L` no curl); algumas edições não têm capa. Edições estrangeiras podem mostrar o título em outra língua.
+6. **Playwright CLI bloqueia `file://`**: sirva a pasta com `python3 -m http.server` ou use o `next dev`.
+7. **Resend sem domínio verificado** só entrega para o e-mail do dono da conta (por isso o domínio entra antes da M3).
+8. **O GitHub exige o escopo `workflow`** para enviar arquivos de `.github/workflows`; o login do `gh` precisa dele.
+9. **Prints de referência** (`design/referencias/*`) ficam fora do repositório público: direito de imagem e dados de terceiros.

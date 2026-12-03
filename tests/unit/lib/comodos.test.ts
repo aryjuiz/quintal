@@ -49,6 +49,12 @@ describe("commonsThumbUrl", () => {
     expect(commonsThumbUrl("a/ab/X.jpg", 9999)).toContain("/1280px-X.jpg");
   });
 
+  test("codifica acentos e parênteses do nome do arquivo", () => {
+    expect(commonsThumbUrl("a/a7/Lençóis_(2018).jpg", 330)).toBe(
+      "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/Len%C3%A7%C3%B3is_%282018%29.jpg/330px-Len%C3%A7%C3%B3is_%282018%29.jpg",
+    );
+  });
+
   test("recusa caminho que não seja hash/hash/arquivo", () => {
     expect(() => commonsThumbUrl("../../etc/passwd", 500)).toThrow();
     expect(() => commonsThumbUrl("X.jpg", 500)).toThrow();

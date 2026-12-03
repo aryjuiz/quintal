@@ -18,20 +18,30 @@ export function itunesArtworkUrl(url: string, size: number): string {
 const COMMONS_STEPS = [250, 330, 500, 960, 1280] as const;
 const FILE_PATH = /^[0-9a-f]\/[0-9a-f]{2}\/[^/]+$/;
 
+// Nome do arquivo sempre codificado (acentos, parênteses): a URL vai para
+// cabeçalhos de preload, que só aceitam ASCII.
+const encodeFileName = (name: string) =>
+  encodeURIComponent(name).replace(
+    /[!'()*]/g,
+    (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`,
+  );
+
 /** Miniatura de um arquivo do Wikimedia Commons ("a/ab/Arquivo.jpg"). */
 export function commonsThumbUrl(path: string, width: number): string {
   if (!FILE_PATH.test(path))
     throw new Error(`Caminho do Commons inválido: ${path}`);
   const step = COMMONS_STEPS.find((value) => value >= width) ?? 1280;
-  const file = path.split("/")[2];
-  return `https://upload.wikimedia.org/wikipedia/commons/thumb/${path}/${step}px-${file}`;
+  const [a, ab, name] = path.split("/");
+  const file = encodeFileName(name);
+  return `https://upload.wikimedia.org/wikipedia/commons/thumb/${a}/${ab}/${file}/${step}px-${file}`;
 }
 
 /** Arquivo local da Wikipédia em português (pôsteres, sem miniatura). */
 export function wikipediaPtFileUrl(path: string): string {
   if (!FILE_PATH.test(path))
     throw new Error(`Caminho da Wikipédia inválido: ${path}`);
-  return `https://upload.wikimedia.org/wikipedia/pt/${path}`;
+  const [a, ab, name] = path.split("/");
+  return `https://upload.wikimedia.org/wikipedia/pt/${a}/${ab}/${encodeFileName(name)}`;
 }
 
 function assertRating(rating: number) {

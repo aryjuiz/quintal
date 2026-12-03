@@ -5,9 +5,11 @@
 > Aprovado em 03/12/2026. Baseado em 3 frentes de pesquisa (mercado, arquitetura e UX aconchegante), nos formulários respondidos e numa revisão de construtor (builder check). As fontes completas estão em `/Users/aryjuiz/Documents/Projects/reports/Rede social diário intimista.md`.
 
 ## Contexto
+
 **Por que existe:** um lugar para guardar momentos (pensamentos, fotos, ideias, dicas de viagem, livros, filmes e músicas) e compartilhá-los **quando e com quem quiser**. É o oposto do Instagram: mais caderno do que vitrine.
 
 Objetivos da fase 1:
+
 1. Ser seu diário de uso diário.
 2. Ser dividido com um círculo de até ~15 pessoas.
 3. Ser um projeto full-stack de aprendizado (revisando cada etapa) e portfólio.
@@ -15,6 +17,7 @@ Objetivos da fase 1:
 Escalar é um caminho possível, não uma meta agora.
 
 **O que a pesquisa mostrou:**
+
 - **Há uma lacuna:** ninguém junta diário privado por padrão, plateia escolhida a cada momento e cartões de gosto de várias categorias, na web e em português.
   - O Day One compartilha o diário inteiro.
   - O Locket compartilha com uma lista fixa de 20 amigos.
@@ -30,6 +33,7 @@ Escalar é um caminho possível, não uma meta agora.
 - **LGPD:** diário é dado sensível. Exige consentimento específico e destacado, e o app deve ser tratado como de alto risco.
 
 ## Visão e diferencial
+
 > **"Seu diário de momentos e gostos — e cada página escolhe quem pode ler."**
 
 1. **Plateia por momento.** Todo momento nasce "Só eu". No próprio composer você escolhe, com um toque:
@@ -40,6 +44,7 @@ Escalar é um caminho possível, não uma meta agora.
    - um link secreto, num link discreto. Comunidade não entra aqui: tem página própria.
 
    A leitura é assimétrica: ler alguém não dá a essa pessoa acesso a você (modelo Dreamwidth).
+
 2. **Diário de gosto completo.** Filmes, séries, livros, músicas e viagens viram cartões com capa, nota em ½ estrela, status (vi/li/ouvi/quero, revi/reli) e o que você achou. O perfil tem abas e filtros por tipo.
 3. **Comunidades de gosto fechadas.** Entrada por convite ou pedido aprovado. Só membros veem e filtram o que foi compartilhado ali.
 4. **Contexto do momento.** Data e hora (inclusive retroativas), música (busca manual com capa) e lugar escolhido à mão, com a precisão que você definir.
@@ -47,6 +52,7 @@ Escalar é um caminho possível, não uma meta agora.
 **Por que isso se sustenta:** o arquivo pessoal vai se acumulando, o que cria custo de troca. Junto vem um pacto público: sem anúncios, sem venda de dados, exportação total e o diário nunca usado para treinar IA.
 
 **Anti-metas:**
+
 - feed algorítmico;
 - pressão para postar (streaks, notificações insistentes);
 - exposição a estranhos.
@@ -54,22 +60,25 @@ Escalar é um caminho possível, não uma meta agora.
 **Fora da fase 1:** perfis públicos, app nativo, criptografia ponta a ponta, IA e monetização.
 
 ## Decisões (formulários + pesquisa)
-| Tema | Decisão |
-|---|---|
-| Modelo social | Cada um tem seu diário; leitura assimétrica |
-| Plateia | "Só eu" sempre como padrão; um único círculo (limite suave de ~15 com aviso, teto técnico de 25); "exceto" e "só com" a cada momento |
-| Leitura | Conta para quem é do círculo + link secreto opcional, com prazo e revogável, que abre sem conta (WhatsApp) |
-| Música | Busca manual com capa (iTunes/Deezer) ou link colado; Last.fm depois |
-| Comunidades | Fechadas: convite ou pedido aprovado |
-| Interações | Reação (só o autor vê) · resposta privada · comentário para a mesma plateia · "guardar no meu diário" · engajamento estilo TabCoins |
-| Ordem | Básico → cartões de gosto → círculo → fotos e lugares → comunidades |
-| Visual | Minimalista acolhedor; personalização leve depois (talvez premium) |
-| Construção | Eu (Claude) escrevo o código; você revisa cada etapa e faz o merge |
-| Contas | Só por convite, com cota (ex.: 3 por pessoa) que você controla |
-| Domínio | `*.vercel.app` até a M2; domínio próprio e passkeys antes de convidar o círculo (M3) |
+
+| Tema          | Decisão                                                                                                                              |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Modelo social | Cada um tem seu diário; leitura assimétrica                                                                                          |
+| Plateia       | "Só eu" sempre como padrão; um único círculo (limite suave de ~15 com aviso, teto técnico de 25); "exceto" e "só com" a cada momento |
+| Leitura       | Conta para quem é do círculo + link secreto opcional, com prazo e revogável, que abre sem conta (WhatsApp)                           |
+| Música        | Busca manual com capa (iTunes/Deezer) ou link colado; Last.fm depois                                                                 |
+| Comunidades   | Fechadas: convite ou pedido aprovado                                                                                                 |
+| Interações    | Reação (só o autor vê) · resposta privada · comentário para a mesma plateia · "guardar no meu diário" · engajamento estilo TabCoins  |
+| Ordem         | Básico → cartões de gosto → círculo → fotos e lugares → comunidades                                                                  |
+| Visual        | Minimalista acolhedor; personalização leve depois (talvez premium)                                                                   |
+| Construção    | Eu (Claude) escrevo o código; você revisa cada etapa e faz o merge                                                                   |
+| Contas        | Só por convite, com cota (ex.: 3 por pessoa) que você controla                                                                       |
+| Domínio       | `*.vercel.app` até a M2; domínio próprio e passkeys antes de convidar o círculo (M3)                                                 |
 
 ## Arquitetura
+
 **Stack:**
+
 - **App:** Next.js 16 (App Router) + TypeScript, com atualização mensal obrigatória (houve uma CVE crítica, a React2Shell, em dez/2025).
 - **Banco:** Postgres no Docker Compose local, Neon em `aws-sa-east-1` em produção; acesso com `pg` + node-pg-migrate, sem ORM.
 - **Login:** Better Auth, com link mágico. As passkeys entram junto com o domínio próprio, antes da M3, porque ficam presas ao domínio em que foram criadas.
@@ -87,12 +96,14 @@ Escalar é um caminho possível, não uma meta agora.
 Descartados: Supabase "tudo em um" (o plano grátis tem 500 MB, pausa após uma semana sem uso e não tem backup) e local-first com criptografia ponta a ponta desde o início (inviabiliza busca no servidor, compartilhamento simples e recuperação de conta; vira um "cofre" opcional na M7).
 
 **O que reaproveitar do `/Users/aryjuiz/clone-tabnews`:**
+
 - `infra/compose.yaml` e `.env.development`;
 - o padrão `infra/database.js`, que deve evoluir para um `Pool` e **não registrar a senha no console** como o original faz hoje;
 - a rota `api/v1/status` e o teste de integração `tests/integration/api/v1/status/get.test.js`;
 - os scripts `services:*`.
 
 **Estrutura de pastas:**
+
 - `app/` — páginas e `app/api/v1/**`;
 - `models/` — domínio; toda leitura recebe o `viewer`;
 - `models/authorization` — o único lugar que decide "quem vê o quê";
@@ -101,6 +112,7 @@ Descartados: Supabase "tudo em um" (o plano grátis tem 500 MB, pausa após uma 
 - `docs/adr/`.
 
 **Modelo de dados (núcleo):**
+
 - **`moments`:**
   - autor, `kind` (thought, idea, photo, film, series, book, music, travel) e `body`;
   - tempo: `occurred_at`/`tz`/`precision` (quando aconteceu) separado de `created_at` (quando foi escrito);
@@ -124,6 +136,7 @@ Descartados: Supabase "tudo em um" (o plano grátis tem 500 MB, pausa após uma 
 - **Confiança e LGPD:** `audit_events` (aparece para você como "histórico de compartilhamento"), `consents`, `export_jobs`, `deletion_requests`.
 
 **Autorização — o coração do produto:**
+
 - Um único predicado SQL de visibilidade: você é o dono, OU algum allow alcança você e nenhum deny alcança. Ele vale para todos os caminhos de leitura: linha do tempo, perfil, busca, calendário, comunidade, mídia, comentários e exportação. O link secreto tem um caminho separado (hash válido, não revogado, não expirado).
 - **Privado inclui metadados:** quem não tem acesso não vê datas, contagens, buracos no calendário nem sinal de que algo existe. A resposta é 404, nunca 403.
 - **"Ver como [pessoa]"** roda o mesmo predicado com essa pessoa como leitor, sem caminho especial.
@@ -141,6 +154,7 @@ Descartados: Supabase "tudo em um" (o plano grátis tem 500 MB, pausa após uma 
   - incluir testes negativos de escrita e checar que "Ver como" mostra exatamente o que a pessoa vê.
 
 **Mídia e integrações:**
+
 - **Fotos:**
   - upload direto ao R2 por URL pré-assinada;
   - HEIC convertido no navegador;
@@ -151,6 +165,7 @@ Descartados: Supabase "tudo em um" (o plano grátis tem 500 MB, pausa após uma 
 - **Link secreto:** `noindex` e prévia neutra no WhatsApp ("Alguém dividiu um momento com você"), sem texto nem foto.
 
 **LGPD e segurança, desde a M1:**
+
 - consentimento de dado sensível, separado dos termos;
 - idade mínima de 18 anos, confirmada por cada convidado junto com o consentimento;
 - política de privacidade, com você como encarregado;
@@ -164,15 +179,18 @@ Descartados: Supabase "tudo em um" (o plano grátis tem 500 MB, pausa após uma 
 Antes de cobrar qualquer coisa: Vercel Pro, licenças comerciais do TMDB e do Open-Meteo, e revisão jurídica.
 
 ## Experiência aconchegante
+
 O princípio: saber exatamente quem vai ler, sem pressa e sem plateia de estranhos.
 
 **Plateia sem medo**
+
 - Selo de plateia em todo momento e no composer, com cor, ícone e texto.
 - Antes de publicar para alguém, uma confirmação com rostos e nomes, sem timer (lembrete com rostos funciona sem atrito, segundo Wang, 2014).
 - "Ver como [pessoa]": erros de configuração de privacidade foram universais num estudo (65 de 65 pessoas, Madejski).
 - Ampliar a plateia pede confirmação, compartilhar tem "desfazer" e o histórico de compartilhamento mostra quem recebeu o quê. Como a vontade de manter algo compartilhado cai com o tempo (Ayalon & Toch), dá para fechar momentos antigos em lote.
 
 **Sem pressão**
+
 - Sem streaks: quebrar uma sequência desmotiva (Silverman & Barasch) e pular um dia não atrapalha o hábito (Lally). No lugar, um calendário só para navegar ("Voltar a um dia"), aberto por um ícone, sem contador e sem marca de dia vazio.
 - Sem números no diário e no círculo; reações só o autor vê.
 - "Novidades do círculo" cronológico e finito, terminando em "você está em dia" (Guess, 2023), mais a página-diário de cada pessoa, no estilo blog.
@@ -181,12 +199,14 @@ O princípio: saber exatamente quem vai ler, sem pressa e sem plateia de estranh
 - Ritual opcional "Minha semana": no domingo, escolher de 3 a 5 momentos para o círculo, sem "postar para ver" (o ritual semanal do Locket faz mais de 25% dos usuários ativos postarem).
 
 **Memória que respeita**
+
 - "Neste dia" opcional, com prévia, filtros por pessoa e data, "não mostrar mais" e uma **caixa** para guardar sem apagar. Evita a "crueldade algorítmica" relatada por Eric Meyer e respeita o esquecimento intencional (Sas & Whittaker).
 - Retrospectivas mensais e anuais privadas, com opção de mandar um cartão ao círculo.
 - Sugestões opcionais: "três coisas boas" à noite e gratidão semanal (o efeito durou 6 meses em Seligman, 2005).
 - Humor opcional: um toque e uma palavra, com consentimento destacado; só você vê.
 
 **Visual e detalhes**
+
 - Minimalista acolhedor: segurança, abundância e suavidade (Project Horseshoe); papel e Polaroid só como detalhe; serifada para ler; animações curtas e respeito a movimento reduzido.
 - WCAG 2.2 AA: contraste 4,5:1, alvos de pelo menos 24 px (44 px de preferência) e foco visível. Modo claro como padrão e escuro seguindo o sistema.
 - Um único composer com chips de contexto e atalhos em português (`/filme`, `/música`, `/lugar`), com o botão de captura na zona do polegar.
@@ -196,7 +216,9 @@ O princípio: saber exatamente quem vai ler, sem pressa e sem plateia de estranh
 - Exportação em formatos abertos (Markdown, JSON e fotos), no espírito POSSE: o diário é seu.
 
 ## Ajustes de design depois da aprovação (03/12/2026)
+
 Vieram da revisão das telas de exemplo (`design/mockups/index.html`) e valem sobre o que estiver diferente acima.
+
 - **Dois modos com nome:** Café (claro), para ler e escrever com calma, e Vinho (escuro), para filmes e conversas. A marca muda junto: no Café o Q é uma xícara vista de cima, com vapor; no Vinho o t é uma taça. Os textos também mudam de tom ("Puxa uma cadeira." / "Serve uma taça."; "O café pode esfriar." / "Saideira por hoje.").
 - **Identidade:** marrom-café e creme de leite (`--brand`, `--brand-soft`), textura leve de papel e o anel de xícara como detalhe. Datas como margem de caderno, pequenas e discretas.
 - **Perfil pessoal:** foto (iniciais e cor até as fotos chegarem), nome, título do diário, bio de até 160 caracteres, capa e "Agora" (ouvindo, lendo, viu por último), com plateia própria e "Ver como…".
@@ -206,12 +228,14 @@ Vieram da revisão das telas de exemplo (`design/mockups/index.html`) e valem so
 - **Música com capa do álbum**, como livros e filmes, no diário, no composer e no "Agora".
 
 ## Engajamento estilo TabCoins (confirmado)
+
 - **Onde vale:** só dentro de cada comunidade. Diário e círculo continuam sem números, e não existe ranking global.
 - **O que rende pontos:**
   - alguém guardou sua dica no próprio diário (+2, o sinal mais forte);
   - voto +1/−1 de outros membros, como no TabNews: um voto por pessoa por post, nunca no próprio post.
 
   Os pesos são um ponto de partida, a calibrar com uso real.
+
 - **Para que servem:**
   - ordenar a aba "Relevantes", com decaimento no tempo para o que é novo também aparecer (a aba padrão continua cronológica);
   - selos por categoria, como "boas dicas de livro", quando suas dicas de um tipo somam pontos naquela comunidade.
@@ -219,22 +243,24 @@ Vieram da revisão das telas de exemplo (`design/mockups/index.html`) e valem so
 - **Proteção:** só membros aprovados votam, e a moderação vê quando alguém concentra votos negativos em outra pessoa.
 
 ## Milestones
+
 Tamanho relativo (P, M, G) do trabalho de código e de revisão. Cada milestone termina publicado, testado, com um ADR e uma demo.
 
-| # | Entrega | Pronto quando | Tamanho |
-|---|---|---|---|
-| M0 Fundação | Repo, Next 16 + TS, Docker Postgres, migrations, Jest, CI, deploy (Vercel + Neon), `/api/v1/status`, 3 telas de exemplo do visual + tokens de design | CI verde e preview no ar | P |
-| M1 Meu diário | Login por link mágico (só você), consentimento LGPD, composer com atalhos, pensamentos e ideias, data retroativa, linha do tempo, "Voltar a um dia", perfil (nome, título do diário, bio), modos Café e Vinho, busca em português, música do momento, estado vazio, exportar e excluir conta | 1 semana de uso real | M |
-| M2 Cartões de gosto | TMDB, Open Library e iTunes; nota, status (inclusive revi/reli), lista "quero", abas e filtros no perfil | 2 semanas registrando o que vê, lê e ouve | M |
-| M3 Círculo | Domínio próprio, passkeys e convites com cota; seletor de plateia com "exceto" e "só com"; confirmação com rostos; "Ver como"; novidades finitas e página-diário; link secreto com prévia neutra; reações, respostas, comentários com escopo e "guardar"; histórico e recolhimento em lote; resumo opcional; matriz de testes completa | 3–5 pessoas usando por 2–4 semanas, zero vazamentos | G |
-| M4 Fotos e lugares | R2 sem GPS, lugares com precisão, dicas de viagem, mapa só seu, clima | Uma viagem compartilhada; teste de EXIF passa | M |
-| M5 Memórias e rituais | "Neste dia" com controles e caixa, retrospectivas mensal e anual, "Minha semana", sugestões e lembrete opcionais, humor opcional, PWA com share target e push opt-in | Primeiro "Neste dia" chega | M |
-| M6 Comunidades | Criar e convidar, papéis, feed com filtros e busca, perfil com escopo, TabCoins (guardadas, votos, "Relevantes" e selos), denúncia e moderação | 1 mês de uma comunidade moderada | G |
-| M7 Crescer | Personalização leve (cor, capa, título e par tipográfico, talvez premium), listas privadas compartilháveis ("para ver com a Ana"), planos em reais, importar Letterboxd/Goodreads, Last.fm, cofre ponta a ponta, livro impresso, demo com dados fictícios para o portfólio | Quando houver uso real | — |
+| #                     | Entrega                                                                                                                                                                                                                                                                                                                                | Pronto quando                                       | Tamanho |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ------- |
+| M0 Fundação           | Repo, Next 16 + TS, Docker Postgres, migrations, Jest, CI, deploy (Vercel + Neon), `/api/v1/status`, 3 telas de exemplo do visual + tokens de design                                                                                                                                                                                   | CI verde e preview no ar                            | P       |
+| M1 Meu diário         | Login por link mágico (só você), consentimento LGPD, composer com atalhos, pensamentos e ideias, data retroativa, linha do tempo, "Voltar a um dia", perfil (nome, título do diário, bio), modos Café e Vinho, busca em português, música do momento, estado vazio, exportar e excluir conta                                           | 1 semana de uso real                                | M       |
+| M2 Cartões de gosto   | TMDB, Open Library e iTunes; nota, status (inclusive revi/reli), lista "quero", abas e filtros no perfil                                                                                                                                                                                                                               | 2 semanas registrando o que vê, lê e ouve           | M       |
+| M3 Círculo            | Domínio próprio, passkeys e convites com cota; seletor de plateia com "exceto" e "só com"; confirmação com rostos; "Ver como"; novidades finitas e página-diário; link secreto com prévia neutra; reações, respostas, comentários com escopo e "guardar"; histórico e recolhimento em lote; resumo opcional; matriz de testes completa | 3–5 pessoas usando por 2–4 semanas, zero vazamentos | G       |
+| M4 Fotos e lugares    | R2 sem GPS, lugares com precisão, dicas de viagem, mapa só seu, clima                                                                                                                                                                                                                                                                  | Uma viagem compartilhada; teste de EXIF passa       | M       |
+| M5 Memórias e rituais | "Neste dia" com controles e caixa, retrospectivas mensal e anual, "Minha semana", sugestões e lembrete opcionais, humor opcional, PWA com share target e push opt-in                                                                                                                                                                   | Primeiro "Neste dia" chega                          | M       |
+| M6 Comunidades        | Criar e convidar, papéis, feed com filtros e busca, perfil com escopo, TabCoins (guardadas, votos, "Relevantes" e selos), denúncia e moderação                                                                                                                                                                                         | 1 mês de uma comunidade moderada                    | G       |
+| M7 Crescer            | Personalização leve (cor, capa, título e par tipográfico, talvez premium), listas privadas compartilháveis ("para ver com a Ana"), planos em reais, importar Letterboxd/Goodreads, Last.fm, cofre ponta a ponta, livro impresso, demo com dados fictícios para o portfólio                                                             | Quando houver uso real                              | —       |
 
 Com o código comigo, o ritmo passa a depender da sua revisão e das janelas de uso real de cada marco. Na prática, M0 a M3 (o círculo usando) cabem em cerca de 2 a 3 meses, quase tudo esperando uso real.
 
 **Custos estimados:**
+
 - ~10 pessoas: ~US$ 0, mais o domínio (~R$ 40 por ano no registro.br) a partir da M3;
 - ~1.000: US$ 20–50 por mês;
 - ~100.000: US$ 600–1.500+ por mês.
@@ -242,12 +268,14 @@ Com o código comigo, o ritmo passa a depender da sua revisão e das janelas de 
 Caminho de crescimento: monólito → fila → réplica de leitura → Photon próprio → app nativo só se for preciso.
 
 ## Como vamos trabalhar
+
 - Eu escrevo o código; você revisa, pergunta e decide. O merge é sempre seu.
 - Um branch por milestone e um PR pequeno por etapa, com testes escritos antes do código e uma explicação curta do porquê de cada decisão.
 - A autorização tem revisão dedicada: antes de você aprovar, explico o predicado de visibilidade e mostro o teste que prova cada regra da matriz.
 - Você cuida do que é seu: contas nos serviços (Vercel, Neon, Cloudflare, Resend), segredos e a compra do domínio. Eu guio cada passo e nunca peço senha ou chave no chat.
 
 ## Logo após a aprovação
+
 1. Criar `research_notes/Rede social diário intimista/` e `reports/` em `/Users/aryjuiz/Documents/Projects`.
 2. Salvar as 3 notas de pesquisa (mercado, arquitetura e UX): um script copia os textos completos das notificações dos agentes, que estão no histórico desta sessão, direto para os arquivos. Depois, um agente redator gera `reports/Rede social diário intimista.md` (fontes + formulário completo de ideias), e eu envio o relatório.
 3. Criar `/Users/aryjuiz/Documents/Projects/quintal`, rodar `git init`, salvar este design em `docs/superpowers/specs/2026-12-03-quintal-design.md` e fazer o primeiro commit. O repositório no GitHub fica para quando você quiser publicar; pergunto antes de criar. Sua pasta pessoal (`/Users/aryjuiz`) é um repositório git sem nenhum commit; o projeto novo terá repositório próprio, e eu não mexo no da pasta pessoal.
@@ -255,6 +283,7 @@ Caminho de crescimento: monólito → fila → réplica de leitura → Photon pr
 5. Montar as 3 telas de exemplo do visual e mostrar no navegador.
 
 ## Verificação
+
 - `npm run dev` e `npm test`, local e no CI.
 - Smoke test do deploy: `/api/v1/status` responde no preview.
 - Matriz de permissões a cada PR, incluindo pessoa excluída, 404 sem vazar metadados e "Ver como" igual à visão real.
@@ -263,4 +292,5 @@ Caminho de crescimento: monólito → fila → réplica de leitura → Photon pr
 - Teste manual no WhatsApp: a prévia do link não mostra conteúdo.
 
 ## Em aberto
+
 Nada bloqueia o começo. Antes da M3: escolher o nome do produto e comprar o domínio.

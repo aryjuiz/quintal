@@ -1,0 +1,32 @@
+.main {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  padding: var(--space-5);
+}
+
+.card {
+  max-width: 28rem;
+  padding: var(--space-6);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.wordmark {
+  margin: 0;
+  color: var(--brand);
+  font-family: var(--font-read);
+  font-size: var(--text-xl);
+  font-weight: 500;
+  letter-spacing: var(--read-tracking);
+}
+
+.text {
+  margin: var(--space-3) 0 0;
+  font-family: var(--font-read);
+  font-size: var(--text-read);
+  line-height: var(--leading-read);
+  text-wrap: pretty;
+}

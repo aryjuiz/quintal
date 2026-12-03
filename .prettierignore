@@ -1,0 +1,8 @@
+.next
+coverage
+node_modules
+.superpowers
+.agents
+.claude
+design/mockups/.taste-skill
+skills-lock.json

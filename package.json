@@ -1,0 +1,37 @@
+{
+  "name": "quintal",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Seu diário de momentos e gostos — e cada página escolhe quem pode ler.",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint:prettier:check": "prettier --check .",
+    "lint:prettier:fix": "prettier --write .",
+    "lint:eslint:check": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "jest --runInBand --verbose",
+    "test:watch": "jest --watchAll --runInBand"
+  },
+  "dependencies": {
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/jest": "^30.0.0",
+    "@types/node": "^24.19.4",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "dotenv": "^18.0.10",
+    "eslint": "^10.16.0",
+    "eslint-config-next": "^16.5.0",
+    "jest": "^30.5.2",
+    "prettier": "^3.10.2",
+    "typescript": "^5.9.3"
+  }
+}

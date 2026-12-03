@@ -1,626 +1,1394 @@
 <!doctype html>
 <html lang="pt-BR">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<meta name="theme-color" content="#f6f0eb" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1f1518" media="(prefers-color-scheme: dark)">
-<title>Quintal — telas de exemplo</title>
-<script>
-  // Primeira visita: segue o tema do sistema. ?modo=cafe ou ?modo=vinho força um modo (para capturas de tela).
-  const modoPedido = new URLSearchParams(location.search).get("modo");
-  document.documentElement.dataset.theme =
-    modoPedido === "vinho" ? "dark"
-    : modoPedido === "cafe" ? "light"
-    : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-</script>
-<!-- Só na prancha. No app, as fontes vêm de next/font, servidas pelo próprio site, sem chamar o Google. -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..600&family=Figtree:wght@400..600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="tokens.css">
-<link rel="stylesheet" href="mockups.css">
-</head>
-<body>
-<a class="skip-link" href="#conteudo">Pular para as telas</a>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta
+      name="theme-color"
+      content="#f6f0eb"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#1f1518"
+      media="(prefers-color-scheme: dark)"
+    />
+    <title>Quintal — telas de exemplo</title>
+    <script>
+      // Primeira visita: segue o tema do sistema. ?modo=cafe ou ?modo=vinho força um modo (para capturas de tela).
+      const modoPedido = new URLSearchParams(location.search).get("modo");
+      document.documentElement.dataset.theme =
+        modoPedido === "vinho"
+          ? "dark"
+          : modoPedido === "cafe"
+            ? "light"
+            : matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
+    </script>
+    <!-- Só na prancha. No app, as fontes vêm de next/font, servidas pelo próprio site, sem chamar o Google. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..600&family=Figtree:wght@400..600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../tokens.css" />
+    <link rel="stylesheet" href="mockups.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo">Pular para as telas</a>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <!-- Modo café: o Q é uma xícara vista de cima; a asa é a perna do Q. -->
-  <symbol id="q-cup" viewBox="0 0 30 36">
-    <path d="M9.5 9.2c-1.6-1.6.2-3.2 1-4.6.7-1.3-.1-2.4-.8-3.1" stroke-width="1.5"/>
-    <path d="M14.5 9.2c-1.6-1.6.2-3.2 1-4.6.7-1.3-.1-2.4-.8-3.1" stroke-width="1.5"/>
-    <circle cx="12.5" cy="23" r="10.5"/>
-    <circle cx="12.5" cy="23" r="6.2" fill="currentColor" fill-opacity="0.3" stroke="none"/>
-    <path d="M20.6 28.6c1.4 2.6 3.8 3.9 6 3.2"/>
-    <path d="M22.4 26.2c2.2 0 3.4 1.2 3.5 2.6"/>
-  </symbol>
-  <!-- Modo vinho: o t é uma taça; a borda é o traço do t. -->
-  <symbol id="t-glass" viewBox="0 9.5 18 22.5">
-    <path d="M1.5 11.5h15"/>
-    <path d="M3.2 11.5c0 5.4 2.4 8.6 5.8 8.6s5.8-3.2 5.8-8.6"/>
-    <path d="M4 14.5c.6 2.8 2.4 4.4 5 4.4s4.4-1.6 5-4.4z" fill="currentColor" fill-opacity="0.45" stroke="none"/>
-    <path d="M9 20.1v9.4"/>
-    <path d="M5.2 30.5h7.6"/>
-  </symbol>
-  <!-- Ícones da marca em tamanho pequeno -->
-  <symbol id="i-cup" viewBox="0 0 32 32">
-    <circle cx="14" cy="20" r="10.5" stroke-width="1.2" opacity="0.55"/>
-    <circle cx="14" cy="20" r="6.5"/>
-    <circle cx="14" cy="20" r="4" fill="currentColor" fill-opacity="0.28" stroke="none"/>
-    <path d="M20.4 17.6c2.4 0 3.6 1.1 3.6 2.4s-1.2 2.4-3.6 2.4"/>
-    <path d="M11.5 7.5c-1.6-1.4.4-2.8 1.2-3.9"/>
-    <path d="M16 7.5c-1.5-1.5.8-2.7 2-3.5 1.7-1 4.6-.5 7.8-1.8"/>
-  </symbol>
-  <symbol id="i-glass" viewBox="0 0 32 32">
-    <path d="M8 4h16c0 7.5-3.4 12-8 12s-8-4.5-8-12z"/>
-    <path d="M9.2 8.5h13.6c-.6 3.8-3 6-6.8 6s-6.2-2.2-6.8-6z" fill="currentColor" fill-opacity="0.35" stroke="none"/>
-    <path d="M16 16v10M10.5 28h11"/>
-  </symbol>
-  <symbol id="portrait" viewBox="0 0 40 40">
-    <rect width="40" height="40" style="fill: var(--av-bg)"/>
-    <path d="M7 40c1-8.6 6.6-13 13-13s12 4.4 13 13z" style="fill: var(--av-fg)"/>
-    <circle cx="20" cy="17" r="7" style="fill: var(--av-skin)"/>
-    <path d="M12.6 16.5c-.4-5.6 3.2-8.8 7.8-8.6 4.7.2 7.8 3.6 7 8.8-1.2-2.6-3.5-4-6.8-4.1-3.3 0-6 1.3-8 3.9z" style="fill: var(--av-hair)"/>
-  </symbol>
-  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></symbol>
-  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19C5 10.7 11.7 4 20 4c0 8.3-6.7 15-15 15z"/><path d="M5 19l8.5-8.5"/></symbol>
-  <symbol id="i-user-minus" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5"/><path d="M16 11h6"/></symbol>
-  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7"/></symbol>
-  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.1c2.8.4 5 2.8 5 5.9"/></symbol>
-  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol>
-  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
-  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
-  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
-  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"/></symbol>
-  <symbol id="i-reply" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 6 6v4"/></symbol>
-  <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 3.5h12V21l-6-4-6 4z"/></symbol>
-  <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4.5h10.5A3.5 3.5 0 0 1 19 8v12H8.5A3.5 3.5 0 0 1 5 16.5z"/><path d="M5 16.5A3.5 3.5 0 0 1 8.5 13H19"/></symbol>
-  <symbol id="i-film" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M7.5 5v14M16.5 5v14M3.5 9.5h4M3.5 14.5h4M16.5 9.5h4M16.5 14.5h4"/></symbol>
-  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></symbol>
-  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M8 3.5v4M16 3.5v4M4 10h16"/></symbol>
-  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
-  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
-  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5z"/><path d="M13.5 7l3 3"/></symbol>
-  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 5l7 8h-4.5v6h-5v-6H5z"/></symbol>
-  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 19l-7-8h4.5V5h5v6H19z"/></symbol>
-  <symbol id="i-comment" viewBox="0 0 24 24"><path d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8.5A1.5 1.5 0 0 1 19 17h-8l-4.5 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 5 5.5z"/></symbol>
-  <symbol id="ring" viewBox="0 0 120 120">
-    <circle cx="60" cy="60" r="46" stroke-width="5" stroke-dasharray="190 14 60 9 18 7"/>
-    <circle cx="60" cy="60" r="41" stroke-width="1.5" stroke-dasharray="40 30 70 20" opacity="0.6"/>
-  </symbol>
-</svg>
+    <svg
+      width="0"
+      height="0"
+      style="position: absolute"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <!-- Modo café: o Q é uma xícara vista de cima; a asa é a perna do Q. -->
+      <symbol id="q-cup" viewBox="0 0 30 36">
+        <path
+          d="M9.5 9.2c-1.6-1.6.2-3.2 1-4.6.7-1.3-.1-2.4-.8-3.1"
+          stroke-width="1.5"
+        />
+        <path
+          d="M14.5 9.2c-1.6-1.6.2-3.2 1-4.6.7-1.3-.1-2.4-.8-3.1"
+          stroke-width="1.5"
+        />
+        <circle cx="12.5" cy="23" r="10.5" />
+        <circle
+          cx="12.5"
+          cy="23"
+          r="6.2"
+          fill="currentColor"
+          fill-opacity="0.3"
+          stroke="none"
+        />
+        <path d="M20.6 28.6c1.4 2.6 3.8 3.9 6 3.2" />
+        <path d="M22.4 26.2c2.2 0 3.4 1.2 3.5 2.6" />
+      </symbol>
+      <!-- Modo vinho: o t é uma taça; a borda é o traço do t. -->
+      <symbol id="t-glass" viewBox="0 9.5 18 22.5">
+        <path d="M1.5 11.5h15" />
+        <path d="M3.2 11.5c0 5.4 2.4 8.6 5.8 8.6s5.8-3.2 5.8-8.6" />
+        <path
+          d="M4 14.5c.6 2.8 2.4 4.4 5 4.4s4.4-1.6 5-4.4z"
+          fill="currentColor"
+          fill-opacity="0.45"
+          stroke="none"
+        />
+        <path d="M9 20.1v9.4" />
+        <path d="M5.2 30.5h7.6" />
+      </symbol>
+      <!-- Ícones da marca em tamanho pequeno -->
+      <symbol id="i-cup" viewBox="0 0 32 32">
+        <circle cx="14" cy="20" r="10.5" stroke-width="1.2" opacity="0.55" />
+        <circle cx="14" cy="20" r="6.5" />
+        <circle
+          cx="14"
+          cy="20"
+          r="4"
+          fill="currentColor"
+          fill-opacity="0.28"
+          stroke="none"
+        />
+        <path d="M20.4 17.6c2.4 0 3.6 1.1 3.6 2.4s-1.2 2.4-3.6 2.4" />
+        <path d="M11.5 7.5c-1.6-1.4.4-2.8 1.2-3.9" />
+        <path d="M16 7.5c-1.5-1.5.8-2.7 2-3.5 1.7-1 4.6-.5 7.8-1.8" />
+      </symbol>
+      <symbol id="i-glass" viewBox="0 0 32 32">
+        <path d="M8 4h16c0 7.5-3.4 12-8 12s-8-4.5-8-12z" />
+        <path
+          d="M9.2 8.5h13.6c-.6 3.8-3 6-6.8 6s-6.2-2.2-6.8-6z"
+          fill="currentColor"
+          fill-opacity="0.35"
+          stroke="none"
+        />
+        <path d="M16 16v10M10.5 28h11" />
+      </symbol>
+      <symbol id="portrait" viewBox="0 0 40 40">
+        <rect width="40" height="40" style="fill: var(--av-bg)" />
+        <path
+          d="M7 40c1-8.6 6.6-13 13-13s12 4.4 13 13z"
+          style="fill: var(--av-fg)"
+        />
+        <circle cx="20" cy="17" r="7" style="fill: var(--av-skin)" />
+        <path
+          d="M12.6 16.5c-.4-5.6 3.2-8.8 7.8-8.6 4.7.2 7.8 3.6 7 8.8-1.2-2.6-3.5-4-6.8-4.1-3.3 0-6 1.3-8 3.9z"
+          style="fill: var(--av-hair)"
+        />
+      </symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24">
+        <rect x="5" y="11" width="14" height="10" rx="2" />
+        <path d="M8 11V7.5a4 4 0 0 1 8 0V11" />
+      </symbol>
+      <symbol id="i-leaf" viewBox="0 0 24 24">
+        <path d="M5 19C5 10.7 11.7 4 20 4c0 8.3-6.7 15-15 15z" />
+        <path d="M5 19l8.5-8.5" />
+      </symbol>
+      <symbol id="i-user-minus" viewBox="0 0 24 24">
+        <circle cx="9" cy="8" r="3.5" />
+        <path d="M2.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5" />
+        <path d="M16 11h6" />
+      </symbol>
+      <symbol id="i-user" viewBox="0 0 24 24">
+        <circle cx="12" cy="8" r="3.5" />
+        <path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7" />
+      </symbol>
+      <symbol id="i-users" viewBox="0 0 24 24">
+        <circle cx="9" cy="8" r="3.2" />
+        <path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6" />
+        <circle cx="17" cy="9" r="2.6" />
+        <path d="M16 14.1c2.8.4 5 2.8 5 5.9" />
+      </symbol>
+      <symbol id="i-music" viewBox="0 0 24 24">
+        <path d="M9 18V5l11-2v13" />
+        <circle cx="6" cy="18" r="3" />
+        <circle cx="17" cy="16" r="3" />
+      </symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24">
+        <path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" />
+        <circle cx="12" cy="10" r="2.5" />
+      </symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3 2" />
+      </symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24">
+        <path d="M12 5v14M5 12h14" />
+      </symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24">
+        <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+        <circle cx="12" cy="12" r="3" />
+      </symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24">
+        <path
+          d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20z"
+        />
+      </symbol>
+      <symbol id="i-reply" viewBox="0 0 24 24">
+        <path d="M9 14L4 9l5-5" />
+        <path d="M4 9h10a6 6 0 0 1 6 6v4" />
+      </symbol>
+      <symbol id="i-bookmark" viewBox="0 0 24 24">
+        <path d="M6 3.5h12V21l-6-4-6 4z" />
+      </symbol>
+      <symbol id="i-book" viewBox="0 0 24 24">
+        <path d="M5 4.5h10.5A3.5 3.5 0 0 1 19 8v12H8.5A3.5 3.5 0 0 1 5 16.5z" />
+        <path d="M5 16.5A3.5 3.5 0 0 1 8.5 13H19" />
+      </symbol>
+      <symbol id="i-film" viewBox="0 0 24 24">
+        <rect x="3.5" y="5" width="17" height="14" rx="2" />
+        <path
+          d="M7.5 5v14M16.5 5v14M3.5 9.5h4M3.5 14.5h4M16.5 9.5h4M16.5 14.5h4"
+        />
+      </symbol>
+      <symbol id="i-star" viewBox="0 0 24 24">
+        <path
+          d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"
+        />
+      </symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24">
+        <rect x="4" y="5.5" width="16" height="14.5" rx="2.5" />
+        <path d="M8 3.5v4M16 3.5v4M4 10h16" />
+      </symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24">
+        <path d="M9 6l6 6-6 6" />
+      </symbol>
+      <symbol id="i-chevron-left" viewBox="0 0 24 24">
+        <path d="M15 6l-6 6 6 6" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path d="M5 12.5l4.5 4.5L19 7.5" />
+      </symbol>
+      <symbol id="i-pencil" viewBox="0 0 24 24">
+        <path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5z" />
+        <path d="M13.5 7l3 3" />
+      </symbol>
+      <symbol id="i-up" viewBox="0 0 24 24">
+        <path d="M12 5l7 8h-4.5v6h-5v-6H5z" />
+      </symbol>
+      <symbol id="i-down" viewBox="0 0 24 24">
+        <path d="M12 19l-7-8h4.5V5h5v6H19z" />
+      </symbol>
+      <symbol id="i-comment" viewBox="0 0 24 24">
+        <path
+          d="M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8.5A1.5 1.5 0 0 1 19 17h-8l-4.5 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 5 5.5z"
+        />
+      </symbol>
+      <symbol id="ring" viewBox="0 0 120 120">
+        <circle
+          cx="60"
+          cy="60"
+          r="46"
+          stroke-width="5"
+          stroke-dasharray="190 14 60 9 18 7"
+        />
+        <circle
+          cx="60"
+          cy="60"
+          r="41"
+          stroke-width="1.5"
+          stroke-dasharray="40 30 70 20"
+          opacity="0.6"
+        />
+      </symbol>
+    </svg>
 
-<header class="board-head">
-  <div>
-    <p class="eyebrow"><span translate="no">Quintal</span> · rascunho visual para a M0</p>
-    <h1>Seis telas de exemplo</h1>
-    <p class="lede">Dois modos com nome: <strong>Café</strong>, claro, para ler e escrever com calma, em que o Q da marca vira xícara; e <strong>Vinho</strong>, escuro, para filmes e conversas, em que o t vira taça. Os textos mudam de tom junto. Dados fictícios.</p>
-  </div>
-  <div class="mode-switch" role="group" aria-label="Modo das telas">
-    <button type="button" data-mode="light" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-cup"/></svg>Café</button>
-    <button type="button" data-mode="dark" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-glass"/></svg>Vinho</button>
-  </div>
-</header>
+    <header class="board-head">
+      <div>
+        <p class="eyebrow">
+          <span translate="no">Quintal</span> · rascunho visual para a M0
+        </p>
+        <h1>Seis telas de exemplo</h1>
+        <p class="lede">
+          Dois modos com nome: <strong>Café</strong>, claro, para ler e escrever
+          com calma, em que o Q da marca vira xícara; e <strong>Vinho</strong>,
+          escuro, para filmes e conversas, em que o t vira taça. Os textos mudam
+          de tom junto. Dados fictícios.
+        </p>
+      </div>
+      <div class="mode-switch" role="group" aria-label="Modo das telas">
+        <button type="button" data-mode="light" aria-pressed="true">
+          <svg class="icon" aria-hidden="true"><use href="#i-cup" /></svg>Café
+        </button>
+        <button type="button" data-mode="dark" aria-pressed="false">
+          <svg class="icon" aria-hidden="true"><use href="#i-glass" /></svg
+          >Vinho
+        </button>
+      </div>
+    </header>
 
-<main class="board" id="conteudo" tabindex="-1">
+    <main class="board" id="conteudo" tabindex="-1">
+      <!-- Tela 1: Meu diário -->
+      <figure class="shot">
+        <div class="phone">
+          <div class="screen">
+            <div class="scroll">
+              <header class="app-bar">
+                <span
+                  class="wordmark"
+                  role="img"
+                  aria-label="Quintal"
+                  translate="no"
+                >
+                  <span class="brand-cafe" aria-hidden="true"
+                    ><svg class="brand-q"><use href="#q-cup" /></svg
+                    >uintal</span
+                  >
+                  <span class="brand-vinho" aria-hidden="true"
+                    >Quin<svg class="brand-t"><use href="#t-glass" /></svg
+                    >al</span
+                  >
+                </span>
+                <span class="bar-actions">
+                  <a
+                    class="icon-btn"
+                    href="#voltar"
+                    aria-label="Voltar a um dia"
+                    ><svg class="icon" aria-hidden="true">
+                      <use href="#i-calendar" /></svg
+                  ></a>
+                  <a class="avatar-link" href="#perfil" aria-label="Seu perfil"
+                    ><svg class="avatar avatar-sm" aria-hidden="true">
+                      <use href="#portrait" /></svg
+                  ></a>
+                </span>
+              </header>
 
-  <!-- Tela 1: Meu diário -->
-  <figure class="shot">
-    <div class="phone">
-      <div class="screen">
-        <div class="scroll">
-          <header class="app-bar">
-            <span class="wordmark" role="img" aria-label="Quintal" translate="no">
-              <span class="brand-cafe" aria-hidden="true"><svg class="brand-q"><use href="#q-cup"/></svg>uintal</span>
-              <span class="brand-vinho" aria-hidden="true">Quin<svg class="brand-t"><use href="#t-glass"/></svg>al</span>
-            </span>
-            <span class="bar-actions">
-              <a class="icon-btn" href="#voltar" aria-label="Voltar a um dia"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg></a>
-              <a class="avatar-link" href="#perfil" aria-label="Seu perfil"><svg class="avatar avatar-sm" aria-hidden="true"><use href="#portrait"/></svg></a>
-            </span>
-          </header>
-
-          <div class="greeting">
-            <p class="diary-name">Cadernos da Ana</p>
-            <p class="today"><time datetime="2026-12-03">quinta, 3 de dezembro</time></p>
-          </div>
-
-          <button class="prompt" type="button">
-            <svg class="prompt-ring" aria-hidden="true"><use href="#ring"/></svg>
-            <span class="prompt-kicker"><span class="t-cafe">Puxa uma cadeira.</span><span class="t-vinho">Serve uma taça.</span></span>
-            <span class="prompt-text"><span class="t-cafe">O que ficou de hoje?</span><span class="t-vinho">Conta aí: como foi o dia?</span></span>
-            <span class="prompt-row">
-              <span class="prompt-hints" aria-hidden="true">
-                <svg class="icon"><use href="#i-music"/></svg>
-                <svg class="icon"><use href="#i-pin"/></svg>
-                <svg class="icon"><use href="#i-clock"/></svg>
-              </span>
-              <span class="badge aud-private"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>Só eu</span>
-            </span>
-          </button>
-
-          <section class="day-group" aria-labelledby="d-hoje">
-            <h2 class="day-label" id="d-hoje"><time datetime="2026-12-03">Hoje</time></h2>
-            <article class="moment">
-              <p class="moment-body">Acordei antes do despertador e fiquei ouvindo a chuva. Às vezes o melhor do dia é não ter pressa.</p>
-              <footer class="moment-meta">
-                <time datetime="2026-12-03T07:12-03:00">07:12</time>
-                <span class="badge aud-private"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>Só eu</span>
-              </footer>
-            </article>
-          </section>
-
-          <section class="day-group" aria-labelledby="d-ontem">
-            <h2 class="day-label" id="d-ontem"><time datetime="2026-12-02">Ontem</time></h2>
-            <article class="moment">
-              <div class="taste">
-                <div class="cover cover-film" aria-hidden="true"></div>
-                <div>
-                  <p class="taste-kind">Filme · revi</p>
-                  <p class="taste-title">Central do Brasil <small>1998</small></p>
-                  <p class="stars" role="img" aria-label="Nota: 4,5 de 5">★★★★½</p>
-                </div>
+              <div class="greeting">
+                <p class="diary-name">Cadernos da Ana</p>
+                <p class="today">
+                  <time datetime="2026-12-03">quinta, 3 de dezembro</time>
+                </p>
               </div>
-              <p class="moment-body">Chorei de novo na cena da carta. Tem filme que a gente revê para lembrar quem é.</p>
-              <footer class="moment-meta">
-                <time datetime="2026-12-02T21:40-03:00">21:40</time>
-                <span class="badge aud-circle"><svg class="icon" aria-hidden="true"><use href="#i-leaf"/></svg>Meu círculo</span>
-              </footer>
-            </article>
-          </section>
 
-          <section class="day-group" aria-labelledby="d-28">
-            <h2 class="day-label" id="d-28"><time datetime="2026-11-28">28 de novembro</time></h2>
-            <article class="moment">
-              <p class="moment-body">Fim de tarde na Pampulha com a Bia. Prometemos voltar todo mês, nem que seja só para ver o céu mudar de cor.</p>
-              <ul class="context">
-                <li class="song"><span class="mini-cover cover-album-a" aria-hidden="true"></span><span><span class="sr-only">Música: </span>Clube da Esquina nº 2 — Milton Nascimento</span></li>
-                <li><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Belo Horizonte · só a cidade</li>
-              </ul>
-              <footer class="moment-meta">
-                <time datetime="2026-11-28T18:05-03:00">18:05</time>
-                <span class="badge aud-select"><svg class="icon" aria-hidden="true"><use href="#i-user-minus"/></svg>Círculo, exceto Davi</span>
-              </footer>
-            </article>
-          </section>
-        </div>
+              <button class="prompt" type="button">
+                <svg class="prompt-ring" aria-hidden="true">
+                  <use href="#ring" />
+                </svg>
+                <span class="prompt-kicker"
+                  ><span class="t-cafe">Puxa uma cadeira.</span
+                  ><span class="t-vinho">Serve uma taça.</span></span
+                >
+                <span class="prompt-text"
+                  ><span class="t-cafe">O que ficou de hoje?</span
+                  ><span class="t-vinho">Conta aí: como foi o dia?</span></span
+                >
+                <span class="prompt-row">
+                  <span class="prompt-hints" aria-hidden="true">
+                    <svg class="icon"><use href="#i-music" /></svg>
+                    <svg class="icon"><use href="#i-pin" /></svg>
+                    <svg class="icon"><use href="#i-clock" /></svg>
+                  </span>
+                  <span class="badge aud-private"
+                    ><svg class="icon" aria-hidden="true">
+                      <use href="#i-lock" /></svg
+                    >Só eu</span
+                  >
+                </span>
+              </button>
 
-        <nav class="nav" aria-label="Principal">
-          <a href="#" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>Diário</a>
-          <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-leaf"/></svg>Novidades</a>
-          <a href="#" class="nav-write"><span class="bubble"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></span>Escrever</a>
-          <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>Gostos</a>
-          <a href="#perfil"><svg class="avatar avatar-nav" aria-hidden="true"><use href="#portrait"/></svg>Eu</a>
-        </nav>
-      </div>
-    </div>
-    <figcaption>
-      <h2>1. Meu diário</h2>
-      <ul>
-        <li>A marca muda com o modo: Q de xícara no Café, t de taça no Vinho. O convite para escrever também muda de tom.</li>
-        <li>Datas discretas, como a margem de um caderno, e nada no topo que lembre o que faltou.</li>
-        <li>O calendário virou um botão no topo, “Voltar a um dia”, para achar um dia sem rolar a tela.</li>
-      </ul>
-    </figcaption>
-  </figure>
+              <section class="day-group" aria-labelledby="d-hoje">
+                <h2 class="day-label" id="d-hoje">
+                  <time datetime="2026-12-03">Hoje</time>
+                </h2>
+                <article class="moment">
+                  <p class="moment-body">
+                    Acordei antes do despertador e fiquei ouvindo a chuva. Às
+                    vezes o melhor do dia é não ter pressa.
+                  </p>
+                  <footer class="moment-meta">
+                    <time datetime="2026-12-03T07:12-03:00">07:12</time>
+                    <span class="badge aud-private"
+                      ><svg class="icon" aria-hidden="true">
+                        <use href="#i-lock" /></svg
+                      >Só eu</span
+                    >
+                  </footer>
+                </article>
+              </section>
 
-  <!-- Tela 2: Voltar a um dia -->
-  <figure class="shot" id="voltar">
-    <div class="phone">
-      <div class="screen">
-        <div class="scroll" aria-hidden="true">
-          <header class="app-bar">
-            <span class="wordmark" translate="no">
-              <span class="brand-cafe"><svg class="brand-q"><use href="#q-cup"/></svg>uintal</span>
-              <span class="brand-vinho">Quin<svg class="brand-t"><use href="#t-glass"/></svg>al</span>
-            </span>
-          </header>
-          <div class="greeting">
-            <p class="diary-name">Cadernos da Ana</p>
-            <p class="today">quinta, 3 de dezembro</p>
-          </div>
-          <section class="day-group">
-            <p class="day-label">Hoje</p>
-            <article class="moment"><p class="moment-body">Acordei antes do despertador e fiquei ouvindo a chuva.</p></article>
-          </section>
-        </div>
+              <section class="day-group" aria-labelledby="d-ontem">
+                <h2 class="day-label" id="d-ontem">
+                  <time datetime="2026-12-02">Ontem</time>
+                </h2>
+                <article class="moment">
+                  <div class="taste">
+                    <div class="cover cover-film" aria-hidden="true"></div>
+                    <div>
+                      <p class="taste-kind">Filme · revi</p>
+                      <p class="taste-title">
+                        Central do Brasil <small>1998</small>
+                      </p>
+                      <p class="stars" role="img" aria-label="Nota: 4,5 de 5">
+                        ★★★★½
+                      </p>
+                    </div>
+                  </div>
+                  <p class="moment-body">
+                    Chorei de novo na cena da carta. Tem filme que a gente revê
+                    para lembrar quem é.
+                  </p>
+                  <footer class="moment-meta">
+                    <time datetime="2026-12-02T21:40-03:00">21:40</time>
+                    <span class="badge aud-circle"
+                      ><svg class="icon" aria-hidden="true">
+                        <use href="#i-leaf" /></svg
+                      >Meu círculo</span
+                    >
+                  </footer>
+                </article>
+              </section>
 
-        <div class="scrim" aria-hidden="true"></div>
-        <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="jump-title">
-          <div class="handle" aria-hidden="true"></div>
-          <h2 id="jump-title">Voltar a um dia</h2>
-          <div class="month-nav">
-            <button class="icon-btn" type="button" aria-label="Mês anterior"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
-            <p class="month-name">dezembro de 2026</p>
-            <button class="icon-btn" type="button" aria-label="Próximo mês" disabled><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
-          </div>
-          <ol class="cal-week" aria-hidden="true"><li>D</li><li>S</li><li>T</li><li>Q</li><li>Q</li><li>S</li><li>S</li></ol>
-          <ol class="cal-grid" data-calendar aria-label="Dias de dezembro"></ol>
-          <p class="days-note">Toque num dia marcado para ir direto até ele.</p>
-          <button class="btn btn-ghost btn-block" type="button">Ir para hoje</button>
-        </section>
-      </div>
-    </div>
-    <figcaption>
-      <h2>2. Voltar a um dia</h2>
-      <ul>
-        <li>Abre pelo ícone de calendário do diário, só quando você quer: não fica no perfil nem na tela inicial.</li>
-        <li>É navegação, não meta: os dias com algo escrito são botões; os outros ficam normais, sem marca de falta.</li>
-        <li>Meses anteriores pelas setas, e “Ir para hoje” para voltar.</li>
-      </ul>
-    </figcaption>
-  </figure>
-
-  <!-- Tela 3: Perfil -->
-  <figure class="shot" id="perfil">
-    <div class="phone">
-      <div class="screen">
-        <div class="scroll">
-          <div class="profile-cover" role="img" aria-label="Capa do diário">
-            <a class="ghost-btn cover-edit" href="#"><svg class="icon" aria-hidden="true"><use href="#i-pencil"/></svg>Editar perfil</a>
-          </div>
-
-          <section class="profile-head" aria-labelledby="profile-name">
-            <svg class="avatar avatar-lg" role="img" aria-label="Foto da Ana"><use href="#portrait"/></svg>
-            <h2 class="profile-name" id="profile-name">Ana Lúcia</h2>
-            <p class="diary-title">Cadernos da Ana</p>
-            <p class="bio">Café coado sem açúcar, livros de bolso e caminhadas longas por BH. Escrevo para lembrar do que importa.</p>
-            <div class="profile-meta">
-              <span class="badge aud-circle"><svg class="icon" aria-hidden="true"><use href="#i-leaf"/></svg>Perfil visível ao círculo</span>
-              <a class="text-link" href="#"><svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>Ver como…</a>
+              <section class="day-group" aria-labelledby="d-28">
+                <h2 class="day-label" id="d-28">
+                  <time datetime="2026-11-28">28 de novembro</time>
+                </h2>
+                <article class="moment">
+                  <p class="moment-body">
+                    Fim de tarde na Pampulha com a Bia. Prometemos voltar todo
+                    mês, nem que seja só para ver o céu mudar de cor.
+                  </p>
+                  <ul class="context">
+                    <li class="song">
+                      <span
+                        class="mini-cover cover-album-a"
+                        aria-hidden="true"
+                      ></span
+                      ><span
+                        ><span class="sr-only">Música: </span>Clube da Esquina
+                        nº 2 — Milton Nascimento</span
+                      >
+                    </li>
+                    <li>
+                      <svg class="icon" aria-hidden="true">
+                        <use href="#i-pin" /></svg
+                      >Belo Horizonte · só a cidade
+                    </li>
+                  </ul>
+                  <footer class="moment-meta">
+                    <time datetime="2026-11-28T18:05-03:00">18:05</time>
+                    <span class="badge aud-select"
+                      ><svg class="icon" aria-hidden="true">
+                        <use href="#i-user-minus" /></svg
+                      >Círculo, exceto Davi</span
+                    >
+                  </footer>
+                </article>
+              </section>
             </div>
-          </section>
 
-          <section class="now" aria-labelledby="now-title">
-            <h2 class="section-label" id="now-title">Agora</h2>
-            <ul class="now-list">
-              <li>
-                <span class="now-cover cover-album-c" aria-hidden="true"></span>
-                <span class="now-text"><span class="now-kind">Ouvindo</span>Trem das Cores — Caetano Veloso</span>
-              </li>
-              <li>
-                <span class="now-cover now-cover-book cover-book" aria-hidden="true"></span>
-                <span class="now-text"><span class="now-kind">Lendo</span>Torto Arado — Itamar Vieira Junior</span>
-              </li>
-              <li>
-                <span class="now-cover now-cover-book cover-film" aria-hidden="true"></span>
-                <span class="now-text"><span class="now-kind">Viu por último</span>Central do Brasil</span>
-              </li>
-            </ul>
-            <p class="now-note">Vem dos seus próprios momentos; você escolhe o que aparece.</p>
-          </section>
-        </div>
-
-        <nav class="nav" aria-label="Principal">
-          <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>Diário</a>
-          <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-leaf"/></svg>Novidades</a>
-          <a href="#" class="nav-write"><span class="bubble"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></span>Escrever</a>
-          <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>Gostos</a>
-          <a href="#perfil" aria-current="page"><svg class="avatar avatar-nav" aria-hidden="true"><use href="#portrait"/></svg>Eu</a>
-        </nav>
-      </div>
-    </div>
-    <figcaption>
-      <h2>3. Seu perfil</h2>
-      <ul>
-        <li>Foto, nome, título do diário, bio curta e uma capa: o diário tem a cara de quem escreve.</li>
-        <li>“Agora” junta o que você está ouvindo, lendo e vendo, a partir dos seus momentos.</li>
-        <li>O perfil tem plateia própria, e “Ver como…” mostra o que o círculo enxerga.</li>
-      </ul>
-    </figcaption>
-  </figure>
-
-  <!-- Tela 4: Novo momento -->
-  <figure class="shot">
-    <div class="phone">
-      <div class="screen">
-        <div class="scroll">
-          <header class="compose-bar">
-            <button class="text-btn" type="button">Cancelar</button>
-            <span class="compose-title">Novo momento</span>
-            <span></span>
-          </header>
-          <div class="draft">
-            <p class="draft-text">Primeira vez fazendo pão de fermentação natural. Ficou torto e perfeito.<span class="caret" aria-hidden="true"></span></p>
-            <ul class="chips" aria-label="Contexto do momento">
-              <li class="chip chip-song"><span class="mini-cover cover-album-b" aria-hidden="true"></span>Águas de Março — Elis &amp; Tom</li>
-              <li class="chip"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Casa · só o nome</li>
-            </ul>
+            <nav class="nav" aria-label="Principal">
+              <a href="#" aria-current="page"
+                ><svg class="icon" aria-hidden="true">
+                  <use href="#i-book" /></svg
+                >Diário</a
+              >
+              <a href="#"
+                ><svg class="icon" aria-hidden="true">
+                  <use href="#i-leaf" /></svg
+                >Novidades</a
+              >
+              <a href="#" class="nav-write"
+                ><span class="bubble"
+                  ><svg class="icon" aria-hidden="true">
+                    <use href="#i-plus" /></svg></span
+                >Escrever</a
+              >
+              <a href="#"
+                ><svg class="icon" aria-hidden="true">
+                  <use href="#i-star" /></svg
+                >Gostos</a
+              >
+              <a href="#perfil"
+                ><svg class="avatar avatar-nav" aria-hidden="true">
+                  <use href="#portrait" /></svg
+                >Eu</a
+              >
+            </nav>
           </div>
         </div>
-
-        <div class="scrim" aria-hidden="true"></div>
-        <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="who-title">
-          <div class="handle" aria-hidden="true"></div>
-          <h2 id="who-title">Quem pode ler?</h2>
-
-          <div class="who-options" role="radiogroup" aria-labelledby="who-title">
-            <button class="who-option" type="button" role="radio" aria-checked="false">
-              <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>Só eu
-            </button>
-            <button class="who-option" type="button" role="radio" aria-checked="false">
-              <svg class="icon" aria-hidden="true"><use href="#i-users"/></svg>Círculo
-            </button>
-            <button class="who-option" type="button" role="radio" aria-checked="true">
-              <svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>Escolher
-            </button>
-          </div>
-
-          <p class="who-hint">Toque para tirar ou pôr alguém.</p>
-          <ul class="people">
-            <li><button type="button" class="person" aria-pressed="true"><span class="face face-a">B</span>Bia<svg class="icon person-check" aria-hidden="true"><use href="#i-check"/></svg></button></li>
-            <li><button type="button" class="person" aria-pressed="true"><span class="face face-b">C</span>Caio<svg class="icon person-check" aria-hidden="true"><use href="#i-check"/></svg></button></li>
-            <li><button type="button" class="person" aria-pressed="false"><span class="face face-c">D</span>Davi<svg class="icon person-check" aria-hidden="true"><use href="#i-check"/></svg></button></li>
-            <li><button type="button" class="person" aria-pressed="true"><span class="face face-a">E</span>Elis<svg class="icon person-check" aria-hidden="true"><use href="#i-check"/></svg></button></li>
-            <li><button type="button" class="person" aria-pressed="true"><span class="face face-b">F</span>Fê<svg class="icon person-check" aria-hidden="true"><use href="#i-check"/></svg></button></li>
-            <li><button type="button" class="person" aria-pressed="false"><span class="face face-c">G</span>Gui<svg class="icon person-check" aria-hidden="true"><use href="#i-check"/></svg></button></li>
+        <figcaption>
+          <h2>1. Meu diário</h2>
+          <ul>
+            <li>
+              A marca muda com o modo: Q de xícara no Café, t de taça no Vinho.
+              O convite para escrever também muda de tom.
+            </li>
+            <li>
+              Datas discretas, como a margem de um caderno, e nada no topo que
+              lembre o que faltou.
+            </li>
+            <li>
+              O calendário virou um botão no topo, “Voltar a um dia”, para achar
+              um dia sem rolar a tela.
+            </li>
           </ul>
+        </figcaption>
+      </figure>
 
-          <p class="who-summary" aria-live="polite"><strong>4 pessoas vão ler:</strong> Bia, Caio, Elis e Fê.</p>
-          <button class="btn btn-primary btn-block" type="button">Guardar</button>
-          <button class="more-link" type="button">Compartilhar por link secreto</button>
-        </section>
-      </div>
-    </div>
-    <figcaption>
-      <h2>4. Quem pode ler?</h2>
-      <ul>
-        <li>Três escolhas só: <strong>Só eu</strong>, <strong>Círculo</strong> ou <strong>Escolher</strong>. “Exceto” e “só com” viraram a mesma coisa: tocar nos rostos.</li>
-        <li>Uma frase diz quem vai ler, antes do único botão, “Guardar”.</li>
-        <li>O link secreto fica num link discreto. Comunidade não entra aqui: tem página própria, onde se posta direto nela.</li>
-      </ul>
-    </figcaption>
-  </figure>
-
-  <!-- Tela 5: Novidades do círculo -->
-  <figure class="shot">
-    <div class="phone">
-      <div class="screen">
-        <div class="scroll">
-          <header class="page-title">
-            <h2>Novidades</h2>
-            <p>Do seu círculo, na ordem em que chegaram.</p>
-          </header>
-          <div class="filters" role="group" aria-label="Filtrar por tipo">
-            <button class="filter" type="button" aria-pressed="true">Tudo</button>
-            <button class="filter" type="button" aria-pressed="false">Filmes</button>
-            <button class="filter" type="button" aria-pressed="false">Livros</button>
-            <button class="filter" type="button" aria-pressed="false">Músicas</button>
-            <button class="filter" type="button" aria-pressed="false">Viagens</button>
-            <button class="filter" type="button" aria-pressed="false">Pensamentos</button>
-          </div>
-
-          <div class="feed">
-            <article class="moment">
-              <header class="author">
-                <span class="face face-b" aria-hidden="true">B</span>
-                <div class="author-text">
-                  <p class="author-name">Bia</p>
-                  <p class="author-when"><time datetime="2026-12-02T22:10-03:00">ontem, 22:10</time></p>
-                </div>
-                <span class="badge aud-circle"><svg class="icon" aria-hidden="true"><use href="#i-leaf"/></svg>Círculo da Bia</span>
+      <!-- Tela 2: Voltar a um dia -->
+      <figure class="shot" id="voltar">
+        <div class="phone">
+          <div class="screen">
+            <div class="scroll" aria-hidden="true">
+              <header class="app-bar">
+                <span class="wordmark" translate="no">
+                  <span class="brand-cafe"
+                    ><svg class="brand-q"><use href="#q-cup" /></svg
+                    >uintal</span
+                  >
+                  <span class="brand-vinho"
+                    >Quin<svg class="brand-t"><use href="#t-glass" /></svg
+                    >al</span
+                  >
+                </span>
               </header>
-              <div class="taste">
-                <div class="cover cover-book" aria-hidden="true"></div>
-                <div>
-                  <p class="taste-kind">Livro · li</p>
-                  <p class="taste-title">Torto Arado</p>
-                  <p class="taste-by">Itamar Vieira Junior</p>
-                  <p class="stars" role="img" aria-label="Nota: 5 de 5">★★★★★</p>
-                </div>
+              <div class="greeting">
+                <p class="diary-name">Cadernos da Ana</p>
+                <p class="today">quinta, 3 de dezembro</p>
               </div>
-              <p class="moment-body">Bibiana e Belonísia não saem da minha cabeça. Te empresto quando quiser.</p>
-              <div class="moment-actions">
-                <button class="act" type="button"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg>Reagir</button>
-                <button class="act" type="button" aria-label="Responder em particular"><svg class="icon" aria-hidden="true"><use href="#i-reply"/></svg>Responder</button>
-                <button class="act" type="button" aria-label="Guardar no meu diário"><svg class="icon" aria-hidden="true"><use href="#i-bookmark"/></svg>Guardar</button>
-              </div>
-            </article>
-
-            <article class="moment">
-              <header class="author">
-                <span class="face face-c" aria-hidden="true">C</span>
-                <div class="author-text">
-                  <p class="author-name">Caio</p>
-                  <p class="author-when"><time datetime="2026-12-01T09:30-03:00">1º de dez., 09:30</time></p>
-                </div>
-                <span class="badge aud-select"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg>Você e mais 3</span>
-              </header>
-              <p class="tip-kind"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Dica de viagem · Paraty</p>
-              <p class="moment-body">O café da praça abre às 7h. Chegue cedo e sente do lado de fora: a luz da manhã ali é outra coisa.</p>
-              <div class="moment-actions">
-                <button class="act" type="button"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg>Reagir</button>
-                <button class="act" type="button" aria-label="Responder em particular"><svg class="icon" aria-hidden="true"><use href="#i-reply"/></svg>Responder</button>
-                <button class="act" type="button" aria-label="Guardar no meu diário"><svg class="icon" aria-hidden="true"><use href="#i-bookmark"/></svg>Guardar</button>
-              </div>
-            </article>
-          </div>
-
-          <section class="caught-up" aria-labelledby="caught">
-            <svg class="caught-ring" aria-hidden="true"><use href="#ring"/></svg>
-            <svg class="logo caught-logo t-cafe" aria-hidden="true"><use href="#i-cup"/></svg>
-            <svg class="logo caught-logo t-vinho" aria-hidden="true"><use href="#i-glass"/></svg>
-            <h2 id="caught">Você está em dia.</h2>
-            <p><span class="t-cafe">O café pode esfriar. Volte quando quiser, ou escreva algo seu.</span><span class="t-vinho">Saideira por hoje. Volte quando quiser, ou conta algo seu.</span></p>
-          </section>
-        </div>
-
-        <nav class="nav" aria-label="Principal">
-          <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>Diário</a>
-          <a href="#" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-leaf"/></svg>Novidades</a>
-          <a href="#" class="nav-write"><span class="bubble"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></span>Escrever</a>
-          <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>Gostos</a>
-          <a href="#perfil"><svg class="avatar avatar-nav" aria-hidden="true"><use href="#portrait"/></svg>Eu</a>
-        </nav>
-      </div>
-    </div>
-    <figcaption>
-      <h2>5. Novidades do círculo</h2>
-      <ul>
-        <li>Fim explícito, com xícara ou taça conforme o modo: “O café pode esfriar.” ou “Saideira por hoje.”</li>
-        <li>Filtros por tipo para achar filmes, livros, músicas e viagens.</li>
-        <li>Reação só o autor vê; Responder abre uma conversa privada; Guardar leva a dica para o seu diário.</li>
-      </ul>
-    </figcaption>
-  </figure>
-
-  <!-- Tela 6: Comunidade -->
-  <figure class="shot">
-    <div class="phone">
-      <div class="screen">
-        <div class="scroll">
-          <header class="community-head">
-            <a class="icon-btn" href="#" aria-label="Voltar"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></a>
-            <div class="community-title">
-              <h2>Leituras de domingo</h2>
-              <p>Comunidade fechada · por convite</p>
+              <section class="day-group">
+                <p class="day-label">Hoje</p>
+                <article class="moment">
+                  <p class="moment-body">
+                    Acordei antes do despertador e fiquei ouvindo a chuva.
+                  </p>
+                </article>
+              </section>
             </div>
-          </header>
-          <div class="community-bar">
-            <div class="filters sort" role="group" aria-label="Ordenar posts">
-              <button class="filter" type="button" aria-pressed="true">Relevantes</button>
-              <button class="filter" type="button" aria-pressed="false">Recentes</button>
-              <button class="filter" type="button" aria-pressed="false">Melhores notas</button>
-            </div>
-            <a class="btn btn-primary btn-post" href="#"><svg class="icon" aria-hidden="true"><use href="#i-pencil"/></svg>Postar aqui</a>
-          </div>
 
-          <div class="feed">
-            <article class="post">
-              <div class="votes" role="group" aria-label="Avaliar a dica">
-                <button type="button" class="vote" aria-pressed="true" aria-label="Boa dica"><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg></button>
-                <button type="button" class="vote" aria-pressed="false" aria-label="Não ajudou"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></button>
+            <div class="scrim" aria-hidden="true"></div>
+            <section
+              class="sheet"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="jump-title"
+            >
+              <div class="handle" aria-hidden="true"></div>
+              <h2 id="jump-title">Voltar a um dia</h2>
+              <div class="month-nav">
+                <button
+                  class="icon-btn"
+                  type="button"
+                  aria-label="Mês anterior"
+                >
+                  <svg class="icon" aria-hidden="true">
+                    <use href="#i-chevron-left" />
+                  </svg>
+                </button>
+                <p class="month-name">dezembro de 2026</p>
+                <button
+                  class="icon-btn"
+                  type="button"
+                  aria-label="Próximo mês"
+                  disabled
+                >
+                  <svg class="icon" aria-hidden="true">
+                    <use href="#i-chevron" />
+                  </svg>
+                </button>
               </div>
-              <div class="post-main">
-                <header class="author">
-                  <span class="face face-b" aria-hidden="true">B</span>
-                  <div class="author-text">
-                    <p class="author-name">Bia <span class="seal">boas dicas de livro</span></p>
-                    <p class="author-when"><time datetime="2026-12-02T22:10-03:00">ontem, 22:10</time></p>
-                  </div>
-                </header>
-                <div class="taste">
-                  <div class="cover cover-book" aria-hidden="true"></div>
-                  <div>
-                    <p class="taste-kind">Livro · li</p>
-                    <p class="taste-title">Torto Arado</p>
-                    <p class="taste-by">Itamar Vieira Junior</p>
-                    <p class="stars" role="img" aria-label="Nota: 5 de 5">★★★★★</p>
-                  </div>
-                </div>
-                <p class="moment-body">Para quem gostou de Vidas Secas: mesma terra, outra voz.</p>
-                <div class="moment-actions">
-                  <button class="act" type="button" aria-label="Guardar no meu diário"><svg class="icon" aria-hidden="true"><use href="#i-bookmark"/></svg>Guardar</button>
-                  <button class="act" type="button"><svg class="icon" aria-hidden="true"><use href="#i-comment"/></svg>Comentar</button>
-                </div>
-              </div>
-            </article>
-
-            <article class="post">
-              <div class="votes" role="group" aria-label="Avaliar a dica">
-                <button type="button" class="vote" aria-pressed="false" aria-label="Boa dica"><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg></button>
-                <button type="button" class="vote" aria-pressed="false" aria-label="Não ajudou"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></button>
-              </div>
-              <div class="post-main">
-                <header class="author">
-                  <span class="face face-c" aria-hidden="true">G</span>
-                  <div class="author-text">
-                    <p class="author-name">Gui</p>
-                    <p class="author-when"><time datetime="2026-12-01T19:02-03:00">1º de dez., 19:02</time></p>
-                  </div>
-                </header>
-                <div class="taste">
-                  <div class="cover cover-album cover-album-a" aria-hidden="true"></div>
-                  <div>
-                    <p class="taste-kind">Música · para ler ouvindo</p>
-                    <p class="taste-title">Clube da Esquina</p>
-                    <p class="taste-by">Milton Nascimento &amp; Lô Borges</p>
-                    <p class="stars" role="img" aria-label="Nota: 4,5 de 5">★★★★½</p>
-                  </div>
-                </div>
-                <p class="moment-body">Trilha perfeita para terminar um livro num domingo à tarde.</p>
-                <div class="moment-actions">
-                  <button class="act" type="button" aria-label="Guardar no meu diário"><svg class="icon" aria-hidden="true"><use href="#i-bookmark"/></svg>Guardar</button>
-                  <button class="act" type="button"><svg class="icon" aria-hidden="true"><use href="#i-comment"/></svg>Comentar</button>
-                </div>
-              </div>
-            </article>
+              <ol class="cal-week" aria-hidden="true">
+                <li>D</li>
+                <li>S</li>
+                <li>T</li>
+                <li>Q</li>
+                <li>Q</li>
+                <li>S</li>
+                <li>S</li>
+              </ol>
+              <ol
+                class="cal-grid"
+                data-calendar
+                aria-label="Dias de dezembro"
+              ></ol>
+              <p class="days-note">
+                Toque num dia marcado para ir direto até ele.
+              </p>
+              <button class="btn btn-ghost btn-block" type="button">
+                Ir para hoje
+              </button>
+            </section>
           </div>
         </div>
+        <figcaption>
+          <h2>2. Voltar a um dia</h2>
+          <ul>
+            <li>
+              Abre pelo ícone de calendário do diário, só quando você quer: não
+              fica no perfil nem na tela inicial.
+            </li>
+            <li>
+              É navegação, não meta: os dias com algo escrito são botões; os
+              outros ficam normais, sem marca de falta.
+            </li>
+            <li>Meses anteriores pelas setas, e “Ir para hoje” para voltar.</li>
+          </ul>
+        </figcaption>
+      </figure>
 
-        <nav class="nav" aria-label="Principal">
-          <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>Diário</a>
-          <a href="#" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-leaf"/></svg>Novidades</a>
-          <a href="#" class="nav-write"><span class="bubble"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></span>Escrever</a>
-          <a href="#"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>Gostos</a>
-          <a href="#perfil"><svg class="avatar avatar-nav" aria-hidden="true"><use href="#portrait"/></svg>Eu</a>
-        </nav>
-      </div>
-    </div>
-    <figcaption>
-      <h2>6. Comunidade</h2>
-      <ul>
-        <li>Página própria, como no TabNews: você entra, lê e posta direto ali com “Postar aqui”, fora do seu diário.</li>
-        <li>Ordenar por Relevantes (votos e “guardar”, com o tempo pesando), Recentes ou Melhores notas.</li>
-        <li>Voto +1/−1 sem número à mostra; quem acerta muitas dicas ganha um selo, como “boas dicas de livro”.</li>
-      </ul>
-    </figcaption>
-  </figure>
+      <!-- Tela 3: Perfil -->
+      <figure class="shot" id="perfil">
+        <div class="phone">
+          <div class="screen">
+            <div class="scroll">
+              <div class="profile-cover" role="img" aria-label="Capa do diário">
+                <a class="ghost-btn cover-edit" href="#"
+                  ><svg class="icon" aria-hidden="true">
+                    <use href="#i-pencil" /></svg
+                  >Editar perfil</a
+                >
+              </div>
 
-</main>
+              <section class="profile-head" aria-labelledby="profile-name">
+                <svg
+                  class="avatar avatar-lg"
+                  role="img"
+                  aria-label="Foto da Ana"
+                >
+                  <use href="#portrait" />
+                </svg>
+                <h2 class="profile-name" id="profile-name">Ana Lúcia</h2>
+                <p class="diary-title">Cadernos da Ana</p>
+                <p class="bio">
+                  Café coado sem açúcar, livros de bolso e caminhadas longas por
+                  BH. Escrevo para lembrar do que importa.
+                </p>
+                <div class="profile-meta">
+                  <span class="badge aud-circle"
+                    ><svg class="icon" aria-hidden="true">
+                      <use href="#i-leaf" /></svg
+                    >Perfil visível ao círculo</span
+                  >
+                  <a class="text-link" href="#"
+                    ><svg class="icon" aria-hidden="true">
+                      <use href="#i-eye" /></svg
+                    >Ver como…</a
+                  >
+                </div>
+              </section>
 
-<p class="board-foot">Ícones, retrato e capas desenhados para este rascunho. No app, a foto e a capa são as que a pessoa escolher (sem GPS), as capas de livros e filmes vêm do TMDB e do Open Library, com atribuição, e a Literata e a Figtree são servidas pelo próprio site.</p>
+              <section class="now" aria-labelledby="now-title">
+                <h2 class="section-label" id="now-title">Agora</h2>
+                <ul class="now-list">
+                  <li>
+                    <span
+                      class="now-cover cover-album-c"
+                      aria-hidden="true"
+                    ></span>
+                    <span class="now-text"
+                      ><span class="now-kind">Ouvindo</span>Trem das Cores —
+                      Caetano Veloso</span
+                    >
+                  </li>
+                  <li>
+                    <span
+                      class="now-cover now-cover-book cover-book"
+                      aria-hidden="true"
+                    ></span>
+                    <span class="now-text"
+                      ><span class="now-kind">Lendo</span>Torto Arado — Itamar
+                      Vieira Junior</span
+                    >
+                  </li>
+                  <li>
+                    <span
+                      class="now-cover now-cover-book cover-film"
+                      aria-hidden="true"
+                    ></span>
+                    <span class="now-text"
+                      ><span class="now-kind">Viu por último</span>Central do
+                      Brasil</span
+                    >
+                  </li>
+                </ul>
+                <p class="now-note">
+                  Vem dos seus próprios momentos; você escolhe o que aparece.
+                </p>
+              </section>
+            </div>
 
-<script>
-  // "Voltar a um dia": dezembro de 2026. Dias com momentos viram botões; hoje é quinta, 3.
-  const comMomentos = new Set([1, 2, 3]);
-  const hoje = 3;
-  const formato = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long" });
-  const grade = document.querySelector("[data-calendar]");
-  const primeiroDia = new Date(2026, 11, 1).getDay();
+            <nav class="nav" aria-label="Principal">
+              <a href="#"
+                ><svg class="icon" aria-hidden="true">
+                  <use href="#i-book" /></svg
+                >Diário</a
+              >
+              <a href="#"
+                ><svg class="icon" aria-hidden="true">
+                  <use href="#i-leaf" /></svg
+                >Novidades</a
+              >
+              <a href="#" class="nav-write"
+                ><span class="bubble"
+                  ><svg class="icon" aria-hidden="true">
+                    <use href="#i-plus" /></svg></span
+                >Escrever</a
+              >
+              <a href="#"
+                ><svg class="icon" aria-hidden="true">
+                  <use href="#i-star" /></svg
+                >Gostos</a
+              >
+              <a href="#perfil" aria-current="page"
+                ><svg class="avatar avatar-nav" aria-hidden="true">
+                  <use href="#portrait" /></svg
+                >Eu</a
+              >
+            </nav>
+          </div>
+        </div>
+        <figcaption>
+          <h2>3. Seu perfil</h2>
+          <ul>
+            <li>
+              Foto, nome, título do diário, bio curta e uma capa: o diário tem a
+              cara de quem escreve.
+            </li>
+            <li>
+              “Agora” junta o que você está ouvindo, lendo e vendo, a partir dos
+              seus momentos.
+            </li>
+            <li>
+              O perfil tem plateia própria, e “Ver como…” mostra o que o círculo
+              enxerga.
+            </li>
+          </ul>
+        </figcaption>
+      </figure>
 
-  for (let vazio = 0; vazio < primeiroDia; vazio++) {
-    const item = document.createElement("li");
-    item.className = "cal-day is-blank";
-    item.setAttribute("aria-hidden", "true");
-    grade.append(item);
-  }
-  for (let dia = 1; dia <= 31; dia++) {
-    const item = document.createElement("li");
-    item.className = "cal-day";
-    const nome = formato.format(new Date(2026, 11, dia));
-    if (comMomentos.has(dia)) {
-      const botao = document.createElement("button");
-      botao.type = "button";
-      botao.className = "cal-btn";
-      botao.textContent = dia;
-      botao.setAttribute("aria-label", `Ir para ${nome}`);
-      if (dia === hoje) botao.setAttribute("aria-current", "date");
-      item.append(botao);
-    } else {
-      const numero = document.createElement("span");
-      numero.className = "cal-num" + (dia > hoje ? " is-future" : "");
-      numero.textContent = dia;
-      numero.setAttribute("aria-label", nome);
-      item.append(numero);
-    }
-    grade.append(item);
-  }
+      <!-- Tela 4: Novo momento -->
+      <figure class="shot">
+        <div class="phone">
+          <div class="screen">
+            <div class="scroll">
+              <header class="compose-bar">
+                <button class="text-btn" type="button">Cancelar</button>
+                <span class="compose-title">Novo momento</span>
+                <span></span>
+              </header>
+              <div class="draft">
+                <p class="draft-text">
+                  Primeira vez fazendo pão de fermentação natural. Ficou torto e
+                  perfeito.<span class="caret" aria-hidden="true"></span>
+                </p>
+                <ul class="chips" aria-label="Contexto do momento">
+                  <li class="chip chip-song">
+                    <span
+                      class="mini-cover cover-album-b"
+                      aria-hidden="true"
+                    ></span
+                    >Águas de Março — Elis &amp; Tom
+                  </li>
+                  <li class="chip">
+                    <svg class="icon" aria-hidden="true">
+                      <use href="#i-pin" /></svg
+                    >Casa · só o nome
+                  </li>
+                </ul>
+              </div>
+            </div>
 
-  // Modo Café (claro) e modo Vinho (escuro).
-  const raiz = document.documentElement;
-  const botoesModo = document.querySelectorAll("[data-mode]");
-  function mostrarModo() {
-    botoesModo.forEach((botao) => botao.setAttribute("aria-pressed", String(botao.dataset.mode === raiz.dataset.theme)));
-  }
-  botoesModo.forEach((botao) => botao.addEventListener("click", () => {
-    raiz.dataset.theme = botao.dataset.mode;
-    mostrarModo();
-  }));
-  mostrarModo();
-</script>
-</body>
+            <div class="scrim" aria-hidden="true"></div>
+            <section
+              class="sheet"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="who-title"
+            >
+              <div class="handle" aria-hidden="true"></div>
+              <h2 id="who-title">Quem pode ler?</h2>
+
+              <div
+                class="who-options"
+                role="radiogroup"
+                aria-labelledby="who-title"
+              >
+                <button
+                  class="who-option"
+                  type="button"
+                  role="radio"
+                  aria-checked="false"
+                >
+                  <svg class="icon" aria-hidden="true">
+                    <use href="#i-lock" /></svg
+                  >Só eu
+                </button>
+                <button
+                  class="who-option"
+                  type="button"
+                  role="radio"
+                  aria-checked="false"
+                >
+                  <svg class="icon" aria-hidden="true">
+                    <use href="#i-users" /></svg
+                  >Círculo
+                </button>
+                <button
+                  class="who-option"
+                  type="button"
+                  role="radio"
+                  aria-checked="true"
+                >
+                  <svg class="icon" aria-hidden="true">
+                    <use href="#i-user" /></svg
+                  >Escolher
+                </button>
+              </div>
+
+              <p class="who-hint">Toque para tirar ou pôr alguém.</p>
+              <ul class="people">
+                <li>
+                  <button type="button" class="person" aria-pressed="true">
+                    <span class="face face-a">B</span>Bia<svg
+                      class="icon person-check"
+                      aria-hidden="true"
+                    >
+                      <use href="#i-check" />
+                    </svg>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" class="person" aria-pressed="true">
+                    <span class="face face-b">C</span>Caio<svg
+                      class="icon person-check"
+                      aria-hidden="true"
+                    >
+                      <use href="#i-check" />
+                    </svg>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" class="person" aria-pressed="false">
+                    <span class="face face-c">D</span>Davi<svg
+                      class="icon person-check"
+                      aria-hidden="true"
+                    >
+                      <use href="#i-check" />
+                    </svg>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" class="person" aria-pressed="true">
+                    <span class="face face-a">E</span>Elis<svg
+                      class="icon person-check"
+                      aria-hidden="true"
+                    >
+                      <use href="#i-check" />
+                    </svg>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" class="person" aria-pressed="true">
+                    <span class="face face-b">F</span>Fê<svg
+                      class="icon person-check"
+                      aria-hidden="true"
+                    >
+                      <use href="#i-check" />
+                    </svg>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" class="person" aria-pressed="false">
+                    <span class="face face-c">G</span>Gui<svg
+                      class="icon person-check"
+                      aria-hidden="true"
+                    >
+                      <use href="#i-check" />
+                    </svg>
+                  </button>
+                </li>
+              </ul>
+
+              <p class="who-summary" aria-live="polite">
+                <strong>4 pessoas vão ler:</strong> Bia, Caio, Elis e Fê.
+              </p>
+              <button class="btn btn-primary btn-block" type="button">
+                Guardar
+              </button>
+              <button class="more-link" type="button">
+                Compartilhar por link secreto
+              </button>
+            </section>
+          </div>
+        </div>
+        <figcaption>
+          <h2>4. Quem pode ler?</h2>
+          <ul>
+            <li>
+              Três escolhas só: <strong>Só eu</strong>,
+              <strong>Círculo</strong> ou <strong>Escolher</strong>. “Exceto” e
+              “só com” viraram a mesma coisa: tocar nos rostos.
+            </li>
+            <li>
+              Uma frase diz quem vai ler, antes do único botão, “Guardar”.
+            </li>
+            <li>
+              O link secreto fica num link discreto. Comunidade não entra aqui:
+              tem página própria, onde se posta direto nela.
+            </li>
+          </ul>
+        </figcaption>
+      </figure>
+
+      <!-- Tela 5: Novidades do círculo -->
+      <figure class="shot">
+        <div class="phone">
+          <div class="screen">
+            <div class="scroll">
+              <header class="page-title">
+                <h2>Novidades</h2>
+                <p>Do seu círculo, na ordem em que chegaram.</p>
+              </header>
+              <div class="filters" role="group" aria-label="Filtrar por tipo">
+                <button class="filter" type="button" aria-pressed="true">
+                  Tudo
+                </button>
+                <button class="filter" type="button" aria-pressed="false">
+                  Filmes
+                </button>
+                <button class="filter" type="button" aria-pressed="false">
+                  Livros
+                </button>
+                <button class="filter" type="button" aria-pressed="false">
+                  Músicas
+                </button>
+                <button class="filter" type="button" aria-pressed="false">
+                  Viagens
+                </button>
+                <button class="filter" type="button" aria-pressed="false">
+                  Pensamentos
+                </button>
+              </div>
+
+              <div class="feed">
+                <article class="moment">
+                  <header class="author">
+                    <span class="face face-b" aria-hidden="true">B</span>
+                    <div class="author-text">
+                      <p class="author-name">Bia</p>
+                      <p class="author-when">
+                        <time datetime="2026-12-02T22:10-03:00"
+                          >ontem, 22:10</time
+                        >
+                      </p>
+                    </div>
+                    <span class="badge aud-circle"
+                      ><svg class="icon" aria-hidden="true">
+                        <use href="#i-leaf" /></svg
+                      >Círculo da Bia</span
+                    >
+                  </header>
+                  <div class="taste">
+                    <div class="cover cover-book" aria-hidden="true"></div>
+                    <div>
+                      <p class="taste-kind">Livro · li</p>
+                      <p class="taste-title">Torto Arado</p>
+                      <p class="taste-by">Itamar Vieira Junior</p>
+                      <p class="stars" role="img" aria-label="Nota: 5 de 5">
+                        ★★★★★
+                      </p>
+                    </div>
+                  </div>
+                  <p class="moment-body">
+                    Bibiana e Belonísia não saem da minha cabeça. Te empresto
+                    quando quiser.
+                  </p>
+                  <div class="moment-actions">
+                    <button class="act" type="button">
+                      <svg class="icon" aria-hidden="true">
+                        <use href="#i-heart" /></svg
+                      >Reagir
+                    </button>
+                    <button
+                      class="act"
+                      type="button"
+                      aria-label="Responder em particular"
+                    >
+                      <svg class="icon" aria-hidden="true">
+                        <use href="#i-reply" /></svg
+                      >Responder
+                    </button>
+                    <button
+                      class="act"
+                      type="button"
+                      aria-label="Guardar no meu diário"
+                    >
+                      <svg class="icon" aria-hidden="true">
+                        <use href="#i-bookmark" /></svg
+                      >Guardar
+                    </button>
+                  </div>
+                </article>
+
+                <article class="moment">
+                  <header class="author">
+                    <span class="face face-c" aria-hidden="true">C</span>
+                    <div class="author-text">
+                      <p class="author-name">Caio</p>
+                      <p class="author-when">
+                        <time datetime="2026-12-01T09:30-03:00"
+                          >1º de dez., 09:30</time
+                        >
+                      </p>
+                    </div>
+                    <span class="badge aud-select"
+                      ><svg class="icon" aria-hidden="true">
+                        <use href="#i-user" /></svg
+                      >Você e mais 3</span
+                    >
+                  </header>
+                  <p class="tip-kind">
+                    <svg class="icon" aria-hidden="true">
+                      <use href="#i-pin" /></svg
+                    >Dica de viagem · Paraty
+                  </p>
+                  <p class="moment-body">
+                    O café da praça abre às 7h. Chegue cedo e sente do lado de
+                    fora: a luz da manhã ali é outra coisa.
+                  </p>
+                  <div class="moment-actions">
+                    <button class="act" type="button">
+                      <svg class="icon" aria-hidden="true">
+                        <use href="#i-heart" /></svg
+                      >Reagir
+                    </button>
+                    <button
+                      class="act"
+                      type="button"
+                      aria-label="Responder em particular"
+                    >
+                      <svg class="icon" aria-hidden="true">
+                        <use href="#i-reply" /></svg
+                      >Responder
+                    </button>
+                    <button
+                      class="act"
+                      type="button"
+                      aria-label="Guardar no meu diário"
+                    >
+                      <svg class="icon" aria-hidden="true">
+                        <use href="#i-bookmark" /></svg
+                      >Guardar
+                    </button>
+                  </div>
+                </article>
+              </div>
+
+              <section class="caught-up" aria-labelledby="caught">
+                <svg class="caught-ring" aria-hidden="true">
+                  <use href="#ring" />
+                </svg>
+                <svg class="logo caught-logo t-cafe" aria-hidden="true">
+                  <use href="#i-cup" />
+                </svg>
+                <svg class="logo caught-logo t-vinho" aria-hidden="true">
+                  <use href="#i-glass" />
+                </svg>
+                <h2 id="caught">Você está em dia.</h2>
+                <p>
+                  <span class="t-cafe"
+                    >O café pode esfriar. Volte quando quiser, ou escreva algo
+                    seu.</span
+                  ><span class="t-vinho"
+                    >Saideira por hoje. Volte quando quiser, ou conta algo
+                    seu.</span
+                  >
+                </p>
+              </section>
+            </div>
+
+            <nav class="nav" aria-label="Principal">
+              <a href="#"
+                ><svg class="icon" aria-hidden="true">
+                  <use href="#i-book" /></svg
+                >Diário</a
+              >
+              <a href="#" aria-current="page"
+                ><svg class="icon" aria-hidden="true">
+                  <use href="#i-leaf" /></svg
+                >Novidades</a
+              >
+              <a href="#" class="nav-write"
+                ><span class="bubble"
+                  ><svg class="icon" aria-hidden="true">
+                    <use href="#i-plus" /></svg></span
+                >Escrever</a
+              >
+              <a href="#"
+                ><svg class="icon" aria-hidden="true">
+                  <use href="#i-star" /></svg
+                >Gostos</a
+              >
+              <a href="#perfil"
+                ><svg class="avatar avatar-nav" aria-hidden="true">
+                  <use href="#portrait" /></svg
+                >Eu</a
+              >
+            </nav>
+          </div>
+        </div>
+        <figcaption>
+          <h2>5. Novidades do círculo</h2>
+          <ul>
+            <li>
+              Fim explícito, com xícara ou taça conforme o modo: “O café pode
+              esfriar.” ou “Saideira por hoje.”
+            </li>
+            <li>
+              Filtros por tipo para achar filmes, livros, músicas e viagens.
+            </li>
+            <li>
+              Reação só o autor vê; Responder abre uma conversa privada; Guardar
+              leva a dica para o seu diário.
+            </li>
+          </ul>
+        </figcaption>
+      </figure>
+
+      <!-- Tela 6: Comunidade -->
+      <figure class="shot">
+        <div class="phone">
+          <div class="screen">
+            <div class="scroll">
+              <header class="community-head">
+                <a class="icon-btn" href="#" aria-label="Voltar"
+                  ><svg class="icon" aria-hidden="true">
+                    <use href="#i-chevron-left" /></svg
+                ></a>
+                <div class="community-title">
+                  <h2>Leituras de domingo</h2>
+                  <p>Comunidade fechada · por convite</p>
+                </div>
+              </header>
+              <div class="community-bar">
+                <div
+                  class="filters sort"
+                  role="group"
+                  aria-label="Ordenar posts"
+                >
+                  <button class="filter" type="button" aria-pressed="true">
+                    Relevantes
+                  </button>
+                  <button class="filter" type="button" aria-pressed="false">
+                    Recentes
+                  </button>
+                  <button class="filter" type="button" aria-pressed="false">
+                    Melhores notas
+                  </button>
+                </div>
+                <a class="btn btn-primary btn-post" href="#"
+                  ><svg class="icon" aria-hidden="true">
+                    <use href="#i-pencil" /></svg
+                  >Postar aqui</a
+                >
+              </div>
+
+              <div class="feed">
+                <article class="post">
+                  <div class="votes" role="group" aria-label="Avaliar a dica">
+                    <button
+                      type="button"
+                      class="vote"
+                      aria-pressed="true"
+                      aria-label="Boa dica"
+                    >
+                      <svg class="icon" aria-hidden="true">
+                        <use href="#i-up" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      class="vote"
+                      aria-pressed="false"
+                      aria-label="Não ajudou"
+                    >
+                      <svg class="icon" aria-hidden="true">
+                        <use href="#i-down" />
+                      </svg>
+                    </button>
+                  </div>
+                  <div class="post-main">
+                    <header class="author">
+                      <span class="face face-b" aria-hidden="true">B</span>
+                      <div class="author-text">
+                        <p class="author-name">
+                          Bia <span class="seal">boas dicas de livro</span>
+                        </p>
+                        <p class="author-when">
+                          <time datetime="2026-12-02T22:10-03:00"
+                            >ontem, 22:10</time
+                          >
+                        </p>
+                      </div>
+                    </header>
+                    <div class="taste">
+                      <div class="cover cover-book" aria-hidden="true"></div>
+                      <div>
+                        <p class="taste-kind">Livro · li</p>
+                        <p class="taste-title">Torto Arado</p>
+                        <p class="taste-by">Itamar Vieira Junior</p>
+                        <p class="stars" role="img" aria-label="Nota: 5 de 5">
+                          ★★★★★
+                        </p>
+                      </div>
+                    </div>
+                    <p class="moment-body">
+                      Para quem gostou de Vidas Secas: mesma terra, outra voz.
+                    </p>
+                    <div class="moment-actions">
+                      <button
+                        class="act"
+                        type="button"
+                        aria-label="Guardar no meu diário"
+                      >
+                        <svg class="icon" aria-hidden="true">
+                          <use href="#i-bookmark" /></svg
+                        >Guardar
+                      </button>
+                      <button class="act" type="button">
+                        <svg class="icon" aria-hidden="true">
+                          <use href="#i-comment" /></svg
+                        >Comentar
+                      </button>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="post">
+                  <div class="votes" role="group" aria-label="Avaliar a dica">
+                    <button
+                      type="button"
+                      class="vote"
+                      aria-pressed="false"
+                      aria-label="Boa dica"
+                    >
+                      <svg class="icon" aria-hidden="true">
+                        <use href="#i-up" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      class="vote"
+                      aria-pressed="false"
+                      aria-label="Não ajudou"
+                    >
+                      <svg class="icon" aria-hidden="true">
+                        <use href="#i-down" />
+                      </svg>
+                    </button>
+                  </div>
+                  <div class="post-main">
+                    <header class="author">
+                      <span class="face face-c" aria-hidden="true">G</span>
+                      <div class="author-text">
+                        <p class="author-name">Gui</p>
+                        <p class="author-when">
+                          <time datetime="2026-12-01T19:02-03:00"
+                            >1º de dez., 19:02</time
+                          >
+                        </p>
+                      </div>
+                    </header>
+                    <div class="taste">
+                      <div
+                        class="cover cover-album cover-album-a"
+                        aria-hidden="true"
+                      ></div>
+                      <div>
+                        <p class="taste-kind">Música · para ler ouvindo</p>
+                        <p class="taste-title">Clube da Esquina</p>
+                        <p class="taste-by">
+                          Milton Nascimento &amp; Lô Borges
+                        </p>
+                        <p class="stars" role="img" aria-label="Nota: 4,5 de 5">
+                          ★★★★½
+                        </p>
+                      </div>
+                    </div>
+                    <p class="moment-body">
+                      Trilha perfeita para terminar um livro num domingo à
+                      tarde.
+                    </p>
+                    <div class="moment-actions">
+                      <button
+                        class="act"
+                        type="button"
+                        aria-label="Guardar no meu diário"
+                      >
+                        <svg class="icon" aria-hidden="true">
+                          <use href="#i-bookmark" /></svg
+                        >Guardar
+                      </button>
+                      <button class="act" type="button">
+                        <svg class="icon" aria-hidden="true">
+                          <use href="#i-comment" /></svg
+                        >Comentar
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              </div>
+            </div>
+
+            <nav class="nav" aria-label="Principal">
+              <a href="#"
+                ><svg class="icon" aria-hidden="true">
+                  <use href="#i-book" /></svg
+                >Diário</a
+              >
+              <a href="#" aria-current="page"
+                ><svg class="icon" aria-hidden="true">
+                  <use href="#i-leaf" /></svg
+                >Novidades</a
+              >
+              <a href="#" class="nav-write"
+                ><span class="bubble"
+                  ><svg class="icon" aria-hidden="true">
+                    <use href="#i-plus" /></svg></span
+                >Escrever</a
+              >
+              <a href="#"
+                ><svg class="icon" aria-hidden="true">
+                  <use href="#i-star" /></svg
+                >Gostos</a
+              >
+              <a href="#perfil"
+                ><svg class="avatar avatar-nav" aria-hidden="true">
+                  <use href="#portrait" /></svg
+                >Eu</a
+              >
+            </nav>
+          </div>
+        </div>
+        <figcaption>
+          <h2>6. Comunidade</h2>
+          <ul>
+            <li>
+              Página própria, como no TabNews: você entra, lê e posta direto ali
+              com “Postar aqui”, fora do seu diário.
+            </li>
+            <li>
+              Ordenar por Relevantes (votos e “guardar”, com o tempo pesando),
+              Recentes ou Melhores notas.
+            </li>
+            <li>
+              Voto +1/−1 sem número à mostra; quem acerta muitas dicas ganha um
+              selo, como “boas dicas de livro”.
+            </li>
+          </ul>
+        </figcaption>
+      </figure>
+    </main>
+
+    <p class="board-foot">
+      Ícones, retrato e capas desenhados para este rascunho. No app, a foto e a
+      capa são as que a pessoa escolher (sem GPS), as capas de livros e filmes
+      vêm do TMDB e do Open Library, com atribuição, e a Literata e a Figtree
+      são servidas pelo próprio site.
+    </p>
+
+    <script>
+      // "Voltar a um dia": dezembro de 2026. Dias com momentos viram botões; hoje é quinta, 3.
+      const comMomentos = new Set([1, 2, 3]);
+      const hoje = 3;
+      const formato = new Intl.DateTimeFormat("pt-BR", {
+        day: "numeric",
+        month: "long",
+      });
+      const grade = document.querySelector("[data-calendar]");
+      const primeiroDia = new Date(2026, 11, 1).getDay();
+
+      for (let vazio = 0; vazio < primeiroDia; vazio++) {
+        const item = document.createElement("li");
+        item.className = "cal-day is-blank";
+        item.setAttribute("aria-hidden", "true");
+        grade.append(item);
+      }
+      for (let dia = 1; dia <= 31; dia++) {
+        const item = document.createElement("li");
+        item.className = "cal-day";
+        const nome = formato.format(new Date(2026, 11, dia));
+        if (comMomentos.has(dia)) {
+          const botao = document.createElement("button");
+          botao.type = "button";
+          botao.className = "cal-btn";
+          botao.textContent = dia;
+          botao.setAttribute("aria-label", `Ir para ${nome}`);
+          if (dia === hoje) botao.setAttribute("aria-current", "date");
+          item.append(botao);
+        } else {
+          const numero = document.createElement("span");
+          numero.className = "cal-num" + (dia > hoje ? " is-future" : "");
+          numero.textContent = dia;
+          numero.setAttribute("aria-label", nome);
+          item.append(numero);
+        }
+        grade.append(item);
+      }
+
+      // Modo Café (claro) e modo Vinho (escuro).
+      const raiz = document.documentElement;
+      const botoesModo = document.querySelectorAll("[data-mode]");
+      function mostrarModo() {
+        botoesModo.forEach((botao) =>
+          botao.setAttribute(
+            "aria-pressed",
+            String(botao.dataset.mode === raiz.dataset.theme),
+          ),
+        );
+      }
+      botoesModo.forEach((botao) =>
+        botao.addEventListener("click", () => {
+          raiz.dataset.theme = botao.dataset.mode;
+          mostrarModo();
+        }),
+      );
+      mostrarModo();
+    </script>
+  </body>
 </html>

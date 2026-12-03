@@ -11,11 +11,13 @@
 **Spec:** `docs/superpowers/specs/2026-12-03-quintal-design.md` (Modelo de dados, Autorização, LGPD e segurança, Experiência aconchegante, linha M1 dos Milestones). Telas de referência: `design/mockups/index.html` (telas 1, 2 e 3). Base: `docs/superpowers/plans/2026-12-03-m0-fundacao.md` concluída.
 
 ## Pré-requisitos (você)
+
 - Resend: conta criada com o mesmo e-mail que será o `ADMIN_EMAIL`. Sem domínio próprio (que chega na M3), o Resend só entrega para o dono da conta, e na M1 só você entra.
 - Variáveis na Vercel (Production e Preview), coladas por você: `ADMIN_EMAIL`, `BETTER_AUTH_SECRET` (`openssl rand -base64 32`), `BETTER_AUTH_URL` (URL de produção), `EMAIL_FROM` (`Quintal <onboarding@resend.dev>` até a M3), `RESEND_API_KEY`, `CRON_SECRET` (`openssl rand -hex 32`) e `PRIVACY_CONTACT_EMAIL`.
 - Para a Task 13: conta na Cloudflare (R2) e o `age` instalado (`brew install age`).
 
 ## Global Constraints
+
 - Login só por link mágico: vale 15 minutos (`expiresIn: 900`) e funciona uma vez. Assunto do e-mail: "Seu link para entrar no Quintal". Passkeys só na M3.
 - Cadastro fechado: na M1 só o `ADMIN_EMAIL` cria conta. Um e-mail desconhecido recebe a mesma resposta e nenhum e-mail.
 - Limites: `/sign-in/magic-link` aceita 3 pedidos por minuto por IP; a busca de música, 30 por minuto por pessoa.
@@ -34,6 +36,7 @@
 - Branch `m1-meu-diario`, um commit por task e PR para `main`. O merge é seu.
 
 ## Review Focus
+
 1. Virada do dia no fuso: um momento às 23:30 de São Paulo (02:30 UTC do dia seguinte) fica no dia certo, no grupo e no calendário (Task 5 e Task 6).
 2. HTML ou Markdown hostil no texto (`<script>`, `<img onerror>`, uma linha `---`): aparece escapado na tela e literal na exportação, sem quebrar o front matter (Task 7 e Task 10).
 3. Link mágico expirado ou usado duas vezes: vai para `/entrar?erro=link-invalido` com mensagem amigável, nunca para uma página de erro (Task 3).
@@ -44,25 +47,25 @@
 
 ## Estrutura de arquivos
 
-| Arquivo | Responsabilidade |
-|---|---|
-| `infra/errors.ts`, `infra/logger.ts`, `infra/controller.ts` | erros com mensagem em pt-BR, logs sem conteúdo, respostas JSON das rotas |
-| `infra/email.ts` | envio de e-mail (Mailpit ou Resend) |
-| `lib/auth.ts`, `lib/auth-client.ts`, `app/api/auth/[...all]/route.ts` | Better Auth com link mágico |
-| `models/access.ts` | quem pode receber link (cresce na M3 com convites) |
-| `models/rate-limit.ts` | limites guardados no Postgres |
-| `models/session.ts`, `models/consent.ts`, `models/profile.ts`, `models/audit.ts` | quem é o leitor, consentimentos, nome e trilha de eventos |
-| `lib/dates.ts`, `lib/calendar.ts`, `lib/shortcuts.ts` | funções puras de data, calendário do mês e atalhos do composer |
-| `models/authorization/moments.ts` | o predicado de visibilidade |
-| `models/moment.ts`, `models/moment-form.ts` | momentos e leitura do formulário |
-| `models/search.ts` | busca em português |
-| `infra/music/itunes.ts`, `infra/music/deezer.ts`, `models/music.ts` | busca de música e validação do snapshot |
-| `models/export.ts`, `models/account-deletion.ts` | portabilidade e exclusão |
-| `lib/security-headers.ts`, `proxy.ts` | CSP e cabeçalhos |
-| `app/(publico)/**`, `app/(onboarding)/**`, `app/(app)/**` | páginas |
-| `components/**` | componentes de interface (seguindo as telas de exemplo) |
-| `.github/workflows/backup.yaml`, `docs/runbooks/backup-e-restauracao.md` | backup |
-| `docs/lgpd/**`, `docs/adr/0002-meu-diario.md` | LGPD e decisões |
+| Arquivo                                                                          | Responsabilidade                                                         |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `infra/errors.ts`, `infra/logger.ts`, `infra/controller.ts`                      | erros com mensagem em pt-BR, logs sem conteúdo, respostas JSON das rotas |
+| `infra/email.ts`                                                                 | envio de e-mail (Mailpit ou Resend)                                      |
+| `lib/auth.ts`, `lib/auth-client.ts`, `app/api/auth/[...all]/route.ts`            | Better Auth com link mágico                                              |
+| `models/access.ts`                                                               | quem pode receber link (cresce na M3 com convites)                       |
+| `models/rate-limit.ts`                                                           | limites guardados no Postgres                                            |
+| `models/session.ts`, `models/consent.ts`, `models/profile.ts`, `models/audit.ts` | quem é o leitor, consentimentos, nome e trilha de eventos                |
+| `lib/dates.ts`, `lib/calendar.ts`, `lib/shortcuts.ts`                            | funções puras de data, calendário do mês e atalhos do composer           |
+| `models/authorization/moments.ts`                                                | o predicado de visibilidade                                              |
+| `models/moment.ts`, `models/moment-form.ts`                                      | momentos e leitura do formulário                                         |
+| `models/search.ts`                                                               | busca em português                                                       |
+| `infra/music/itunes.ts`, `infra/music/deezer.ts`, `models/music.ts`              | busca de música e validação do snapshot                                  |
+| `models/export.ts`, `models/account-deletion.ts`                                 | portabilidade e exclusão                                                 |
+| `lib/security-headers.ts`, `proxy.ts`                                            | CSP e cabeçalhos                                                         |
+| `app/(publico)/**`, `app/(onboarding)/**`, `app/(app)/**`                        | páginas                                                                  |
+| `components/**`                                                                  | componentes de interface (seguindo as telas de exemplo)                  |
+| `.github/workflows/backup.yaml`, `docs/runbooks/backup-e-restauracao.md`         | backup                                                                   |
+| `docs/lgpd/**`, `docs/adr/0002-meu-diario.md`                                    | LGPD e decisões                                                          |
 
 `tests/orchestrator.ts` ganha, ao longo das tasks: `deleteAllEmails`, `getLastEmail`, `extractMagicLink`, `createUser`, `signInAs` e `grantAllConsents`.
 
@@ -71,26 +74,28 @@
 ### Task 1: Erros, logs sem conteúdo e controlador das rotas
 
 **Files:**
+
 - Create: `infra/errors.ts`, `infra/logger.ts`, `infra/controller.ts`
 - Test: `tests/unit/infra/errors.test.ts`, `tests/unit/infra/logger.test.ts`, `tests/unit/infra/controller.test.ts`
 
 **Interfaces:**
+
 - Produces:
   - Classes `ValidationError` (400), `UnauthorizedError` (401), `NotFoundError` (404), `RateLimitError` (429), `InternalServerError` (500) e `ServiceError` (503), todas com `constructor(options?: { message?: string; action?: string; cause?: unknown })`, `statusCode` e `toJSON(): { name: string; message: string; action: string; status_code: number }`.
   - Mensagens padrão (mensagem / ação):
 
-| Classe | message | action |
-|---|---|---|
-| ValidationError | Dados inválidos. | Confira os campos e tente de novo. |
-| UnauthorizedError | Você precisa entrar para continuar. | Entre com seu e-mail. |
-| NotFoundError | Não encontramos isso. | Confira o endereço. |
-| RateLimitError | Muitas tentativas em pouco tempo. | Espere um minuto e tente de novo. |
-| InternalServerError | Algo deu errado do nosso lado. | Tente de novo. Se continuar, avise quem cuida do Quintal. |
-| ServiceError | Um serviço externo não respondeu. | Tente de novo em instantes. |
+| Classe              | message                             | action                                                    |
+| ------------------- | ----------------------------------- | --------------------------------------------------------- |
+| ValidationError     | Dados inválidos.                    | Confira os campos e tente de novo.                        |
+| UnauthorizedError   | Você precisa entrar para continuar. | Entre com seu e-mail.                                     |
+| NotFoundError       | Não encontramos isso.               | Confira o endereço.                                       |
+| RateLimitError      | Muitas tentativas em pouco tempo.   | Espere um minuto e tente de novo.                         |
+| InternalServerError | Algo deu errado do nosso lado.      | Tente de novo. Se continuar, avise quem cuida do Quintal. |
+| ServiceError        | Um serviço externo não respondeu.   | Tente de novo em instantes.                               |
 
-  - `REDACTED = "[redigido]"` e `redact(fields: Record<string, unknown>): Record<string, unknown>`: troca, em qualquer profundidade, o valor das chaves que casam com `/body|text|content|email|token|password|secret|cookie|authorization|query|^q$|url/i`.
-  - `logger.info(event: string, fields?: Record<string, unknown>): void`, `logger.warn(...)` e `logger.error(event: string, error: unknown, fields?: Record<string, unknown>): void`. Cada chamada vira uma linha JSON `{ level, event, time, ...campos }`. Erros das nossas classes saem com `name` e `message`; qualquer outro erro sai só com `name` e `code`.
-  - `withErrorHandling<C>(handler: (request: Request, context: C) => Promise<Response>): (request: Request, context: C) => Promise<Response>`: erro conhecido vira `Response.json(error.toJSON(), { status })`; desconhecido vira `InternalServerError` e `logger.error("request.failed", error, { method, path })`, com `path` sem query string.
+- `REDACTED = "[redigido]"` e `redact(fields: Record<string, unknown>): Record<string, unknown>`: troca, em qualquer profundidade, o valor das chaves que casam com `/body|text|content|email|token|password|secret|cookie|authorization|query|^q$|url/i`.
+- `logger.info(event: string, fields?: Record<string, unknown>): void`, `logger.warn(...)` e `logger.error(event: string, error: unknown, fields?: Record<string, unknown>): void`. Cada chamada vira uma linha JSON `{ level, event, time, ...campos }`. Erros das nossas classes saem com `name` e `message`; qualquer outro erro sai só com `name` e `code`.
+- `withErrorHandling<C>(handler: (request: Request, context: C) => Promise<Response>): (request: Request, context: C) => Promise<Response>`: erro conhecido vira `Response.json(error.toJSON(), { status })`; desconhecido vira `InternalServerError` e `logger.error("request.failed", error, { method, path })`, com `path` sem query string.
 
 - [ ] **Step 1: Escrever os testes (falham)**
 
@@ -99,17 +104,34 @@
 import { logger, redact, REDACTED } from "infra/logger";
 
 test("redacts sensitive keys at any depth", () => {
-  expect(redact({ body: "meu segredo", user: { email: "a@b.c" }, kind: "thought", q: "pão" })).toEqual({
-    body: REDACTED, user: { email: REDACTED }, kind: "thought", q: REDACTED,
+  expect(
+    redact({
+      body: "meu segredo",
+      user: { email: "a@b.c" },
+      kind: "thought",
+      q: "pão",
+    }),
+  ).toEqual({
+    body: REDACTED,
+    user: { email: REDACTED },
+    kind: "thought",
+    q: REDACTED,
   });
 });
 
 test("unknown errors are logged without their message", () => {
   const spy = jest.spyOn(console, "error").mockImplementation(() => {});
-  const error = Object.assign(new Error('Key (email)=(ana@ex.com) already exists'), { code: "23505" });
+  const error = Object.assign(
+    new Error("Key (email)=(ana@ex.com) already exists"),
+    { code: "23505" },
+  );
   logger.error("request.failed", error, { path: "/api/v1/x" });
   const line = JSON.parse(spy.mock.calls[0][0]);
-  expect(line).toMatchObject({ level: "error", event: "request.failed", error: { name: "Error", code: "23505" } });
+  expect(line).toMatchObject({
+    level: "error",
+    event: "request.failed",
+    error: { name: "Error", code: "23505" },
+  });
   expect(JSON.stringify(line)).not.toContain("ana@ex.com");
 });
 ```
@@ -120,18 +142,35 @@ import { withErrorHandling } from "infra/controller";
 import { NotFoundError } from "infra/errors";
 
 test("known errors become JSON with their status", async () => {
-  const handler = withErrorHandling(async () => { throw new NotFoundError(); });
-  const response = await handler(new Request("http://x/api/v1/a?q=segredo"), {});
+  const handler = withErrorHandling(async () => {
+    throw new NotFoundError();
+  });
+  const response = await handler(
+    new Request("http://x/api/v1/a?q=segredo"),
+    {},
+  );
   expect(response.status).toBe(404);
-  expect(await response.json()).toEqual({ name: "NotFoundError", message: "Não encontramos isso.", action: "Confira o endereço.", status_code: 404 });
+  expect(await response.json()).toEqual({
+    name: "NotFoundError",
+    message: "Não encontramos isso.",
+    action: "Confira o endereço.",
+    status_code: 404,
+  });
 });
 
 test("unknown errors become a generic 500 and the query string is not logged", async () => {
   const spy = jest.spyOn(console, "error").mockImplementation(() => {});
-  const handler = withErrorHandling(async () => { throw new Error("boom com dados"); });
-  const response = await handler(new Request("http://x/api/v1/a?q=segredo"), {});
+  const handler = withErrorHandling(async () => {
+    throw new Error("boom com dados");
+  });
+  const response = await handler(
+    new Request("http://x/api/v1/a?q=segredo"),
+    {},
+  );
   expect(response.status).toBe(500);
-  expect((await response.json()).message).toBe("Algo deu errado do nosso lado.");
+  expect((await response.json()).message).toBe(
+    "Algo deu errado do nosso lado.",
+  );
   expect(spy.mock.calls[0][0]).not.toContain("segredo");
   expect(spy.mock.calls[0][0]).not.toContain("boom com dados");
 });
@@ -166,11 +205,13 @@ git commit -m "feat: erros em pt-BR, logs sem conteúdo e controlador das rotas"
 ### Task 2: E-mail transacional
 
 **Files:**
+
 - Create: `infra/email.ts`
 - Modify: `infra/compose.yaml` (serviço `mailpit`), `.env.development`, `tests/orchestrator.ts`, `package.json` (`resend`, `nodemailer`, `@types/nodemailer`)
 - Test: `tests/integration/infra/email.test.ts`
 
 **Interfaces:**
+
 - Consumes: `ServiceError` (Task 1).
 - Produces:
   - `type EmailMessage = { to: string; subject: string; text: string }`.
@@ -189,9 +230,17 @@ beforeEach(async () => {
 });
 
 test("delivers to Mailpit in development", async () => {
-  await sendEmail({ to: "ana@quintal.local", subject: "Olá", text: "Corpo do e-mail" });
+  await sendEmail({
+    to: "ana@quintal.local",
+    subject: "Olá",
+    text: "Corpo do e-mail",
+  });
   const email = await orchestrator.getLastEmail();
-  expect(email).toEqual({ to: ["ana@quintal.local"], subject: "Olá", text: expect.stringContaining("Corpo do e-mail") });
+  expect(email).toEqual({
+    to: ["ana@quintal.local"],
+    subject: "Olá",
+    text: expect.stringContaining("Corpo do e-mail"),
+  });
 });
 ```
 
@@ -205,12 +254,12 @@ Expected: FAIL (`Cannot find module 'infra/email'`, e o Mailpit ainda não exist
 `infra/compose.yaml` ganha:
 
 ```yaml
-  mailpit:
-    container_name: quintal-mailpit
-    image: axllent/mailpit:latest
-    ports:
-      - "1025:1025"
-      - "8025:8025"
+mailpit:
+  container_name: quintal-mailpit
+  image: axllent/mailpit:latest
+  ports:
+    - "1025:1025"
+    - "8025:8025"
 ```
 
 `.env.development` ganha:
@@ -243,11 +292,13 @@ git commit -m "feat: e-mail pelo Mailpit em desenvolvimento e pelo Resend em pro
 ### Task 3: Autenticação com link mágico e cadastro fechado
 
 **Files:**
+
 - Create: `infra/migrations/<timestamp>_auth.sql`, `lib/auth.ts`, `lib/auth-client.ts`, `app/api/auth/[...all]/route.ts`, `models/access.ts`, `models/rate-limit.ts`
 - Modify: `tests/orchestrator.ts`, `package.json` (`better-auth`)
 - Test: `tests/integration/api/auth/magic-link.test.ts`, `tests/unit/models/access.test.ts`
 
 **Interfaces:**
+
 - Consumes: `getPool()` (M0), `sendEmail` (Task 2).
 - Produces:
   - `normalizeEmail(email: string): string` (sem espaços nas pontas, minúsculas) e `canReceiveMagicLink(email: string): Promise<boolean>`: verdadeiro se for o `ADMIN_EMAIL` normalizado ou se já existir um usuário com esse e-mail.
@@ -336,7 +387,11 @@ const ask = (email: string, ip: string) =>
   fetch(SIGN_IN, {
     method: "POST",
     headers: { "content-type": "application/json", "x-forwarded-for": ip },
-    body: JSON.stringify({ email, callbackURL: "/diario", errorCallbackURL: "/entrar?erro=link-invalido" }),
+    body: JSON.stringify({
+      email,
+      callbackURL: "/diario",
+      errorCallbackURL: "/entrar?erro=link-invalido",
+    }),
   });
 
 beforeAll(async () => {
@@ -361,11 +416,15 @@ test("the admin gets a link and becomes admin on first use", async () => {
   expect(verify.headers.get("location")).toContain("/diario");
   expect(verify.headers.get("set-cookie")).toContain("quintal.session_token=");
 
-  const user = await database.query("SELECT role FROM users WHERE email = 'admin@quintal.local'");
+  const user = await database.query(
+    "SELECT role FROM users WHERE email = 'admin@quintal.local'",
+  );
   expect(user.rows).toEqual([{ role: "admin" }]);
 
   const reused = await fetch(link, { redirect: "manual" });
-  expect(reused.headers.get("location")).toContain("/entrar?erro=link-invalido");
+  expect(reused.headers.get("location")).toContain(
+    "/entrar?erro=link-invalido",
+  );
 });
 
 test("an unknown email gets the same answer and no email", async () => {
@@ -376,13 +435,16 @@ test("an unknown email gets the same answer and no email", async () => {
   await orchestrator.deleteAllEmails();
   await ask("outro-estranho@exemplo.com", "10.0.0.4");
   expect(await orchestrator.getLastEmail()).toBeNull();
-  const users = await database.query("SELECT count(*)::int AS total FROM users WHERE email LIKE '%estranho%'");
+  const users = await database.query(
+    "SELECT count(*)::int AS total FROM users WHERE email LIKE '%estranho%'",
+  );
   expect(users.rows[0].total).toBe(0);
 });
 
 test("a fourth request in the same minute is rate limited", async () => {
   const statuses = [];
-  for (let attempt = 0; attempt < 4; attempt++) statuses.push((await ask("admin@quintal.local", "10.9.9.9")).status);
+  for (let attempt = 0; attempt < 4; attempt++)
+    statuses.push((await ask("admin@quintal.local", "10.9.9.9")).status);
   expect(statuses).toEqual([200, 200, 200, 429]);
 });
 ```
@@ -457,11 +519,13 @@ git commit -m "feat: entrada por link mágico com cadastro fechado e limite de t
 ### Task 4: Sessão, boas-vindas com consentimentos e páginas legais
 
 **Files:**
+
 - Create: `infra/migrations/<timestamp>_consents_and_audit.sql`, `models/session.ts`, `models/consent.ts`, `models/profile.ts`, `models/audit.ts`, `app/page.tsx` (substitui a da M0), `app/(publico)/entrar/page.tsx`, `components/auth/SignInForm.tsx`, `app/(publico)/privacidade/page.tsx`, `app/(publico)/termos/page.tsx`, `app/(onboarding)/layout.tsx`, `app/(onboarding)/boas-vindas/page.tsx`, `app/(onboarding)/boas-vindas/actions.ts`, `app/(app)/layout.tsx`, `app/(app)/diario/page.tsx` (provisória: título "Meu diário"; a Task 7 completa)
 - Modify: `tests/orchestrator.ts` (`grantAllConsents`)
 - Test: `tests/integration/models/consent.test.ts`, `tests/integration/pages/gates.test.ts`
 
 **Interfaces:**
+
 - Consumes: `auth` (Task 3), `ValidationError` (Task 1).
 - Produces:
   - `type Viewer = { id: string; email: string; name: string; role: "admin" | "member" }`; `getViewer(): Promise<Viewer | null>` (de `auth.api.getSession({ headers: await headers() })`); `requireViewer(): Promise<Viewer>` (sem sessão, `redirect("/entrar")`).
@@ -513,13 +577,23 @@ beforeAll(async () => {
 
 test("a new person owes every consent, separately", async () => {
   const ana = await orchestrator.createUser({ email: "ana@quintal.local" });
-  expect(await missingConsents(ana.id)).toEqual(["age_18", "terms", "sensitive_data"]);
+  expect(await missingConsents(ana.id)).toEqual([
+    "age_18",
+    "terms",
+    "sensitive_data",
+  ]);
   await grantConsents(ana.id, ["age_18", "terms", "sensitive_data"]);
   expect(await missingConsents(ana.id)).toEqual([]);
   await revokeConsent(ana.id, "sensitive_data");
   expect(await missingConsents(ana.id)).toEqual(["sensitive_data"]);
-  const audit = await database.query("SELECT action FROM audit_events WHERE user_id = $1 ORDER BY created_at", [ana.id]);
-  expect(audit.rows.map((row) => row.action)).toEqual(["consent.granted", "consent.revoked"]);
+  const audit = await database.query(
+    "SELECT action FROM audit_events WHERE user_id = $1 ORDER BY created_at",
+    [ana.id],
+  );
+  expect(audit.rows.map((row) => row.action)).toEqual([
+    "consent.granted",
+    "consent.revoked",
+  ]);
 });
 ```
 
@@ -528,7 +602,10 @@ test("a new person owes every consent, separately", async () => {
 import orchestrator from "tests/orchestrator";
 
 const get = (path: string, cookie?: string) =>
-  fetch(`http://localhost:3000${path}`, { redirect: "manual", headers: cookie ? { cookie } : {} });
+  fetch(`http://localhost:3000${path}`, {
+    redirect: "manual",
+    headers: cookie ? { cookie } : {},
+  });
 
 beforeAll(async () => {
   await orchestrator.waitForAllServices();
@@ -539,7 +616,9 @@ beforeAll(async () => {
 test("the diary asks for sign in, then for consents, then opens", async () => {
   expect((await get("/diario")).headers.get("location")).toContain("/entrar");
   const { cookie, userId } = await orchestrator.signInAs("admin@quintal.local");
-  expect((await get("/diario", cookie)).headers.get("location")).toContain("/boas-vindas");
+  expect((await get("/diario", cookie)).headers.get("location")).toContain(
+    "/boas-vindas",
+  );
   await orchestrator.grantAllConsents(userId);
   expect((await get("/diario", cookie)).status).toBe(200);
 });
@@ -554,7 +633,9 @@ test("legal pages are public and name the data protection contact", async () => 
 });
 
 test("the sign-in page explains an expired link", async () => {
-  expect(await (await get("/entrar?erro=link-invalido")).text()).toContain("Esse link expirou ou já foi usado. Peça um novo.");
+  expect(await (await get("/entrar?erro=link-invalido")).text()).toContain(
+    "Esse link expirou ou já foi usado. Peça um novo.",
+  );
 });
 ```
 
@@ -588,11 +669,13 @@ git commit -m "feat: boas-vindas com consentimentos separados e páginas legais"
 ### Task 5: Datas em pt-BR e calendário do mês
 
 **Files:**
+
 - Create: `lib/dates.ts`, `lib/calendar.ts`
 - Modify: `package.json` (`@date-fns/tz`)
 - Test: `tests/unit/lib/dates.test.ts`, `tests/unit/lib/calendar.test.ts`
 
 **Interfaces:**
+
 - Produces:
   - `DEFAULT_TZ = "America/Sao_Paulo"`, `type Precision = "minute" | "day" | "month" | "year"`, `isValidTimeZone(tz: string): boolean`.
   - `dayKey(date: Date, tz: string): string` (`"2026-12-02"`).
@@ -606,7 +689,15 @@ git commit -m "feat: boas-vindas com consentimentos separados e páginas legais"
 
 ```ts
 // tests/unit/lib/dates.test.ts
-import { dayKey, formatGroupLabel, formatTime, groupKey, isValidTimeZone, normalizeOccurredAt, zonedInputToDate } from "lib/dates";
+import {
+  dayKey,
+  formatGroupLabel,
+  formatTime,
+  groupKey,
+  isValidTimeZone,
+  normalizeOccurredAt,
+  zonedInputToDate,
+} from "lib/dates";
 
 const SP = "America/Sao_Paulo";
 
@@ -615,15 +706,25 @@ test("23:30 in São Paulo stays on the local day", () => {
 });
 
 test("local input becomes the right instant", () => {
-  expect(zonedInputToDate("2026-12-03T07:12", SP).toISOString()).toBe("2026-12-03T10:12:00.000Z");
+  expect(zonedInputToDate("2026-12-03T07:12", SP).toISOString()).toBe(
+    "2026-12-03T10:12:00.000Z",
+  );
 });
 
 test("precision truncates in the local time zone", () => {
   const date = new Date("2019-11-15T13:45:30Z");
-  expect(normalizeOccurredAt(date, "minute", SP).toISOString()).toBe("2019-11-15T13:45:00.000Z");
-  expect(normalizeOccurredAt(date, "day", SP).toISOString()).toBe("2019-11-15T03:00:00.000Z");
-  expect(normalizeOccurredAt(date, "month", SP).toISOString()).toBe("2019-11-01T03:00:00.000Z");
-  expect(normalizeOccurredAt(date, "year", SP).toISOString()).toBe("2019-01-01T03:00:00.000Z");
+  expect(normalizeOccurredAt(date, "minute", SP).toISOString()).toBe(
+    "2019-11-15T13:45:00.000Z",
+  );
+  expect(normalizeOccurredAt(date, "day", SP).toISOString()).toBe(
+    "2019-11-15T03:00:00.000Z",
+  );
+  expect(normalizeOccurredAt(date, "month", SP).toISOString()).toBe(
+    "2019-11-01T03:00:00.000Z",
+  );
+  expect(normalizeOccurredAt(date, "year", SP).toISOString()).toBe(
+    "2019-01-01T03:00:00.000Z",
+  );
   expect(groupKey(date, "month", SP)).toBe("2019-11");
   expect(groupKey(date, "year", SP)).toBe("2019");
 });
@@ -655,12 +756,28 @@ test("time zones are validated", () => {
 import { buildMonthCalendar } from "lib/calendar";
 
 test("december 2026 starts on Tuesday and never marks an empty day", () => {
-  const cells = buildMonthCalendar({ year: 2026, month: 12, daysWithMoments: new Set(["2026-12-01", "2026-12-03"]), todayKey: "2026-12-03" });
+  const cells = buildMonthCalendar({
+    year: 2026,
+    month: 12,
+    daysWithMoments: new Set(["2026-12-01", "2026-12-03"]),
+    todayKey: "2026-12-03",
+  });
   expect(cells.slice(0, 2)).toEqual([null, null]);
   expect(cells).toHaveLength(33);
-  expect(cells[2]).toEqual({ key: "2026-12-01", day: 1, label: "1º de dezembro", hasMoment: true, isToday: false, isFuture: false });
+  expect(cells[2]).toEqual({
+    key: "2026-12-01",
+    day: 1,
+    label: "1º de dezembro",
+    hasMoment: true,
+    isToday: false,
+    isFuture: false,
+  });
   expect(cells[3]).toMatchObject({ key: "2026-12-02", hasMoment: false });
-  expect(cells[4]).toMatchObject({ key: "2026-12-03", hasMoment: true, isToday: true });
+  expect(cells[4]).toMatchObject({
+    key: "2026-12-03",
+    hasMoment: true,
+    isToday: true,
+  });
   expect(cells[5]).toMatchObject({ key: "2026-12-04", isFuture: true });
 });
 ```
@@ -691,10 +808,12 @@ git commit -m "feat: datas em pt-BR e calendário do mês"
 ### Task 6: Momentos: modelo, validação e predicado de visibilidade
 
 **Files:**
+
 - Create: `infra/migrations/<timestamp>_moments.sql`, `models/authorization/moments.ts`, `models/moment.ts`
 - Test: `tests/unit/models/authorization.test.ts`, `tests/integration/models/moment.test.ts`
 
 **Interfaces:**
+
 - Consumes: `Viewer` (Task 4), `Precision`, `normalizeOccurredAt`, `isValidTimeZone`, `dayKey` (Task 5), `ValidationError` e `NotFoundError` (Task 1).
 - Produces:
   - `visibleMomentSql(alias: string, viewerParam: string): string`. Na M1 devolve `(${alias}.deleted_at IS NULL AND ${alias}.author_id = ${viewerParam})`. Recusa (lança `Error`) `alias` fora de `/^[a-z_]+$/` ou `viewerParam` fora de `/^\$\d+$/`. Toda leitura de momento passa por aqui; a M3 acrescenta as concessões.
@@ -731,7 +850,14 @@ DROP TABLE moments;
 
 ```ts
 // tests/integration/models/moment.test.ts
-import { createMoment, deleteMoment, findMomentForViewer, listDiary, listMomentDays, restoreMoment } from "models/moment";
+import {
+  createMoment,
+  deleteMoment,
+  findMomentForViewer,
+  listDiary,
+  listMomentDays,
+  restoreMoment,
+} from "models/moment";
 import { NotFoundError, ValidationError } from "infra/errors";
 import orchestrator from "tests/orchestrator";
 
@@ -747,55 +873,152 @@ beforeEach(async () => {
 });
 
 test("only the author reads a moment; others get 404", async () => {
-  const moment = await createMoment(ana, { kind: "thought", body: "  Ouvindo a chuva.  " }, NOW);
-  expect(moment).toMatchObject({ authorId: ana.id, body: "Ouvindo a chuva.", occurredPrecision: "minute", occurredTz: "America/Sao_Paulo", song: null });
-  await expect(findMomentForViewer(ana, moment.id)).resolves.toMatchObject({ id: moment.id });
-  await expect(findMomentForViewer(bia, moment.id)).rejects.toBeInstanceOf(NotFoundError);
-  await expect(findMomentForViewer(ana, "nao-e-uuid")).rejects.toBeInstanceOf(NotFoundError);
+  const moment = await createMoment(
+    ana,
+    { kind: "thought", body: "  Ouvindo a chuva.  " },
+    NOW,
+  );
+  expect(moment).toMatchObject({
+    authorId: ana.id,
+    body: "Ouvindo a chuva.",
+    occurredPrecision: "minute",
+    occurredTz: "America/Sao_Paulo",
+    song: null,
+  });
+  await expect(findMomentForViewer(ana, moment.id)).resolves.toMatchObject({
+    id: moment.id,
+  });
+  await expect(findMomentForViewer(bia, moment.id)).rejects.toBeInstanceOf(
+    NotFoundError,
+  );
+  await expect(findMomentForViewer(ana, "nao-e-uuid")).rejects.toBeInstanceOf(
+    NotFoundError,
+  );
   expect((await listDiary(bia)).items).toEqual([]);
 });
 
 test("validation speaks Portuguese", async () => {
-  const fail = (input: object) => createMoment(ana, { kind: "thought", body: "ok", ...input } as never, NOW);
-  await expect(fail({ body: "   " })).rejects.toThrow("Escreva alguma coisa antes de guardar.");
-  await expect(fail({ body: "a".repeat(10001) })).rejects.toThrow("O texto passou de 10.000 caracteres.");
-  await expect(fail({ occurredAt: new Date("2026-12-03T15:06:00Z") })).rejects.toThrow("A data não pode estar no futuro.");
-  await expect(fail({ occurredAt: new Date("1899-12-31T12:00:00Z") })).rejects.toThrow("Escolha uma data a partir de 1900.");
-  await expect(fail({ occurredTz: "Marte/Olimpo" })).rejects.toBeInstanceOf(ValidationError);
+  const fail = (input: object) =>
+    createMoment(ana, { kind: "thought", body: "ok", ...input } as never, NOW);
+  await expect(fail({ body: "   " })).rejects.toThrow(
+    "Escreva alguma coisa antes de guardar.",
+  );
+  await expect(fail({ body: "a".repeat(10001) })).rejects.toThrow(
+    "O texto passou de 10.000 caracteres.",
+  );
+  await expect(
+    fail({ occurredAt: new Date("2026-12-03T15:06:00Z") }),
+  ).rejects.toThrow("A data não pode estar no futuro.");
+  await expect(
+    fail({ occurredAt: new Date("1899-12-31T12:00:00Z") }),
+  ).rejects.toThrow("Escolha uma data a partir de 1900.");
+  await expect(fail({ occurredTz: "Marte/Olimpo" })).rejects.toBeInstanceOf(
+    ValidationError,
+  );
 });
 
 test("retroactive dates keep their precision and hostile text is stored as is", async () => {
-  const old = await createMoment(ana, { kind: "idea", body: "<script>alert(1)</script>", occurredAt: new Date("2019-06-20T18:00:00Z"), occurredPrecision: "year" }, NOW);
+  const old = await createMoment(
+    ana,
+    {
+      kind: "idea",
+      body: "<script>alert(1)</script>",
+      occurredAt: new Date("2019-06-20T18:00:00Z"),
+      occurredPrecision: "year",
+    },
+    NOW,
+  );
   expect(old.occurredAt.toISOString()).toBe("2019-01-01T03:00:00.000Z");
   expect(old.body).toBe("<script>alert(1)</script>");
 });
 
 test("delete hides and restore brings back", async () => {
-  const moment = await createMoment(ana, { kind: "thought", body: "Talvez apague." }, NOW);
+  const moment = await createMoment(
+    ana,
+    { kind: "thought", body: "Talvez apague." },
+    NOW,
+  );
   await deleteMoment(ana, moment.id);
-  await expect(findMomentForViewer(ana, moment.id)).rejects.toBeInstanceOf(NotFoundError);
-  await expect(deleteMoment(bia, moment.id)).rejects.toBeInstanceOf(NotFoundError);
-  await expect(restoreMoment(ana, moment.id)).resolves.toMatchObject({ id: moment.id });
+  await expect(findMomentForViewer(ana, moment.id)).rejects.toBeInstanceOf(
+    NotFoundError,
+  );
+  await expect(deleteMoment(bia, moment.id)).rejects.toBeInstanceOf(
+    NotFoundError,
+  );
+  await expect(restoreMoment(ana, moment.id)).resolves.toMatchObject({
+    id: moment.id,
+  });
 });
 
 test("the diary pages by occurred date with a cursor", async () => {
   for (let index = 0; index < 35; index++) {
-    await createMoment(ana, { kind: "thought", body: `Dia ${index}`, occurredAt: new Date(Date.UTC(2026, 10, 1, 12) + index * 3600_000) }, NOW);
+    await createMoment(
+      ana,
+      {
+        kind: "thought",
+        body: `Dia ${index}`,
+        occurredAt: new Date(Date.UTC(2026, 10, 1, 12) + index * 3600_000),
+      },
+      NOW,
+    );
   }
   const first = await listDiary(ana);
   expect(first.items).toHaveLength(30);
   expect(first.items[0].body).toBe("Dia 34");
   const second = await listDiary(ana, { cursor: first.nextCursor });
-  expect(second.items.map((item) => item.body)).toEqual(["Dia 4", "Dia 3", "Dia 2", "Dia 1", "Dia 0"]);
+  expect(second.items.map((item) => item.body)).toEqual([
+    "Dia 4",
+    "Dia 3",
+    "Dia 2",
+    "Dia 1",
+    "Dia 0",
+  ]);
   expect(second.nextCursor).toBeNull();
 });
 
 test("days for the calendar follow the local time zone", async () => {
-  await createMoment(ana, { kind: "thought", body: "Tarde da noite", occurredAt: new Date("2026-12-03T02:30:00Z") }, NOW);
-  await createMoment(ana, { kind: "thought", body: "Almoço", occurredAt: new Date("2026-12-03T15:00:00Z") }, NOW);
-  await createMoment(ana, { kind: "thought", body: "Um mês inteiro", occurredAt: new Date("2026-11-10T12:00:00Z"), occurredPrecision: "month" }, NOW);
-  await createMoment(bia, { kind: "thought", body: "De outra pessoa", occurredAt: new Date("2026-12-01T12:00:00Z") }, NOW);
-  const days = await listMomentDays(ana, { from: new Date("2026-11-01T03:00:00Z"), to: new Date("2027-01-01T03:00:00Z"), tz: "America/Sao_Paulo" });
+  await createMoment(
+    ana,
+    {
+      kind: "thought",
+      body: "Tarde da noite",
+      occurredAt: new Date("2026-12-03T02:30:00Z"),
+    },
+    NOW,
+  );
+  await createMoment(
+    ana,
+    {
+      kind: "thought",
+      body: "Almoço",
+      occurredAt: new Date("2026-12-03T15:00:00Z"),
+    },
+    NOW,
+  );
+  await createMoment(
+    ana,
+    {
+      kind: "thought",
+      body: "Um mês inteiro",
+      occurredAt: new Date("2026-11-10T12:00:00Z"),
+      occurredPrecision: "month",
+    },
+    NOW,
+  );
+  await createMoment(
+    bia,
+    {
+      kind: "thought",
+      body: "De outra pessoa",
+      occurredAt: new Date("2026-12-01T12:00:00Z"),
+    },
+    NOW,
+  );
+  const days = await listMomentDays(ana, {
+    from: new Date("2026-11-01T03:00:00Z"),
+    to: new Date("2027-01-01T03:00:00Z"),
+    tz: "America/Sao_Paulo",
+  });
   expect([...days].sort()).toEqual(["2026-12-02", "2026-12-03"]);
 });
 ```
@@ -828,11 +1051,13 @@ git commit -m "feat: momentos privados com data retroativa e predicado único de
 ### Task 7: Diário: linha do tempo, composer e estado vazio
 
 **Files:**
+
 - Create: `lib/shortcuts.ts`, `models/moment-form.ts`, `app/(app)/diario/page.tsx` (completa), `app/(app)/diario/actions.ts`, `app/(app)/diario/novo/page.tsx`, `app/(app)/diario/[id]/editar/page.tsx`, `components/composer/Composer.tsx`, `components/moment/MomentCard.tsx`, `components/badge/AudienceBadge.tsx`, `components/diary/JumpToDay.tsx`, `app/(app)/eu/page.tsx`, `components/diary/EmptyState.tsx`, `components/nav/BottomNav.tsx`
 - Modify: `app/(app)/layout.tsx` (barra inferior)
 - Test: `tests/unit/lib/shortcuts.test.ts`, `tests/unit/models/moment-form.test.ts`, `tests/integration/pages/diario.test.ts`
 
 **Interfaces:**
+
 - Consumes: `createMoment`, `updateMoment`, `deleteMoment`, `restoreMoment`, `findMomentForViewer`, `listDiary`, `listMomentDays` (Task 6); `buildMonthCalendar`, `formatGroupLabel`, `formatTime`, `groupKey`, `dayKey`, `zonedInputToDate` (Task 5); `requireViewer` (Task 4).
 - Produces:
   - `type Shortcut = "musica" | "data"` e `detectShortcut(text: string): { shortcut: Shortcut; text: string } | null`: reconhece uma última linha que seja exatamente `/música`, `/musica` ou `/data` e devolve o texto sem ela.
@@ -840,6 +1065,7 @@ git commit -m "feat: momentos privados com data retroativa e predicado único de
   - `type ActionResult = { ok: true } | { ok: false; message: string }`; ações `createMomentAction`, `updateMomentAction`, `deleteMomentAction` e `restoreMomentAction`. Cada uma chama `requireViewer()` e o model, e depois `revalidatePath("/diario")`. Excluir redireciona para `/diario?desfazer=<id>`, que mostra "Momento excluído." com o botão "Desfazer".
 
 Interface, seguindo `design/mockups/index.html` (telas 1 e 2):
+
 - `/diario`: no topo, a marca (Q de xícara no modo Café, t de taça no Vinho), o título do diário e a data de hoje; à direita, o ícone "Voltar a um dia" e o avatar (iniciais e cor) levando a `/eu`. Não há mosaico na tela inicial. Convite "Puxa uma cadeira. O que ficou de hoje?" (no Vinho: "Serve uma taça. Conta aí: como foi o dia?") com o selo "Só eu" levando a `/diario/novo`; grupos por `groupKey` com `formatGroupLabel`; hora com `formatTime` só na precisão de minuto; selo "Só eu" em cada momento; menu com "Editar" e "Excluir"; no fim, "Ver mais antigos" (link com `?cursor=`).
 - Estado vazio, textos exatos: "Tudo aqui é privado.", "Seu diário começa vazio e só você lê. Quando quiser, cada momento pode ser dividido com quem você escolher.", um exemplo ("Acordei antes do despertador e fiquei ouvindo a chuva.") e o botão "Escrever meu primeiro momento".
 - Composer: placeholder "O que ficou de hoje?"; escolha "Pensamento" ou "Ideia"; chip de data ("Agora", que abre data/hora e a precisão: "Dia e hora", "Só o dia", "Só o mês", "Só o ano"); selo fixo "Só eu"; botão "Guardar". O fuso vem de `Intl.DateTimeFormat().resolvedOptions().timeZone`. `/data` abre o chip de data; `/música` fica pronto para a Task 9.
@@ -854,9 +1080,15 @@ Interface, seguindo `design/mockups/index.html` (telas 1 e 2):
 import { detectShortcut } from "lib/shortcuts";
 
 test("recognizes a shortcut on the last line only", () => {
-  expect(detectShortcut("Hoje fiz pão\n/música")).toEqual({ shortcut: "musica", text: "Hoje fiz pão" });
+  expect(detectShortcut("Hoje fiz pão\n/música")).toEqual({
+    shortcut: "musica",
+    text: "Hoje fiz pão",
+  });
   expect(detectShortcut("/musica")).toEqual({ shortcut: "musica", text: "" });
-  expect(detectShortcut("Ontem\n/data")).toEqual({ shortcut: "data", text: "Ontem" });
+  expect(detectShortcut("Ontem\n/data")).toEqual({
+    shortcut: "data",
+    text: "Ontem",
+  });
   expect(detectShortcut("falei /música no meio")).toBeNull();
   expect(detectShortcut("/filme")).toBeNull();
 });
@@ -874,8 +1106,11 @@ test("reads the composer fields in the person's time zone", () => {
   form.set("occurred_precision", "minute");
   form.set("occurred_tz", "America/Sao_Paulo");
   expect(momentInputFromForm(form)).toEqual({
-    body: "Pão torto e perfeito", kind: "thought", occurredAt: new Date("2026-12-03T13:12:00Z"),
-    occurredPrecision: "minute", occurredTz: "America/Sao_Paulo",
+    body: "Pão torto e perfeito",
+    kind: "thought",
+    occurredAt: new Date("2026-12-03T13:12:00Z"),
+    occurredPrecision: "minute",
+    occurredTz: "America/Sao_Paulo",
   });
 });
 ```
@@ -887,13 +1122,17 @@ import orchestrator from "tests/orchestrator";
 
 let cookie: string;
 let viewer: Awaited<ReturnType<typeof orchestrator.createUser>>;
-const diary = async () => (await fetch("http://localhost:3000/diario", { headers: { cookie } })).text();
+const diary = async () =>
+  (await fetch("http://localhost:3000/diario", { headers: { cookie } })).text();
 
 beforeAll(async () => {
   await orchestrator.waitForAllServices();
   await orchestrator.clearDatabase();
   await orchestrator.runPendingMigrations();
-  viewer = await orchestrator.createUser({ email: "ana@quintal.local", name: "Ana" });
+  viewer = await orchestrator.createUser({
+    email: "ana@quintal.local",
+    name: "Ana",
+  });
   await orchestrator.grantAllConsents(viewer.id);
   ({ cookie } = await orchestrator.signInAs("ana@quintal.local"));
 });
@@ -905,7 +1144,10 @@ test("an empty diary welcomes instead of asking to follow people", async () => {
 });
 
 test("moments show escaped, under Hoje, marked Só eu", async () => {
-  await createMoment(viewer, { kind: "thought", body: '<script>alert(1)</script><img src=x onerror="alert(2)">' });
+  await createMoment(viewer, {
+    kind: "thought",
+    body: '<script>alert(1)</script><img src=x onerror="alert(2)">',
+  });
   const html = await diary();
   expect(html).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
   expect(html).not.toContain("<script>alert(1)</script>");
@@ -946,10 +1188,12 @@ git commit -m "feat: diário com linha do tempo, composer, voltar a um dia e est
 ### Task 8: Busca em português
 
 **Files:**
+
 - Create: `infra/migrations/<timestamp>_moments_search.sql`, `models/search.ts`, `app/(app)/busca/page.tsx`, `app/(app)/busca/actions.ts`
 - Test: `tests/integration/models/search.test.ts`
 
 **Interfaces:**
+
 - Consumes: `visibleMomentSql`, `Moment` (Task 6).
 - Produces:
   - `searchMoments(viewer: Viewer, q: string, options?: { limit?: number }): Promise<Moment[]>`: termo sem espaços nas pontas; vazio devolve `[]`; mais de 200 caracteres vira `ValidationError({ message: "Use até 200 caracteres na busca." })`. Usa `websearch_to_tsquery('public.pt_unaccent', $2)` e ordena por `ts_rank` e depois `occurred_at DESC`. Padrão de 30 resultados.
@@ -985,25 +1229,53 @@ import orchestrator from "tests/orchestrator";
 
 let ana: Awaited<ReturnType<typeof orchestrator.createUser>>;
 let bia: typeof ana;
-const bodies = async (q: string, viewer = ana) => (await searchMoments(viewer, q)).map((moment) => moment.body);
+const bodies = async (q: string, viewer = ana) =>
+  (await searchMoments(viewer, q)).map((moment) => moment.body);
 
 beforeAll(async () => {
   await orchestrator.clearDatabase();
   await orchestrator.runPendingMigrations();
   ana = await orchestrator.createUser({ email: "ana@quintal.local" });
   bia = await orchestrator.createUser({ email: "bia@quintal.local" });
-  await createMoment(ana, { kind: "thought", body: "Primeira vez fazendo pão de fermentação natural." });
-  await createMoment(ana, { kind: "idea", body: "Ler os livros da estante antes de comprar outro." });
-  await createMoment(ana, { kind: "thought", body: "Fim de tarde.", song: { provider: "manual", providerId: null, title: "Clube da Esquina nº 2", artist: "Milton Nascimento", album: null, artworkUrl: null, url: null } });
-  const gone = await createMoment(ana, { kind: "thought", body: "Pão que apaguei." });
+  await createMoment(ana, {
+    kind: "thought",
+    body: "Primeira vez fazendo pão de fermentação natural.",
+  });
+  await createMoment(ana, {
+    kind: "idea",
+    body: "Ler os livros da estante antes de comprar outro.",
+  });
+  await createMoment(ana, {
+    kind: "thought",
+    body: "Fim de tarde.",
+    song: {
+      provider: "manual",
+      providerId: null,
+      title: "Clube da Esquina nº 2",
+      artist: "Milton Nascimento",
+      album: null,
+      artworkUrl: null,
+      url: null,
+    },
+  });
+  const gone = await createMoment(ana, {
+    kind: "thought",
+    body: "Pão que apaguei.",
+  });
   await deleteMoment(ana, gone.id);
   await createMoment(bia, { kind: "thought", body: "O pão da Bia." });
 });
 
 test("ignores accents and finds plurals", async () => {
-  expect(await bodies("pao fermentacao")).toEqual(["Primeira vez fazendo pão de fermentação natural."]);
-  expect(await bodies("PÃO")).toEqual(["Primeira vez fazendo pão de fermentação natural."]);
-  expect(await bodies("livro")).toEqual(["Ler os livros da estante antes de comprar outro."]);
+  expect(await bodies("pao fermentacao")).toEqual([
+    "Primeira vez fazendo pão de fermentação natural.",
+  ]);
+  expect(await bodies("PÃO")).toEqual([
+    "Primeira vez fazendo pão de fermentação natural.",
+  ]);
+  expect(await bodies("livro")).toEqual([
+    "Ler os livros da estante antes de comprar outro.",
+  ]);
 });
 
 test("finds by the song of the moment", async () => {
@@ -1014,9 +1286,12 @@ test("never shows deleted moments or someone else's", async () => {
   expect(await bodies("pão", bia)).toEqual(["O pão da Bia."]);
 });
 
-test.each(['"', "&", ":*", "!!!", "🍞", "   ", ""])("does not break on %j", async (q) => {
-  await expect(searchMoments(ana, q)).resolves.toEqual(expect.any(Array));
-});
+test.each(['"', "&", ":*", "!!!", "🍞", "   ", ""])(
+  "does not break on %j",
+  async (q) => {
+    await expect(searchMoments(ana, q)).resolves.toEqual(expect.any(Array));
+  },
+);
 ```
 
 - [ ] **Step 2: Rodar e ver falhar**
@@ -1043,11 +1318,13 @@ git commit -m "feat: busca em português que ignora acentos e não expõe os ter
 ### Task 9: Música do momento
 
 **Files:**
+
 - Create: `infra/migrations/<timestamp>_app_rate_limits.sql`, `infra/music/itunes.ts`, `infra/music/deezer.ts`, `models/music.ts`, `app/api/v1/music/search/route.ts`, `components/composer/MusicPicker.tsx`, `tests/fixtures/itunes-search.json`, `tests/fixtures/deezer-search.json`
 - Modify: `models/rate-limit.ts` (`consumeRateLimit`), `models/moment-form.ts` (campo `song`), `components/composer/Composer.tsx` (atalho `/música` e chip de música), `components/moment/MomentCard.tsx` (linha da música), `next.config.ts` (`images.remotePatterns`)
 - Test: `tests/unit/infra/music.test.ts`, `tests/unit/models/music.test.ts`, `tests/integration/models/rate-limit.test.ts`, `tests/integration/api/v1/music/search.test.ts`
 
 **Interfaces:**
+
 - Consumes: `SongSnapshot` (Task 6), `ServiceError`, `ValidationError`, `RateLimitError`, `UnauthorizedError` e `withErrorHandling` (Task 1), `getViewer` (Task 4).
 - Produces:
   - `searchItunes(term: string, fetchImpl?: typeof fetch): Promise<SongSnapshot[]>`: `GET https://itunes.apple.com/search?term=<termo>&media=music&entity=song&country=BR&limit=8`, com timeout de 4 s. Mapeia `trackId` → `providerId` (string), `trackName` → `title`, `artistName` → `artist`, `collectionName` → `album`, `artworkUrl100` com `100x100bb` trocado por `300x300bb` → `artworkUrl` e `trackViewUrl` → `url`. Resposta fora de 2xx ou erro de rede vira `ServiceError`.
@@ -1094,15 +1371,31 @@ test("maps iTunes results to a snapshot without audio previews", async () => {
   const fetchImpl = jest.fn().mockResolvedValue(Response.json(fixture));
   const [song] = await searchItunes("águas de março", fetchImpl);
   expect(song).toEqual({
-    provider: "itunes", providerId: "1440833098", title: "Águas de Março", artist: "Elis Regina & Tom Jobim",
-    album: "Elis & Tom", artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/x/300x300bb.jpg", url: "https://music.apple.com/br/album/x",
+    provider: "itunes",
+    providerId: "1440833098",
+    title: "Águas de Março",
+    artist: "Elis Regina & Tom Jobim",
+    album: "Elis & Tom",
+    artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/x/300x300bb.jpg",
+    url: "https://music.apple.com/br/album/x",
   });
   const url = new URL(fetchImpl.mock.calls[0][0]);
-  expect(Object.fromEntries(url.searchParams)).toEqual({ term: "águas de março", media: "music", entity: "song", country: "BR", limit: "8" });
+  expect(Object.fromEntries(url.searchParams)).toEqual({
+    term: "águas de março",
+    media: "music",
+    entity: "song",
+    country: "BR",
+    limit: "8",
+  });
 });
 
 test("a failing provider becomes a ServiceError", async () => {
-  await expect(searchItunes("x", jest.fn().mockResolvedValue(new Response("", { status: 503 })))).rejects.toBeInstanceOf(ServiceError);
+  await expect(
+    searchItunes(
+      "x",
+      jest.fn().mockResolvedValue(new Response("", { status: 503 })),
+    ),
+  ).rejects.toBeInstanceOf(ServiceError);
 });
 ```
 
@@ -1112,28 +1405,53 @@ import { parseSongSnapshot, searchSongs } from "models/music";
 import { ServiceError } from "infra/errors";
 
 jest.mock("models/rate-limit", () => ({ consumeRateLimit: jest.fn() }));
-const viewer = { id: "u1", email: "ana@quintal.local", name: "Ana", role: "member" as const };
-const song = { provider: "deezer", providerId: "1", title: "Trem das Cores", artist: "Caetano Veloso", album: null, artworkUrl: null, url: null } as const;
+const viewer = {
+  id: "u1",
+  email: "ana@quintal.local",
+  name: "Ana",
+  role: "member" as const,
+};
+const song = {
+  provider: "deezer",
+  providerId: "1",
+  title: "Trem das Cores",
+  artist: "Caetano Veloso",
+  album: null,
+  artworkUrl: null,
+  url: null,
+} as const;
 
 test("falls back to Deezer when iTunes is down", async () => {
   const itunes = jest.fn().mockRejectedValue(new ServiceError());
   const deezer = jest.fn().mockResolvedValue([song]);
-  await expect(searchSongs(viewer, "trem das cores", { itunes, deezer })).resolves.toEqual([song]);
+  await expect(
+    searchSongs(viewer, "trem das cores", { itunes, deezer }),
+  ).resolves.toEqual([song]);
 });
 
 test("explains what to do when both are down", async () => {
   const down = jest.fn().mockRejectedValue(new ServiceError());
-  await expect(searchSongs(viewer, "x", { itunes: down, deezer: down })).rejects.toThrow(
+  await expect(
+    searchSongs(viewer, "x", { itunes: down, deezer: down }),
+  ).rejects.toThrow(
     "A busca de músicas está indisponível agora. Você pode escrever o nome da música à mão.",
   );
 });
 
 test("only accepts safe snapshots", () => {
   expect(parseSongSnapshot("")).toBeNull();
-  expect(parseSongSnapshot({ ...song, previewUrl: "https://audio/x.m4a" })).toEqual(song);
-  expect(() => parseSongSnapshot({ ...song, url: "javascript:alert(1)" })).toThrow("Música inválida.");
-  expect(() => parseSongSnapshot({ ...song, artworkUrl: "https://evil.example/x.jpg" })).toThrow("Música inválida.");
-  expect(() => parseSongSnapshot({ ...song, title: "" })).toThrow("Música inválida.");
+  expect(
+    parseSongSnapshot({ ...song, previewUrl: "https://audio/x.m4a" }),
+  ).toEqual(song);
+  expect(() =>
+    parseSongSnapshot({ ...song, url: "javascript:alert(1)" }),
+  ).toThrow("Música inválida.");
+  expect(() =>
+    parseSongSnapshot({ ...song, artworkUrl: "https://evil.example/x.jpg" }),
+  ).toThrow("Música inválida.");
+  expect(() => parseSongSnapshot({ ...song, title: "" })).toThrow(
+    "Música inválida.",
+  );
 });
 ```
 
@@ -1150,9 +1468,18 @@ beforeAll(async () => {
 
 test("allows 30 per minute, then waits for the next window", async () => {
   const now = new Date("2026-12-03T12:00:00Z");
-  for (let call = 0; call < 30; call++) await consumeRateLimit("music:u1", { windowSeconds: 60, max: 30 }, now);
-  await expect(consumeRateLimit("music:u1", { windowSeconds: 60, max: 30 }, now)).rejects.toBeInstanceOf(RateLimitError);
-  await expect(consumeRateLimit("music:u1", { windowSeconds: 60, max: 30 }, new Date("2026-12-03T12:01:01Z"))).resolves.toBeUndefined();
+  for (let call = 0; call < 30; call++)
+    await consumeRateLimit("music:u1", { windowSeconds: 60, max: 30 }, now);
+  await expect(
+    consumeRateLimit("music:u1", { windowSeconds: 60, max: 30 }, now),
+  ).rejects.toBeInstanceOf(RateLimitError);
+  await expect(
+    consumeRateLimit(
+      "music:u1",
+      { windowSeconds: 60, max: 30 },
+      new Date("2026-12-03T12:01:01Z"),
+    ),
+  ).resolves.toBeUndefined();
 });
 ```
 
@@ -1189,11 +1516,13 @@ git commit -m "feat: música do momento com busca no iTunes e reserva no Deezer"
 ### Task 10: Exportar meus dados
 
 **Files:**
+
 - Create: `models/export.ts`, `app/api/v1/me/export/route.ts`, `app/(app)/conta/page.tsx`
 - Modify: `package.json` (`fflate`)
 - Test: `tests/unit/models/export.test.ts`, `tests/integration/api/v1/me/export.test.ts`
 
 **Interfaces:**
+
 - Consumes: `Moment` e `listDiary`/consultas do autor (Task 6), `recordAuditEvent` (Task 4), `withErrorHandling` (Task 1), `getViewer` (Task 4).
 - Produces:
   - `momentToMarkdown(moment: Moment): string`: front matter com valores em JSON (`id`, `tipo` "pensamento"/"ideia", `quando` em ISO com o deslocamento do fuso do momento, `precisao` "minuto"/"dia"/"mês"/"ano", `fuso` e `musica` "título — artista" ou `null`), uma linha em branco e o texto, literal.
@@ -1209,9 +1538,16 @@ import { momentToMarkdown } from "models/export";
 
 test("hostile text stays literal after the front matter", () => {
   const markdown = momentToMarkdown({
-    id: "6f1c1f9e-0000-4000-8000-000000000000", authorId: "u1", kind: "thought", body: "---\nfoo: bar\n<script>x</script>",
-    occurredAt: new Date("2026-12-03T10:12:00Z"), occurredTz: "America/Sao_Paulo", occurredPrecision: "minute", song: null,
-    createdAt: new Date(), updatedAt: new Date(),
+    id: "6f1c1f9e-0000-4000-8000-000000000000",
+    authorId: "u1",
+    kind: "thought",
+    body: "---\nfoo: bar\n<script>x</script>",
+    occurredAt: new Date("2026-12-03T10:12:00Z"),
+    occurredTz: "America/Sao_Paulo",
+    occurredPrecision: "minute",
+    song: null,
+    createdAt: new Date(),
+    updatedAt: new Date(),
   });
   const [, frontMatter, ...rest] = markdown.split("---\n");
   expect(frontMatter).toContain('id: "6f1c1f9e-0000-4000-8000-000000000000"');
@@ -1238,11 +1574,17 @@ beforeAll(async () => {
 });
 
 test("downloads only my own moments, privately", async () => {
-  const ana = await orchestrator.createUser({ email: "ana@quintal.local", name: "Ana" });
+  const ana = await orchestrator.createUser({
+    email: "ana@quintal.local",
+    name: "Ana",
+  });
   const bia = await orchestrator.createUser({ email: "bia@quintal.local" });
   await orchestrator.grantAllConsents(ana.id);
   await createMoment(ana, { kind: "thought", body: "Fica no export." });
-  await deleteMoment(ana, (await createMoment(ana, { kind: "thought", body: "Excluído." })).id);
+  await deleteMoment(
+    ana,
+    (await createMoment(ana, { kind: "thought", body: "Excluído." })).id,
+  );
   await createMoment(bia, { kind: "thought", body: "Da Bia." });
   const { cookie } = await orchestrator.signInAs("ana@quintal.local");
 
@@ -1250,16 +1592,25 @@ test("downloads only my own moments, privately", async () => {
   expect(response.status).toBe(200);
   expect(response.headers.get("content-type")).toBe("application/zip");
   expect(response.headers.get("cache-control")).toBe("private, no-store");
-  expect(response.headers.get("content-disposition")).toMatch(/^attachment; filename="quintal-\d{4}-\d{2}-\d{2}\.zip"$/);
+  expect(response.headers.get("content-disposition")).toMatch(
+    /^attachment; filename="quintal-\d{4}-\d{2}-\d{2}\.zip"$/,
+  );
 
   const files = unzipSync(new Uint8Array(await response.arrayBuffer()));
   const json = JSON.parse(strFromU8(files["quintal.json"]));
   expect(json.formato).toBe("quintal-export/1");
-  expect(json.momentos.map((moment: { texto: string }) => moment.texto)).toEqual(["Fica no export."]);
-  expect(Object.keys(files).filter((name) => name.startsWith("momentos/"))).toHaveLength(1);
+  expect(
+    json.momentos.map((moment: { texto: string }) => moment.texto),
+  ).toEqual(["Fica no export."]);
+  expect(
+    Object.keys(files).filter((name) => name.startsWith("momentos/")),
+  ).toHaveLength(1);
   expect(Object.keys(files)).toContain("LEIA-ME.txt");
 
-  const audit = await database.query("SELECT action FROM audit_events WHERE user_id = $1", [ana.id]);
+  const audit = await database.query(
+    "SELECT action FROM audit_events WHERE user_id = $1",
+    [ana.id],
+  );
   expect(audit.rows.map((row) => row.action)).toContain("export.downloaded");
 });
 
@@ -1292,11 +1643,13 @@ git commit -m "feat: exportação completa em Markdown e JSON"
 ### Task 11: Excluir conta com carência e rotina diária
 
 **Files:**
+
 - Create: `infra/migrations/<timestamp>_deletion_requests.sql`, `models/account-deletion.ts`, `app/(app)/conta/actions.ts`, `app/api/v1/cron/daily/route.ts`, `components/account/DeletionBanner.tsx`
 - Modify: `app/(app)/conta/page.tsx`, `app/(app)/layout.tsx` (aviso), `vercel.json` (cron)
 - Test: `tests/integration/models/account-deletion.test.ts`, `tests/integration/api/v1/cron/daily.test.ts`
 
 **Interfaces:**
+
 - Consumes: `sendEmail` (Task 2), `recordAuditEvent` (Task 4), `UnauthorizedError` e `withErrorHandling` (Task 1).
 - Produces:
   - `GRACE_DAYS = 7`.
@@ -1328,12 +1681,20 @@ DROP TABLE deletion_requests;
 ```ts
 // tests/integration/models/account-deletion.test.ts
 import database from "infra/database";
-import { cancelDeletion, getPendingDeletion, purgeDeletedMoments, requestDeletion, runDueDeletions } from "models/account-deletion";
+import {
+  cancelDeletion,
+  getPendingDeletion,
+  purgeDeletedMoments,
+  requestDeletion,
+  runDueDeletions,
+} from "models/account-deletion";
 import { createMoment, deleteMoment } from "models/moment";
 import orchestrator from "tests/orchestrator";
 
 const NOW = new Date("2026-12-03T12:00:00Z");
-const count = async (table: string) => (await database.query(`SELECT count(*)::int AS total FROM ${table}`)).rows[0].total;
+const count = async (table: string) =>
+  (await database.query(`SELECT count(*)::int AS total FROM ${table}`)).rows[0]
+    .total;
 
 beforeEach(async () => {
   await orchestrator.waitForAllServices();
@@ -1348,10 +1709,17 @@ test("schedules in 7 days, signs out everywhere and warns by email", async () =>
   const { cookie } = await orchestrator.signInAs("ana@quintal.local");
   await orchestrator.deleteAllEmails();
 
-  expect(await requestDeletion(ana, NOW)).toEqual({ scheduledFor: new Date("2026-12-10T12:00:00Z") });
-  const page = await fetch("http://localhost:3000/diario", { headers: { cookie }, redirect: "manual" });
+  expect(await requestDeletion(ana, NOW)).toEqual({
+    scheduledFor: new Date("2026-12-10T12:00:00Z"),
+  });
+  const page = await fetch("http://localhost:3000/diario", {
+    headers: { cookie },
+    redirect: "manual",
+  });
   expect(page.headers.get("location")).toContain("/entrar");
-  expect((await orchestrator.getLastEmail())?.subject).toBe("Sua conta no Quintal será excluída em 7 dias");
+  expect((await orchestrator.getLastEmail())?.subject).toBe(
+    "Sua conta no Quintal será excluída em 7 dias",
+  );
 
   await cancelDeletion(ana);
   expect(await getPendingDeletion(ana.id)).toBeNull();
@@ -1369,17 +1737,30 @@ test("deletes everything after the grace period, and the email stops working", a
   await orchestrator.deleteAllEmails();
   await fetch("http://localhost:3000/api/auth/sign-in/magic-link", {
     method: "POST",
-    headers: { "content-type": "application/json", "x-forwarded-for": "10.1.1.1" },
-    body: JSON.stringify({ email: "ana@quintal.local", callbackURL: "/diario" }),
+    headers: {
+      "content-type": "application/json",
+      "x-forwarded-for": "10.1.1.1",
+    },
+    body: JSON.stringify({
+      email: "ana@quintal.local",
+      callbackURL: "/diario",
+    }),
   });
   expect(await orchestrator.getLastEmail()).toBeNull();
 });
 
 test("deleted moments are purged after 30 days", async () => {
   const ana = await orchestrator.createUser({ email: "ana@quintal.local" });
-  const moment = await createMoment(ana, { kind: "thought", body: "Apagado." }, NOW);
+  const moment = await createMoment(
+    ana,
+    { kind: "thought", body: "Apagado." },
+    NOW,
+  );
   await deleteMoment(ana, moment.id);
-  await database.query("UPDATE moments SET deleted_at = $1 WHERE id = $2", [new Date("2026-11-01T00:00:00Z"), moment.id]);
+  await database.query("UPDATE moments SET deleted_at = $1 WHERE id = $2", [
+    new Date("2026-11-01T00:00:00Z"),
+    moment.id,
+  ]);
   expect(await purgeDeletedMoments(NOW)).toBe(1);
 });
 ```
@@ -1410,10 +1791,12 @@ git commit -m "feat: exclusão de conta com carência de 7 dias e rotina diária
 ### Task 12: Cabeçalhos de segurança e CSP
 
 **Files:**
+
 - Create: `lib/security-headers.ts`, `proxy.ts`
 - Test: `tests/unit/lib/security-headers.test.ts`, `tests/integration/security-headers.test.ts`
 
 **Interfaces:**
+
 - Produces:
   - `buildContentSecurityPolicy(nonce: string, options: { isDev: boolean }): string`. Em produção, exatamente:
 
@@ -1422,14 +1805,18 @@ default-src 'self'; script-src 'self' 'nonce-{nonce}' 'strict-dynamic'; style-sr
 ```
 
     Em desenvolvimento, `script-src` ganha `'unsafe-eval'` e sai o `upgrade-insecure-requests`.
-  - `STATIC_SECURITY_HEADERS`: `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Permissions-Policy: geolocation=(), camera=(), microphone=(), browsing-topics=()` e `Strict-Transport-Security: max-age=63072000; includeSubDomains`.
-  - `proxy(request: NextRequest): NextResponse` em `proxy.ts`: gera um nonce por requisição (`crypto.randomUUID()` em base64), coloca a CSP no cabeçalho da requisição (para o Next aplicar o nonce nos próprios scripts) e na resposta, junto com os cabeçalhos estáticos. O `config.matcher` deixa de fora `_next/static`, `_next/image` e `favicon.ico`.
+
+- `STATIC_SECURITY_HEADERS`: `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Permissions-Policy: geolocation=(), camera=(), microphone=(), browsing-topics=()` e `Strict-Transport-Security: max-age=63072000; includeSubDomains`.
+- `proxy(request: NextRequest): NextResponse` em `proxy.ts`: gera um nonce por requisição (`crypto.randomUUID()` em base64), coloca a CSP no cabeçalho da requisição (para o Next aplicar o nonce nos próprios scripts) e na resposta, junto com os cabeçalhos estáticos. O `config.matcher` deixa de fora `_next/static`, `_next/image` e `favicon.ico`.
 
 - [ ] **Step 1: Escrever os testes (falham)**
 
 ```ts
 // tests/unit/lib/security-headers.test.ts
-import { buildContentSecurityPolicy, STATIC_SECURITY_HEADERS } from "lib/security-headers";
+import {
+  buildContentSecurityPolicy,
+  STATIC_SECURITY_HEADERS,
+} from "lib/security-headers";
 
 test("production CSP is strict and nonce-based", () => {
   const csp = buildContentSecurityPolicy("abc123", { isDev: false });
@@ -1439,7 +1826,9 @@ test("production CSP is strict and nonce-based", () => {
 });
 
 test("no geolocation, camera or microphone, and no referrer", () => {
-  expect(STATIC_SECURITY_HEADERS["Permissions-Policy"]).toBe("geolocation=(), camera=(), microphone=(), browsing-topics=()");
+  expect(STATIC_SECURITY_HEADERS["Permissions-Policy"]).toBe(
+    "geolocation=(), camera=(), microphone=(), browsing-topics=()",
+  );
   expect(STATIC_SECURITY_HEADERS["Referrer-Policy"]).toBe("no-referrer");
 });
 ```
@@ -1455,7 +1844,10 @@ beforeAll(async () => {
 test("every page gets a fresh nonce that the scripts actually use", async () => {
   const first = await fetch("http://localhost:3000/entrar");
   const second = await fetch("http://localhost:3000/entrar");
-  const nonceOf = (response: Response) => response.headers.get("content-security-policy")?.match(/'nonce-([^']+)'/)?.[1];
+  const nonceOf = (response: Response) =>
+    response.headers
+      .get("content-security-policy")
+      ?.match(/'nonce-([^']+)'/)?.[1];
   const nonce = nonceOf(first);
   expect(nonce).toBeTruthy();
   expect(nonceOf(second)).not.toBe(nonce);
@@ -1489,9 +1881,11 @@ git commit -m "feat: CSP com nonce e cabeçalhos de segurança"
 ### Task 13: Backup diário criptografado
 
 **Files:**
+
 - Create: `.github/workflows/backup.yaml`, `docs/runbooks/backup-e-restauracao.md`
 
 **Interfaces:**
+
 - Consumes: segredos do GitHub `DATABASE_URL_UNPOOLED`, `BACKUP_AGE_RECIPIENT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_ENDPOINT` e `R2_BUCKET`.
 - Produces: um objeto `quintal-AAAA-MM-DD.dump.age` por dia no bucket.
 
@@ -1527,6 +1921,7 @@ git commit -m "ops: backup diário criptografado no R2"
 ### Task 14: Documentos LGPD, ADR e fechamento da M1
 
 **Files:**
+
 - Create: `docs/lgpd/plano-de-incidente.md`, `docs/lgpd/fornecedores.md`, `docs/lgpd/registro-de-tratamento.md`, `docs/adr/0002-meu-diario.md`
 
 - [ ] **Step 1: Escrever os documentos**

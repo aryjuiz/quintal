@@ -1,0 +1,21 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "timezone": "America/Sao_Paulo",
+  "schedule": ["before 9am on monday"],
+  "packageRules": [
+    {
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "atualizações menores"
+    },
+    {
+      "matchPackageNames": ["next", "react", "react-dom"],
+      "groupName": "next e react",
+      "schedule": ["at any time"]
+    }
+  ],
+  "vulnerabilityAlerts": {
+    "labels": ["segurança"],
+    "schedule": ["at any time"]
+  }
+}

@@ -3,6 +3,7 @@ import {
   formatRating,
   formatWhen,
   itunesArtworkUrl,
+  ropeDrop,
   shortWhen,
   starsText,
   wikipediaPtFileUrl,
@@ -108,5 +109,23 @@ describe("datas", () => {
     expect(() =>
       formatWhen({ date: "02/12/2026", precision: "day" }),
     ).toThrow();
+  });
+});
+
+describe("ropeDrop", () => {
+  test("a corda verga mais no meio e quase nada nas pontas", () => {
+    const drops = [0, 1, 2, 3].map((index) => ropeDrop(index, 4, 24));
+    expect(drops[1]).toBeGreaterThan(drops[0]);
+    expect(drops[1]).toBe(drops[2]);
+    expect(drops[0]).toBe(drops[3]);
+    expect(Math.max(...drops)).toBeLessThanOrEqual(24);
+  });
+
+  test("uma foto sozinha fica no ponto mais baixo", () => {
+    expect(ropeDrop(0, 1, 24)).toBe(24);
+  });
+
+  test("recusa índice fora da corda", () => {
+    expect(() => ropeDrop(4, 4, 24)).toThrow();
   });
 });

@@ -97,3 +97,15 @@ export function shortWhen(when: When): string {
     .replace(".", "");
   return `${month} ${year}`;
 }
+
+/**
+ * Quanto a corda do Varal desce (em px) no ponto da foto `index` de `count`:
+ * uma parábola, zero nas pontas e `sag` no meio.
+ */
+export function ropeDrop(index: number, count: number, sag: number): number {
+  if (!Number.isInteger(index) || index < 0 || index >= count) {
+    throw new Error(`Foto ${index} fora de uma corda com ${count}`);
+  }
+  const t = (index + 0.5) / count;
+  return Math.round(4 * sag * t * (1 - t));
+}

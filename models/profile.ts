@@ -4,6 +4,30 @@ import type { Viewer } from "models/session";
 
 export type ProfileInput = { name: string; diaryTitle?: string; bio?: string };
 
+export type Profile = {
+  name: string;
+  diaryTitle: string | null;
+  bio: string | null;
+};
+
+/** O perfil de quem está olhando. */
+export async function findProfile(viewer: Viewer): Promise<Profile> {
+  const result = await database.query<{
+    name: string;
+    diary_title: string | null;
+    bio: string | null;
+  }>({
+    text: "SELECT name, diary_title, bio FROM users WHERE id = $1",
+    values: [viewer.id],
+  });
+  const row = result.rows[0];
+  return {
+    name: row?.name ?? viewer.name,
+    diaryTitle: row?.diary_title ?? null,
+    bio: row?.bio ?? null,
+  };
+}
+
 /** Conta caracteres como a pessoa vê (um emoji é um só). */
 function length(text: string): number {
   return Array.from(text).length;

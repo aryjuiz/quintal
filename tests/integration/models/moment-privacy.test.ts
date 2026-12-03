@@ -2,6 +2,7 @@ import {
   createMoment,
   deleteMoment,
   findMomentForViewer,
+  findOwnMoment,
   listDiary,
   listMomentDays,
   restoreMoment,
@@ -148,4 +149,21 @@ test("the page size is clamped", async () => {
   expect(rest.items.map((item) => item.body)).toEqual(["Um"]);
   expect(rest.nextCursor).toBeNull();
   expect((await listDiary(ana, { limit: 10_000 })).items).toHaveLength(2);
+});
+
+test("the edit page loads only the author's live moments", async () => {
+  const moment = await write("Rascunho da Ana");
+  await expect(findOwnMoment(ana, moment.id)).resolves.toMatchObject({
+    body: "Rascunho da Ana",
+  });
+  await expect(findOwnMoment(bia, moment.id)).rejects.toBeInstanceOf(
+    NotFoundError,
+  );
+  await deleteMoment(ana, moment.id);
+  await expect(findOwnMoment(ana, moment.id)).rejects.toBeInstanceOf(
+    NotFoundError,
+  );
+  await expect(findOwnMoment(ana, "nao-e-um-id")).rejects.toBeInstanceOf(
+    NotFoundError,
+  );
 });

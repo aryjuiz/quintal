@@ -76,6 +76,20 @@ export async function findMomentForViewer(
   return toMoment(result.rows[0]);
 }
 
+/** Um momento vivo do próprio autor, para a página de edição. Senão, 404. */
+export async function findOwnMoment(
+  viewer: Viewer,
+  id: string,
+): Promise<Moment> {
+  checkId(id);
+  const result = await database.query<MomentRow>({
+    text: `SELECT ${COLUMNS} FROM moments m WHERE m.id = $2 AND ${LIVE_AUTHORED}`,
+    values: [viewer.id, id],
+  });
+  if (result.rowCount === 0) throw new NotFoundError();
+  return toMoment(result.rows[0]);
+}
+
 /**
  * Edita um momento do autor. Data, precisão, fuso e música ausentes ficam
  * como estavam (a data é arredondada de novo se a precisão mudar).

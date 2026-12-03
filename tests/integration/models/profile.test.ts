@@ -1,6 +1,6 @@
 import database from "infra/database";
 import { ValidationError } from "infra/errors";
-import { updateProfile } from "models/profile";
+import { findProfile, updateProfile } from "models/profile";
 import orchestrator from "tests/orchestrator";
 
 beforeAll(async () => {
@@ -57,4 +57,19 @@ test("a profile change only touches the viewer", async () => {
     values: [davi.id],
   });
   expect(other.rows[0].name).toBe("Davi");
+});
+
+test("each person reads only their own profile", async () => {
+  const fabi = await orchestrator.createUser({
+    email: "fabi@quintal.local",
+    name: "Fabi",
+  });
+  const edu = await orchestrator.createUser({ email: "edu@quintal.local" });
+  await updateProfile(fabi, { name: "Fabi", bio: "Só a bio." });
+  expect(await findProfile(fabi)).toEqual({
+    name: "Fabi",
+    diaryTitle: null,
+    bio: "Só a bio.",
+  });
+  expect((await findProfile(edu)).bio).toBeNull();
 });

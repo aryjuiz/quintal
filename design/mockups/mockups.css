@@ -9,12 +9,6 @@
 :root {
   --board: light-dark(#ebe0d9, #171213);
   --frame: light-dark(#2c2325, #000000);
-  --face-a-bg: light-dark(#f2d7c9, #4a3328);
-  --face-a-ink: light-dark(#5a2e1f, #f2d7c9);
-  --face-b-bg: light-dark(#d9e7d3, #2a3b27);
-  --face-b-ink: light-dark(#2f4a2a, #d9e7d3);
-  --face-c-bg: light-dark(#f3e3b8, #45391c);
-  --face-c-ink: light-dark(#5c4410, #f3e3b8);
 }
 
 html,

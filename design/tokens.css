@@ -57,6 +57,14 @@
     #7d3a4b
   ); /* anel de xícara, só decorativo */
 
+  /* Rostos: iniciais e cor enquanto as fotos não chegam */
+  --face-a-bg: light-dark(#f2d7c9, #4a3328);
+  --face-a-ink: light-dark(#5a2e1f, #f2d7c9);
+  --face-b-bg: light-dark(#d9e7d3, #2a3b27);
+  --face-b-ink: light-dark(#2f4a2a, #d9e7d3);
+  --face-c-bg: light-dark(#f3e3b8, #45391c);
+  --face-c-ink: light-dark(#5c4410, #f3e3b8);
+
   /* "Seus dias": pontos discretos no calendário do perfil */
   --mosaic-filled: light-dark(#b0586a, #cf8592); /* ≥ 3:1 sobre --surface */
   --mosaic-empty: light-dark(#e6dad3, #43393b);

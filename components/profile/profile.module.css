@@ -107,14 +107,27 @@
   list-style: none;
 }
 
-.links a {
+.links a,
+.links button {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  width: 100%;
   min-height: 52px;
+  padding: 0;
+  border: 0;
   border-bottom: 1px solid var(--line);
+  background: none;
   color: var(--ink);
+  font: inherit;
+  text-align: start;
   text-decoration: none;
+  cursor: pointer;
+}
+
+.links button:disabled {
+  cursor: progress;
+  opacity: 0.7;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -122,7 +135,8 @@
     color: var(--ink);
   }
 
-  .links a:hover {
+  .links a:hover,
+  .links button:not(:disabled):hover {
     color: var(--accent-strong);
   }
 }

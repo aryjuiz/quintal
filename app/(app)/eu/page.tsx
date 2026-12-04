@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { Avatar } from "components/profile/Avatar";
 import { ProfileForm } from "components/profile/ProfileForm";
+import { SignOutButton } from "components/profile/SignOutButton";
 import { ThemePicker } from "components/profile/ThemePicker";
 import styles from "components/profile/profile.module.css";
 import { parseTheme, THEME_COOKIE } from "lib/theme";
@@ -62,6 +63,9 @@ export default async function ProfilePage() {
               Excluir minha conta
               <CaretRightIcon size={18} aria-hidden="true" />
             </Link>
+          </li>
+          <li>
+            <SignOutButton />
           </li>
         </ul>
       </section>

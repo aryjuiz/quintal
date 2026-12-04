@@ -1,8 +1,8 @@
 /*
  * Quintal — tokens de design (fonte única do app e das telas de exemplo)
- * Dois modos com nome: Café (claro) e Vinho (escuro). Cada cor usa
- * light-dark(café, vinho): o modo segue o sistema sem JavaScript, e
- * data-theme="light" ou "dark" força uma escolha.
+ * Modo claro, escuro ou automático. Cada cor usa light-dark(claro, escuro):
+ * o modo segue o sistema sem JavaScript, e data-theme="light" ou "dark"
+ * força uma escolha.
  *
  * Contraste (WCAG 2.2 AA), verificado por tests/unit/design/contrast.test.ts:
  * texto ≥ 4,5:1 e elementos não textuais ≥ 3:1, nos dois modos.
@@ -11,28 +11,41 @@
 :root {
   color-scheme: light dark;
 
-  /* Superfícies */
-  --paper: light-dark(#f6f0eb, #1f1518);
-  --surface: light-dark(#fdfaf7, #2a1d21);
-  --surface-sunken: light-dark(#ebe0d9, #37262b);
-  --line: light-dark(#e3d6ce, #47323a);
+  /* Caderno com margem: papel, folha, tinta e a linha da margem */
+  --papel: light-dark(#fafaf7, #1b1714); /* fundo da página */
+  --folha: light-dark(#ffffff, #221d19); /* a coluna do caderno */
+  --tinta: light-dark(#24201d, #ede8e1); /* texto e botão principal */
+  --tinta-2: light-dark(#5f5852, #bdb5ab); /* texto secundário */
+  --tinta-3: light-dark(#716a63, #948b81); /* hora, público, legendas */
+  --pauta: light-dark(#e6e2da, #352f29); /* linhas finas */
+  --margem: light-dark(#d9d3c9, #4a423a); /* a linha da margem */
+  --cafe: light-dark(#7a4a2e, #dcae88); /* marca e diário */
+  --bilhete: color-mix(in srgb, var(--tinta) 2.5%, var(--folha));
 
-  /* Tinta */
-  --ink: light-dark(#2c2325, #f6f0eb);
-  --ink-muted: light-dark(#6a5d5e, #b4aaa8); /* 5,8:1 sobre --paper */
-  --ink-faint: light-dark(
-    #8f8283,
-    #877b7b
-  ); /* só para elementos não textuais */
+  /* Cores de cômodo */
+  --comodo-livro: light-dark(#1e6a4e, #7fd1ae); /* Biblioteca */
+  --comodo-filme: light-dark(#8e2440, #f09ab0); /* Locadora */
+  --comodo-disco: light-dark(#2c3e9e, #a9b8ff); /* Discoteca */
+  --comodo-foto: light-dark(#96590c, #f0b860); /* Varal, viagens, lugares */
 
-  /* Acento: rosa-tijolo */
-  --accent: light-dark(#9a3c4c, #e58fa1); /* 6,6:1 com --accent-ink */
-  --accent-ink: light-dark(#ffffff, #2c1419);
-  --accent-strong: light-dark(#84303f, #f2bcc5); /* texto sobre --accent-soft */
-  --accent-soft: light-dark(#f3dfe1, #44232c);
+  /* Nomes antigos, apontando para os novos enquanto as telas migram */
+  --paper: var(--papel);
+  --surface: var(--folha);
+  --surface-sunken: var(--pauta);
+  --ink: var(--tinta);
+  --ink-muted: var(--tinta-2);
+  --ink-faint: var(--tinta-3); /* só para elementos não textuais */
+  --line: var(--pauta);
+  --brand: var(--cafe);
+  --brand-soft: var(--pauta);
+  --brand-ring: var(--margem); /* só decorativo */
+  --accent: var(--tinta);
+  --accent-ink: var(--papel);
+  --accent-strong: var(--tinta);
+  --accent-soft: var(--pauta);
 
   /* Foco visível */
-  --focus: light-dark(#1f5f8b, #8ec5f0);
+  --focus: var(--comodo-disco);
 
   /* Plateias: sempre cor + ícone + texto, nunca só cor */
   --aud-private-ink: light-dark(#5d4f51, #dcd0cc); /* Só eu */
@@ -49,14 +62,6 @@
   ); /* Link secreto: verde-água, nunca violeta */
   --aud-link-bg: light-dark(#e0eeec, #1f3433);
 
-  /* Marca: café no modo claro, vinho no escuro (logo, títulos do diário, datas) */
-  --brand: light-dark(#5b3a29, #eaa3b2); /* café */
-  --brand-soft: light-dark(#f2e4d0, #3e2129); /* creme de leite */
-  --brand-ring: light-dark(
-    #c9a27e,
-    #7d3a4b
-  ); /* anel de xícara, só decorativo */
-
   /* Rostos: iniciais e cor enquanto as fotos não chegam */
   --face-a-bg: light-dark(#f2d7c9, #4a3328);
   --face-a-ink: light-dark(#5a2e1f, #f2d7c9);
@@ -64,10 +69,6 @@
   --face-b-ink: light-dark(#2f4a2a, #d9e7d3);
   --face-c-bg: light-dark(#f3e3b8, #45391c);
   --face-c-ink: light-dark(#5c4410, #f3e3b8);
-
-  /* "Seus dias": pontos discretos no calendário do perfil */
-  --mosaic-filled: light-dark(#b0586a, #cf8592); /* ≥ 3:1 sobre --surface */
-  --mosaic-empty: light-dark(#e6dad3, #43393b);
 
   /* Tipografia (no app, a serifada é servida pelo próprio site) */
   --font-read: var(--font-literata, "Literata"), Georgia, serif;
@@ -106,6 +107,13 @@
   --shadow-float: 0 6px 20px var(--shadow-accent);
   --shadow-sheet: 0 -10px 36px var(--shadow-color-strong);
 
+  /* Caderno: margem, objetos e grupos */
+  --margem-x: 96px; /* 58px no celular */
+  --raio-objeto: 2px;
+  --raio-grupo: 9px;
+  --sombra-objeto:
+    0 1px 1px rgb(36 32 29 / 0.18), 0 6px 14px -6px rgb(36 32 29 / 0.35);
+
   /* Alvos de toque: mínimo de 24 px, 44 px de preferência */
   --target-min: 44px;
 
@@ -124,6 +132,23 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
+}
+
+@media (max-width: 759px) {
+  :root {
+    --margem-x: 58px;
+  }
+}
+
+:root[data-theme="dark"] {
+  --sombra-objeto: 0 1px 1px rgb(0 0 0 / 0.5), 0 8px 18px -6px rgb(0 0 0 / 0.7);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --sombra-objeto:
+      0 1px 1px rgb(0 0 0 / 0.5), 0 8px 18px -6px rgb(0 0 0 / 0.7);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

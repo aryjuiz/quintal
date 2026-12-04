@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Relatório gerado por jest --coverage:
+    "coverage/**",
     // Skills e rascunhos instalados localmente, fora do código do app:
     ".agents/**",
     ".claude/**",

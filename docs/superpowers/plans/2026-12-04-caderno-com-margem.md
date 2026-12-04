@@ -158,10 +158,10 @@ test("slugs map back, unknown is null", () => {
 test("a day shows the number and the weekday", () => {
   expect(marginDate("2026-12-03", "2026-12-04")).toEqual({
     big: "3",
-    small: "quarta, ontem",
+    small: "quinta, ontem",
     label: "Ontem",
   });
-  expect(marginDate("2026-12-04", "2026-12-04").small).toBe("quinta, hoje");
+  expect(marginDate("2026-12-04", "2026-12-04").small).toBe("sexta, hoje");
   expect(marginDate("2026-11-28", "2026-12-04")).toMatchObject({
     big: "28",
     small: "sábado",
@@ -182,7 +182,7 @@ test("month and year precision never invent a day", () => {
 });
 ```
 
-Em `notebook.test.tsx`, com `renderToString`: `DayMark` para `2026-12-04` contém `datetime="2026-12-04"`, `>4<` e `quinta, hoje`, e não contém `HOJE`.
+Em `notebook.test.tsx`, com `renderToString`: `DayMark` para `2026-12-04` contém `datetime="2026-12-04"`, `>4<` e `sexta, hoje`, e não contém `HOJE`.
 
 - [ ] **Step 2: Rodar e ver falhar**
 - [ ] **Step 3: Implementar.** `marginDate` usa `Intl.DateTimeFormat("pt-BR", { weekday: "long", timeZone: "UTC" })` e corta o "-feira"; o mês usa `{ month: "short" }`. O CSS de `DayMark` segue a spec (Figtree 300 34 px, 26 px abaixo de 760 px; legenda 13 px em `--tinta-3`).

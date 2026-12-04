@@ -1,0 +1,129 @@
+/*
+ * Quintal — tokens de design (fonte única do app e das telas de exemplo)
+ * Dois modos com nome: Café (claro) e Vinho (escuro). Cada cor usa
+ * light-dark(café, vinho): o modo segue o sistema sem JavaScript, e
+ * data-theme="light" ou "dark" força uma escolha.
+ *
+ * Contraste (WCAG 2.2 AA), verificado por tests/unit/design/contrast.test.ts:
+ * texto ≥ 4,5:1 e elementos não textuais ≥ 3:1, nos dois modos.
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* Superfícies */
+  --paper: light-dark(#f6f0eb, #1f1518);
+  --surface: light-dark(#fdfaf7, #2a1d21);
+  --surface-sunken: light-dark(#ebe0d9, #37262b);
+  --line: light-dark(#e3d6ce, #47323a);
+
+  /* Tinta */
+  --ink: light-dark(#2c2325, #f6f0eb);
+  --ink-muted: light-dark(#6a5d5e, #b4aaa8); /* 5,8:1 sobre --paper */
+  --ink-faint: light-dark(
+    #8f8283,
+    #877b7b
+  ); /* só para elementos não textuais */
+
+  /* Acento: rosa-tijolo */
+  --accent: light-dark(#9a3c4c, #e58fa1); /* 6,6:1 com --accent-ink */
+  --accent-ink: light-dark(#ffffff, #2c1419);
+  --accent-strong: light-dark(#84303f, #f2bcc5); /* texto sobre --accent-soft */
+  --accent-soft: light-dark(#f3dfe1, #44232c);
+
+  /* Foco visível */
+  --focus: light-dark(#1f5f8b, #8ec5f0);
+
+  /* Plateias: sempre cor + ícone + texto, nunca só cor */
+  --aud-private-ink: light-dark(#5d4f51, #dcd0cc); /* Só eu */
+  --aud-private-bg: light-dark(#ede4df, #382f31);
+  --aud-circle-ink: light-dark(#3f6b4a, #a8cfae); /* Meu círculo */
+  --aud-circle-bg: light-dark(#e6efe6, #22322a);
+  --aud-select-ink: light-dark(#7a5418, #e8c48a); /* Exceto… / Só com… */
+  --aud-select-bg: light-dark(#f6ebd7, #3a3020);
+  --aud-community-ink: light-dark(#3d5a80, #a9c2e0); /* Comunidade */
+  --aud-community-bg: light-dark(#e4ebf3, #222c3a);
+  --aud-link-ink: light-dark(
+    #2c5f60,
+    #9fd3cf
+  ); /* Link secreto: verde-água, nunca violeta */
+  --aud-link-bg: light-dark(#e0eeec, #1f3433);
+
+  /* Marca: café no modo claro, vinho no escuro (logo, títulos do diário, datas) */
+  --brand: light-dark(#5b3a29, #eaa3b2); /* café */
+  --brand-soft: light-dark(#f2e4d0, #3e2129); /* creme de leite */
+  --brand-ring: light-dark(
+    #c9a27e,
+    #7d3a4b
+  ); /* anel de xícara, só decorativo */
+
+  /* "Seus dias": pontos discretos no calendário do perfil */
+  --mosaic-filled: light-dark(#b0586a, #cf8592); /* ≥ 3:1 sobre --surface */
+  --mosaic-empty: light-dark(#e6dad3, #43393b);
+
+  /* Tipografia (no app, a serifada é servida pelo próprio site) */
+  --font-read: var(--font-literata, "Literata"), Georgia, serif;
+  --font-ui:
+    var(--font-figtree, "Figtree"), system-ui, -apple-system, "Segoe UI",
+    Roboto, sans-serif;
+  --read-tracking: -0.01em;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-read: 1.125rem;
+  --text-lg: 1.375rem;
+  --text-xl: 1.75rem;
+  --leading-read: 1.6;
+  --leading-ui: 1.35;
+
+  /* Espaço */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  /* Forma e profundidade */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+  --shadow-color: light-dark(rgb(44 35 37 / 0.06), rgb(0 0 0 / 0.28));
+  --shadow-color-strong: light-dark(rgb(44 35 37 / 0.16), rgb(0 0 0 / 0.5));
+  --shadow-accent: light-dark(rgb(110 40 55 / 0.28), rgb(0 0 0 / 0.45));
+  --shadow-card: 0 1px 2px var(--shadow-color), 0 4px 16px var(--shadow-color);
+  --shadow-hover: 0 8px 24px light-dark(rgb(44 35 37 / 0.1), rgb(0 0 0 / 0.35));
+  --shadow-float: 0 6px 20px var(--shadow-accent);
+  --shadow-sheet: 0 -10px 36px var(--shadow-color-strong);
+
+  /* Alvos de toque: mínimo de 24 px, 44 px de preferência */
+  --target-min: 44px;
+
+  /* Movimento: curto e suave */
+  --ease-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur-base: 220ms;
+  --dur-in: 150ms; /* hover entrando */
+  --dur-out: 120ms; /* hover saindo */
+  --dur-press: 90ms; /* toque */
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+    --dur-in: 0ms;
+    --dur-out: 0ms;
+    --dur-press: 0ms;
+  }
+}

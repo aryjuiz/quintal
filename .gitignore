@@ -1,0 +1,13 @@
+node_modules
+.next
+coverage
+.vercel
+.env*.local
+next-env.d.ts
+.DS_Store
+.superpowers
+*.tsbuildinfo
+
+# Prints de referência ficam só na máquina (direito de imagem e dados de terceiros)
+design/referencias/*
+!design/referencias/README.md

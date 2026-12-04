@@ -4,6 +4,7 @@ import { DiaryHeader } from "components/diary/DiaryHeader";
 import { EmptyState } from "components/diary/EmptyState";
 import { Invitation } from "components/diary/Invitation";
 import { JumpToDay } from "components/diary/JumpToDay";
+import { SavedNotice } from "components/diary/SavedNotice";
 import { Timeline } from "components/diary/Timeline";
 import { UndoNotice } from "components/diary/UndoNotice";
 import styles from "components/diary/diary.module.css";
@@ -78,6 +79,7 @@ export default async function DiaryPage({
   const cursor = one(params.cursor);
   const month = monthFromParam(one(params.mes), current);
   const undoId = one(params.desfazer);
+  const saved = one(params.salvo) === "1";
 
   const { page, fellBack } = await loadPage(viewer, { day, cursor, tz });
   const shown =
@@ -123,6 +125,7 @@ export default async function DiaryPage({
         </p>
       </div>
 
+      {saved && !undoId && <SavedNotice />}
       {undoId && UUID.test(undoId) && <UndoNotice key={undoId} id={undoId} />}
 
       {page.items.length === 0 && !browsing ? (

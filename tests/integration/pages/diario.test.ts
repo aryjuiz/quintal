@@ -36,3 +36,17 @@ test("moments show escaped, under Hoje, marked Só eu", async () => {
   expect(html).toContain("Hoje");
   expect(html).toContain("Só eu");
 });
+
+test("after saving, ?salvo=1 shows a calm confirmation; otherwise nothing", async () => {
+  const withNotice = await (
+    await fetch("http://localhost:3000/diario?salvo=1", { headers: { cookie } })
+  ).text();
+  expect(withNotice).toContain("Momento guardado.");
+  expect(await diary()).not.toContain("Momento guardado.");
+  const odd = await (
+    await fetch("http://localhost:3000/diario?salvo=talvez", {
+      headers: { cookie },
+    })
+  ).text();
+  expect(odd).not.toContain("Momento guardado.");
+});

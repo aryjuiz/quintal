@@ -44,7 +44,7 @@ export async function createMomentAction(
     return toResult(error);
   }
   revalidatePath("/diario");
-  redirect("/diario");
+  redirect("/diario?salvo=1");
 }
 
 export async function updateMomentAction(
@@ -58,7 +58,7 @@ export async function updateMomentAction(
     return toResult(error);
   }
   revalidatePath("/diario");
-  redirect("/diario");
+  redirect("/diario?salvo=1");
 }
 
 export async function deleteMomentAction(

@@ -13,3 +13,5 @@ Output (start directly, file:line on every finding):
 ### Strengths
 ### Issues — Critical / Important / Minor
 ### Assessment — **Task quality:** Approved | Needs fixes, plus one sentence
+
+Write the whole review in caveman style (load the `caveman:caveman` skill if available): no praise padding, articles dropped, one line per finding as `path:line: severity: problem. fix.` Keep every negation, path and number exact.

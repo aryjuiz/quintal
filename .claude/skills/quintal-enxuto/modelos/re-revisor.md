@@ -13,3 +13,5 @@ Output (start directly):
 ### New Issues in the Fix Diff — Critical / Important / Minor
 ### Out-of-Scope Observations
 ### Verdict — **Fix round:** Approved | Needs another round
+
+Caveman style throughout (load `caveman:caveman` if available): one line per verdict, no filler, every path, number and negation exact.

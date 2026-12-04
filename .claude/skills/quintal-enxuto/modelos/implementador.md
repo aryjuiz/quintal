@@ -21,3 +21,4 @@ Work from {{WORKTREE}} on the current branch. Iterate with `.claude/skills/quint
 ## Report
 Full report (implementation, RED/GREEN with commands and the relevant lines only, files changed with line counts, screenshots if any, concerns, obstacles) to {{RELATÓRIO}}.
 Reply with ONLY (≤15 lines): Status (DONE | DONE_WITH_CONCERNS | BLOCKED | NEEDS_CONTEXT), commits, one-line test summary, concerns, report path.
+Write that reply in caveman style (load the `caveman:caveman` skill if available): answer first, no filler, articles dropped, every SHA, path, number and negation kept. The report file stays in normal prose — reviewers read it.

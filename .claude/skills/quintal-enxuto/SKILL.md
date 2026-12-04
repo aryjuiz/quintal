@@ -49,3 +49,7 @@ Restrições globais e Rulings ficam em arquivo no workspace do plano (`global-c
 - Achados menores vão direto para o ledger (`Task N: minor (deferred)`), sem rodada extra. A revisão final faz a triagem.
 - O controlador não lê código de produção; quem lê é o revisor. Exceção: o que a pessoa vai revisar com você (ex.: o predicado), e só o trecho.
 - Relatórios dos subagentes: o arquivo tem o detalhe, a resposta tem no máximo 15 linhas.
+
+## 5. Caveman só nos subagentes
+
+O plugin Caveman (`caveman@caveman`) liga sozinho em toda sessão. Neste repositório, `.caveman/config.json` deixa `defaultMode: "off"`: a conversa com a pessoa continua em pt-BR normal. Os subagentes recebem o estilo pelos modelos (`modelos/*.md` pedem a resposta curta e a revisão em caveman); o arquivo de relatório continua em prosa, porque o revisor lê. Para ligar na conversa principal, a pessoa usa `/caveman`.

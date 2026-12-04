@@ -118,12 +118,14 @@ export const auth = betterAuth({
   databaseHooks: {
     user: {
       create: {
-        // Segunda barreira do cadastro fechado.
+        // Segunda barreira do cadastro fechado. O nome que o pedido do link
+        // traz é descartado: ele só nasce nas boas-vindas (acceptWelcome),
+        // que valida de 1 a 60 caracteres.
         async before(user) {
           const email = normalizeEmail(user.email);
           if (!(await canReceiveMagicLink(email))) return false;
           const role = email === adminEmail() ? "admin" : "member";
-          return { data: { ...user, email, role } };
+          return { data: { ...user, email, role, name: "" } };
         },
       },
     },

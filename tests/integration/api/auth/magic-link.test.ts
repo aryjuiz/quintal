@@ -113,3 +113,31 @@ test("a forged link for an unknown email creates no user and no session", async 
   );
   expect(users.rows[0].total).toBe(0);
 });
+
+test("a name sent with the link request never becomes the account name", async () => {
+  await database.query("DELETE FROM users WHERE email = 'admin@quintal.local'");
+  const asked = await fetch(SIGN_IN, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "x-forwarded-for": "10.0.1.4",
+      origin: ORIGIN,
+    },
+    body: JSON.stringify({
+      email: "admin@quintal.local",
+      name: "x".repeat(500),
+      callbackURL: "/diario",
+    }),
+  });
+  expect(asked.status).toBe(200);
+  const email = await orchestrator.getLastEmail();
+  const verify = await fetch(orchestrator.extractMagicLink(email!.text), {
+    redirect: "manual",
+    headers: { "x-forwarded-for": "10.0.1.4" },
+  });
+  expect(verify.headers.get("set-cookie")).toContain("quintal.session_token=");
+  const user = await database.query(
+    "SELECT name FROM users WHERE email = 'admin@quintal.local'",
+  );
+  expect(user.rows).toEqual([{ name: "" }]);
+});

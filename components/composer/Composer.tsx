@@ -9,8 +9,9 @@ import {
 import { AudienceBadge } from "components/badge/AudienceBadge";
 import { DEFAULT_TZ, type Precision } from "lib/dates";
 import { detectShortcut } from "lib/shortcuts";
-import type { MomentKind } from "models/moment-data";
+import type { MomentKind, SongSnapshot } from "models/moment-data";
 import { DateChip, useDateChoice } from "./DateChip";
+import { MusicPicker } from "./MusicPicker";
 import styles from "./composer.module.css";
 
 export type ComposerMoment = {
@@ -20,6 +21,7 @@ export type ComposerMoment = {
   local: string;
   precision: Precision;
   tz: string;
+  song: SongSnapshot | null;
 };
 
 const initialState: ActionResult = { ok: true };
@@ -37,6 +39,8 @@ export function Composer({ moment }: { moment?: ComposerMoment }) {
   );
   const [body, setBody] = useState(moment?.body ?? "");
   const [kind, setKind] = useState<MomentKind>(moment?.kind ?? "thought");
+  const [song, setSong] = useState<SongSnapshot | null>(moment?.song ?? null);
+  const [musicOpen, setMusicOpen] = useState(false);
   // Novo momento: o fuso do aparelho. Editar: o fuso em que ele foi escrito.
   const deviceTz = useSyncExternalStore(
     noSubscribe,
@@ -57,7 +61,11 @@ export function Composer({ moment }: { moment?: ComposerMoment }) {
       date.openPanel();
       return;
     }
-    // "/música" abre a busca de músicas na Task 9.
+    if (found?.shortcut === "musica") {
+      setBody(found.text);
+      setMusicOpen(true);
+      return;
+    }
     setBody(text);
   };
 
@@ -91,7 +99,8 @@ export function Composer({ moment }: { moment?: ComposerMoment }) {
       />
 
       <p className={styles.hint} id="corpo-dica">
-        Digite /data para escolher outro dia. Ctrl ou Cmd + Enter guarda.
+        Digite /data para escolher outro dia ou /música para pôr uma música.
+        Ctrl ou Cmd + Enter guarda.
       </p>
 
       <div className={styles.chips}>
@@ -111,6 +120,12 @@ export function Composer({ moment }: { moment?: ComposerMoment }) {
           ))}
         </fieldset>
         <DateChip choice={date} tz={tz} />
+        <MusicPicker
+          song={song}
+          onChange={setSong}
+          open={musicOpen}
+          onOpenChange={setMusicOpen}
+        />
       </div>
 
       {!state.ok && (

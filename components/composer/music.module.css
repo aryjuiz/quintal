@@ -1,0 +1,200 @@
+/* Seletor de música: chip, painel de busca, resultados com capa e campos à mão. */
+
+/* O chip e o painel entram direto na fileira de chips do composer. */
+.picker {
+  display: contents;
+}
+
+.chipRow {
+  display: inline-flex;
+  gap: 2px;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.chip {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Com capa, o chip encosta a imagem na borda arredondada. */
+.chip:has(.cover, .coverEmpty) {
+  padding-left: var(--space-2);
+}
+
+.chipText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.remove {
+  display: grid;
+  flex: none;
+  place-content: center;
+  width: var(--target-min);
+  height: var(--target-min);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.panel {
+  gap: var(--space-4);
+}
+
+.search,
+.manual {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.label {
+  color: var(--ink-muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.input {
+  width: 100%;
+  min-height: var(--target-min);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--ink-faint);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+
+.input::placeholder {
+  color: var(--ink-muted);
+}
+
+.status {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+.status:empty {
+  display: none;
+}
+
+.results {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.result {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  width: 100%;
+  min-height: var(--target-min);
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-out) var(--ease-soft);
+}
+
+.resultText {
+  display: grid;
+  min-width: 0;
+}
+
+.resultTitle {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.resultArtist {
+  overflow: hidden;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cover,
+.coverEmpty {
+  flex: none;
+  border-radius: calc(var(--radius-sm) - 4px);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.cover {
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.coverEmpty {
+  display: grid;
+  place-content: center;
+  background: var(--surface-sunken);
+  color: var(--ink-muted);
+}
+
+.error {
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: var(--text-sm);
+}
+
+.use {
+  justify-self: start;
+  min-height: var(--target-min);
+  padding: 0 var(--space-5);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .result:hover,
+  .remove:hover {
+    background: var(--surface-sunken);
+    color: var(--ink);
+  }
+
+  .use:hover {
+    background: color-mix(in srgb, var(--accent) 86%, var(--ink));
+  }
+}

@@ -1,3 +1,5 @@
+import type { SongSnapshot } from "models/moment-data";
+
 // Endereços que uma música pode guardar. Puro, para o servidor conferir o que
 // chega e o seletor avisar antes de enviar um link que seria recusado.
 
@@ -45,4 +47,42 @@ export function isSafeArtworkUrl(value: unknown): value is string {
 export function isSafeSongUrl(value: unknown): value is string {
   const url = plainHttps(value);
   return url !== null && LINK_HOSTS.has(url.hostname);
+}
+
+const length = (text: string) => Array.from(text).length;
+
+/**
+ * A música escrita à mão no seletor. Confere o mesmo que o servidor
+ * (parseSongSnapshot), para a pessoa saber o que corrigir antes de guardar.
+ */
+export function manualSong(input: {
+  title: string;
+  artist: string;
+  link: string;
+}): { song: SongSnapshot } | { error: string } {
+  const title = input.title.trim();
+  const artist = input.artist.trim();
+  const link = input.link.trim();
+  if (title === "") return { error: "Escreva o nome da música." };
+  if (artist === "") return { error: "Escreva quem canta." };
+  if (length(title) > SONG_TEXT_MAX || length(artist) > SONG_TEXT_MAX) {
+    return { error: "Use até 200 caracteres no nome e em quem canta." };
+  }
+  if (link !== "" && !isSafeSongUrl(link)) {
+    return {
+      error:
+        "Esse link não é de um serviço de música conhecido. Cole um do Apple Music, Deezer, Spotify ou YouTube, ou deixe em branco.",
+    };
+  }
+  return {
+    song: {
+      provider: "manual",
+      providerId: null,
+      title,
+      artist,
+      album: null,
+      artworkUrl: null,
+      url: link === "" ? null : link,
+    },
+  };
 }

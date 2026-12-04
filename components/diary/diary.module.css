@@ -189,6 +189,11 @@
   background: var(--surface-sunken);
 }
 
+/* Recebe o foco só para ser anunciado; não é controle, então sem anel. */
+.notice:focus {
+  outline: none;
+}
+
 .noticeText {
   margin: 0;
   font-size: var(--text-sm);

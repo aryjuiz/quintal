@@ -40,6 +40,8 @@ async function waitForAllServices(): Promise<void> {
 
 const MAILPIT = "http://localhost:8025/api/v1";
 
+type Email = { to: string[]; subject: string; text: string };
+
 /** Só para testes: esvazia a caixa do Mailpit. */
 async function deleteAllEmails(): Promise<void> {
   const response = await fetch(`${MAILPIT}/messages`, { method: "DELETE" });
@@ -47,11 +49,7 @@ async function deleteAllEmails(): Promise<void> {
 }
 
 /** Só para testes: o e-mail mais recente do Mailpit, ou null. */
-async function getLastEmail(): Promise<{
-  to: string[];
-  subject: string;
-  text: string;
-} | null> {
+async function getLastEmail(): Promise<Email | null> {
   const list = await fetch(`${MAILPIT}/messages`).then((r) => r.json());
   const last = list.messages?.[0];
   if (!last) return null;
@@ -63,6 +61,21 @@ async function getLastEmail(): Promise<{
     subject: message.Subject,
     text: message.Text,
   };
+}
+
+/**
+ * Só para testes: espera o e-mail mais recente para `to`. O link mágico sai
+ * depois da resposta (after), então ele pode chegar um instante depois.
+ */
+async function waitForEmail(to: string): Promise<Email> {
+  return retry(
+    async () => {
+      const email = await getLastEmail();
+      if (!email?.to.includes(to)) throw new Error("O e-mail não chegou.");
+      return email;
+    },
+    { retries: 50, minTimeout: 50, maxTimeout: 200 },
+  );
 }
 
 /** Só para testes: o primeiro link do texto de um e-mail. */
@@ -121,8 +134,7 @@ async function signInAs(
     body: JSON.stringify({ email, callbackURL: "/diario" }),
   });
   if (asked.status !== 200) throw new Error(`sign-in ${asked.status}`);
-  const message = await getLastEmail();
-  if (!message) throw new Error("O link não chegou.");
+  const message = await waitForEmail(normalizeEmail(email));
   const verify = await fetch(extractMagicLink(message.text), {
     redirect: "manual",
     headers: { "x-forwarded-for": ip },
@@ -148,6 +160,7 @@ const orchestrator = {
   waitForAllServices,
   deleteAllEmails,
   getLastEmail,
+  waitForEmail,
   clearDatabase,
   runPendingMigrations,
   extractMagicLink,

@@ -2,24 +2,14 @@ import { betterAuth } from "better-auth";
 import { createAuthMiddleware } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { magicLink } from "better-auth/plugins/magic-link";
+import { after } from "next/server";
 import { getPool } from "infra/database";
-import { sendEmail } from "infra/email";
 import { logger } from "infra/logger";
 import { adminEmail, canReceiveMagicLink, normalizeEmail } from "models/access";
+import { deliverMagicLink } from "models/magic-link";
 import { authRateLimitStorage } from "models/rate-limit";
 
 const MAGIC_LINK_PATH = "/sign-in/magic-link";
-
-function magicLinkText(url: string): string {
-  return `Olá!
-
-Use este link para entrar no Quintal. Ele vale por 15 minutos e só funciona uma vez:
-
-${url}
-
-Se não foi você que pediu, é só ignorar este e-mail.
-`;
-}
 
 /** Tira e-mails e endereços das mensagens do Better Auth antes de registrar. */
 function sanitize(message: string): string {
@@ -142,11 +132,9 @@ export const auth = betterAuth({
           );
           return;
         }
-        await sendEmail({
-          to: email,
-          subject: "Seu link para entrar no Quintal",
-          text: magicLinkText(url),
-        });
+        // Depois da resposta: nem o tempo do provedor nem uma falha dele
+        // mudam o que volta para quem pediu.
+        after(() => deliverMagicLink(email, url));
       },
     }),
     nextCookies(),

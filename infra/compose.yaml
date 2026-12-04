@@ -11,6 +11,9 @@ services:
   mailpit:
     container_name: quintal-mailpit
     image: axllent/mailpit:latest
+    environment:
+      # Deixa os testes simularem um provedor de e-mail fora do ar.
+      MP_ENABLE_CHAOS: "true"
     # A caixa do Mailpit não tem senha e guarda os links mágicos de dev.
     ports:
       - "127.0.0.1:1025:1025"

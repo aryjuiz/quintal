@@ -32,7 +32,7 @@ beforeEach(async () => {
 
 test("the admin gets a link and becomes admin on first use", async () => {
   expect((await ask("Admin@Quintal.Local ", "10.0.0.1")).status).toBe(200);
-  const email = await orchestrator.getLastEmail();
+  const email = await orchestrator.waitForEmail("admin@quintal.local");
   expect(email?.subject).toBe("Seu link para entrar no Quintal");
   expect(email?.to).toEqual(["admin@quintal.local"]);
 
@@ -58,6 +58,7 @@ test("an unknown email gets the same answer and no email", async () => {
   const unknown = await ask("estranho@exemplo.com", "10.0.0.3");
   expect(unknown.status).toBe(known.status);
   expect(await unknown.json()).toEqual(await known.json());
+  await orchestrator.waitForEmail("admin@quintal.local");
   await orchestrator.deleteAllEmails();
   await ask("outro-estranho@exemplo.com", "10.0.0.4");
   expect(await orchestrator.getLastEmail()).toBeNull();
@@ -77,7 +78,7 @@ test("a fourth request in the same minute is rate limited", async () => {
 test("an existing member gets a link", async () => {
   const member = await orchestrator.createUser({ email: "bia@exemplo.com" });
   expect((await ask("Bia@Exemplo.com", "10.0.1.1")).status).toBe(200);
-  const email = await orchestrator.getLastEmail();
+  const email = await orchestrator.waitForEmail("bia@exemplo.com");
   expect(email?.to).toEqual([member.email]);
   expect(email?.subject).toBe("Seu link para entrar no Quintal");
 });
@@ -130,7 +131,7 @@ test("a name sent with the link request never becomes the account name", async (
     }),
   });
   expect(asked.status).toBe(200);
-  const email = await orchestrator.getLastEmail();
+  const email = await orchestrator.waitForEmail("admin@quintal.local");
   const verify = await fetch(orchestrator.extractMagicLink(email!.text), {
     redirect: "manual",
     headers: { "x-forwarded-for": "10.0.1.4" },

@@ -30,6 +30,12 @@ export async function requireViewer(): Promise<Viewer> {
   return viewer;
 }
 
+/** Uma consulta por pedido, mesmo com layout e página chamando o portão. */
+const hasAllConsents = cache(
+  async (userId: string): Promise<boolean> =>
+    (await missingConsents(userId)).length === 0,
+);
+
 /**
  * A pessoa da sessão, com todos os consentimentos da versão atual; sem
  * sessão vai para /entrar, sem consentimento vai para /boas-vindas.
@@ -40,6 +46,6 @@ export async function requireViewer(): Promise<Viewer> {
  */
 export async function requireConsentedViewer(): Promise<Viewer> {
   const viewer = await requireViewer();
-  if ((await missingConsents(viewer.id)).length > 0) redirect("/boas-vindas");
+  if (!(await hasAllConsents(viewer.id))) redirect("/boas-vindas");
   return viewer;
 }

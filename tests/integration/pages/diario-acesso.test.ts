@@ -57,6 +57,7 @@ test("diary pages ask for consents before anything else", async () => {
   for (const path of [
     "/diario/novo",
     "/eu",
+    "/busca",
     `/diario/${anasMomentId}/editar`,
   ]) {
     const response = await get(path, cookie);

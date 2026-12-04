@@ -2,13 +2,11 @@ import { ValidationError } from "infra/errors";
 import { DEFAULT_TZ, isValidTimeZone, zonedInputToDate } from "lib/dates";
 import type { Precision } from "lib/dates";
 import { parseLocalInput } from "lib/local-input";
+import { KINDS, PRECISIONS } from "models/moment-data";
 import type { MomentInput, MomentKind } from "models/moment-data";
 
 // A borda do composer: lê o formulário e devolve um MomentInput. O texto não
 // é conferido aqui (validateMomentInput faz isso no model) nem vai para log.
-
-const KINDS: readonly string[] = ["thought", "idea"];
-const PRECISIONS: readonly string[] = ["minute", "day", "month", "year"];
 
 function field(formData: FormData, name: string): string {
   const value = formData.get(name);
@@ -17,8 +15,10 @@ function field(formData: FormData, name: string): string {
 
 /**
  * Lê `body`, `kind`, `occurred_local`, `occurred_precision` e `occurred_tz`.
- * Data vazia fica de fora (o model usa agora); data impossível, fuso, tipo ou
- * precisão desconhecidos viram ValidationError. A música entra na Task 9.
+ * Data vazia fica de fora (o model usa agora); data impossível, tipo ou
+ * precisão desconhecidos viram ValidationError. O fuso vem do aparelho, não
+ * da pessoa: um que o servidor não conhece vira São Paulo em vez de travar o
+ * momento. A música entra na Task 9.
  */
 export function momentInputFromForm(formData: FormData): MomentInput {
   const kind = field(formData, "kind") || "thought";
@@ -29,10 +29,9 @@ export function momentInputFromForm(formData: FormData): MomentInput {
   if (!PRECISIONS.includes(precision)) {
     throw new ValidationError({ message: "Precisão de data inválida." });
   }
-  const tz = field(formData, "occurred_tz");
-  if (tz !== "" && !isValidTimeZone(tz)) {
-    throw new ValidationError({ message: "Fuso horário inválido." });
-  }
+  const deviceTz = field(formData, "occurred_tz");
+  const tz =
+    deviceTz === "" || isValidTimeZone(deviceTz) ? deviceTz : DEFAULT_TZ;
 
   const input: MomentInput = {
     body: field(formData, "body"),

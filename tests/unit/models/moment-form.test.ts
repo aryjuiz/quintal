@@ -64,10 +64,21 @@ test("impossible dates are refused instead of rolling over", () => {
   }
 });
 
-test("unknown zones, kinds and precisions are refused", () => {
-  expect(() =>
-    momentInputFromForm(formWith({ occurred_tz: "Marte/Olimpo" })),
-  ).toThrow("Fuso horário inválido.");
+test("a device zone the server does not know falls back to São Paulo", () => {
+  // O fuso vem do aparelho, não da pessoa: recusar travaria todo momento.
+  const now = momentInputFromForm(formWith({ occurred_tz: "Etc/Unknown" }));
+  expect(now.occurredTz).toBe("America/Sao_Paulo");
+  const dated = momentInputFromForm(
+    formWith({
+      occurred_local: "2026-12-03T10:12",
+      occurred_tz: "Marte/Olimpo",
+    }),
+  );
+  expect(dated.occurredTz).toBe("America/Sao_Paulo");
+  expect(dated.occurredAt).toEqual(new Date("2026-12-03T13:12:00Z"));
+});
+
+test("unknown kinds and precisions are refused", () => {
   expect(() => momentInputFromForm(formWith({ kind: "rant" }))).toThrow(
     "Tipo de momento inválido.",
   );

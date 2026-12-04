@@ -46,8 +46,8 @@ export type MomentInput = {
 
 export const BODY_MAX = 10000;
 
-const KINDS: readonly string[] = ["thought", "idea"];
-const PRECISIONS: readonly string[] = ["minute", "day", "month", "year"];
+export const KINDS: readonly string[] = ["thought", "idea"];
+export const PRECISIONS: readonly string[] = ["minute", "day", "month", "year"];
 const FUTURE_SLACK_MS = 5 * 60_000;
 export const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

@@ -6,7 +6,9 @@
 #
 # Sobe o Postgres e o Mailpit, espera o banco e, se nenhum next dev estiver
 # ouvindo na porta 3000, sobe um em segundo plano (e o derruba no fim).
-# O código de saída é o do Jest.
+# Só reaproveita o servidor da porta 3000 se ele rodar deste diretório: o de
+# outro worktree serviria o código de outro branch. O código de saída é o do
+# Jest.
 set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
@@ -28,9 +30,20 @@ cleanup() {
 }
 trap cleanup EXIT
 
-if ! lsof -iTCP:3000 -sTCP:LISTEN -n -P >/dev/null 2>&1; then
+root="$(pwd -P)"
+listeners="$(lsof -tiTCP:3000 -sTCP:LISTEN -n -P 2>/dev/null || true)"
+if [[ -z "$listeners" ]]; then
   npx next dev >/dev/null 2>&1 &
   next_pid=$!
+else
+  for pid in $listeners; do
+    cwd="$(lsof -a -p "$pid" -d cwd -Fn 2>/dev/null | sed -n 's/^n//p')"
+    if [[ "$cwd" != "$root" ]]; then
+      echo "A porta 3000 está ocupada por um processo de outra pasta (PID $pid, ${cwd:-pasta desconhecida})." >&2
+      echo "Os testes rodariam contra o código de lá. Pare esse servidor ou rode os testes naquela pasta." >&2
+      exit 2
+    fi
+  done
 fi
 
 # Reporter padrão sem --verbose: um "PASS arquivo" por suíte (filtrado abaixo)

@@ -142,3 +142,9 @@
     color: var(--accent-strong);
   }
 }
+
+.signOutError {
+  margin: var(--space-2) 0 0;
+  color: var(--accent-strong);
+  font-size: var(--text-sm);
+}

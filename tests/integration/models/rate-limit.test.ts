@@ -34,3 +34,18 @@ test("pruning never resets a window that is still open", async () => {
     results.push((await authRateLimitStorage.consume(key, rule)).allowed);
   expect(results).toEqual([true, true, true, false]);
 });
+
+test("a request with a shorter window cannot wipe another rule's open window", async () => {
+  const key = "10.1.3.1|/sign-in/magic-link";
+  await database.query(
+    `INSERT INTO auth_rate_limits (key, count, last_request)
+     VALUES ($1, 3, $2)`,
+    [key, Date.now() - 20 * 1000],
+  );
+  await authRateLimitStorage.consume("x|/sign-in/social", {
+    window: 10,
+    max: 3,
+  });
+  const result = await authRateLimitStorage.consume(key, rule);
+  expect(result.allowed).toBe(false);
+});

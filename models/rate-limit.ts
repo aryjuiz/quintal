@@ -3,22 +3,26 @@ import { getPool } from "infra/database";
 
 type Rule = { window: number; max: number };
 
+/** Idade a partir da qual uma linha some, maior que qualquer janela de regra. */
+const PRUNE_AFTER_MS = 24 * 60 * 60 * 1000;
+
 /**
  * Conta tentativas em `auth_rate_limits` num único comando atômico: abre uma
  * janela nova se a anterior passou, soma 1 se ainda cabe e não toca na linha
  * quando o limite já foi atingido (aí nenhuma linha volta).
  *
- * Antes, apaga as linhas cuja janela já passou: a chave leva o IP, inclusive
- * de quem não tem conta, e ele não fica guardado além do necessário. Todas as
- * regras de lib/auth.ts usam a mesma janela; uma regra com janela maior
- * pediria podar por regra.
+ * Antes, apaga as linhas mais velhas que PRUNE_AFTER_MS: a chave leva o IP,
+ * inclusive de quem não tem conta, e ele não fica guardado para sempre. A
+ * poda não usa a janela da regra que chegou: as regras do Better Auth têm
+ * janelas diferentes (10 s nas rotas de login, 60 s no link mágico), e uma
+ * requisição de janela curta apagaria o limite aberto de outra regra.
  */
 async function consume(key: string, rule: Rule) {
   const now = Date.now();
   const windowInMs = rule.window * 1000;
   await getPool().query(
     "DELETE FROM auth_rate_limits WHERE last_request <= $1",
-    [now - windowInMs],
+    [now - PRUNE_AFTER_MS],
   );
   const counted = await getPool().query(
     `INSERT INTO auth_rate_limits (key, count, last_request)

@@ -1,0 +1,39 @@
+/* Esqueleto calmo: blocos do tamanho do que vem, sem giro nem brilho que corre. */
+
+.page {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4);
+}
+
+.block {
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+}
+
+.title {
+  width: 55%;
+  height: 2rem;
+}
+
+.card {
+  height: 7rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .block {
+    animation: breathe 2.4s ease-in-out infinite alternate;
+  }
+
+  @keyframes breathe {
+    from {
+      opacity: 1;
+    }
+
+    to {
+      opacity: 0.55;
+    }
+  }
+}

@@ -1,7 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Figtree, Literata } from "next/font/google";
 import { cookies } from "next/headers";
 import { parseTheme, THEME_COOKIE } from "lib/theme";
+import { THEME_COLOR } from "lib/theme-color";
 import "design/tokens.css";
 import "./globals.css";
 
@@ -21,6 +22,13 @@ export const metadata: Metadata = {
   title: "Quintal",
   description: "Seu diário de momentos e gostos.",
   robots: { index: false, follow: false },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: THEME_COLOR.light },
+    { media: "(prefers-color-scheme: dark)", color: THEME_COLOR.dark },
+  ],
 };
 
 export default async function RootLayout({

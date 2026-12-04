@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { authClient } from "lib/auth-client";
 import styles from "components/form.module.css";
 
@@ -20,6 +20,7 @@ const MESSAGES = {
  */
 export function SignInForm() {
   const [status, setStatus] = useState<Status>("idle");
+  const refocus = useRef(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -39,9 +40,21 @@ export function SignInForm() {
 
   if (status === "sent") {
     return (
-      <p className={styles.notice} role="status">
-        {MESSAGES.sent}
-      </p>
+      <>
+        <p className={styles.notice} role="status">
+          {MESSAGES.sent}
+        </p>
+        <button
+          className={styles.textButton}
+          type="button"
+          onClick={() => {
+            refocus.current = true;
+            setStatus("idle");
+          }}
+        >
+          Usar outro e-mail
+        </button>
+      </>
     );
   }
 
@@ -54,6 +67,13 @@ export function SignInForm() {
         <input
           className={styles.input}
           id="email"
+          ref={(field) => {
+            // Voltou de "Usar outro e-mail": o foco volta para o campo, na hora.
+            if (field && refocus.current) {
+              refocus.current = false;
+              field.focus();
+            }
+          }}
           name="email"
           type="email"
           autoComplete="email"
@@ -71,7 +91,7 @@ export function SignInForm() {
         type="submit"
         disabled={status === "sending"}
       >
-        Enviar link de entrada
+        {status === "sending" ? "Enviando…" : "Enviar link de entrada"}
       </button>
     </form>
   );

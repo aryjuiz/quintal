@@ -14,6 +14,7 @@ import {
   type MomentRow,
   type SongSnapshot,
 } from "models/moment-data";
+import { parseSongSnapshot } from "models/music";
 import type { Viewer } from "models/session";
 
 export {
@@ -42,7 +43,11 @@ export async function createMoment(
   input: MomentInput,
   now: Date = new Date(),
 ): Promise<Moment> {
-  const valid = validateMomentInput(input, now);
+  // A música é conferida aqui também, não só no formulário.
+  const valid = validateMomentInput(
+    { ...input, song: parseSongSnapshot(input.song) },
+    now,
+  );
   const result = await database.query<MomentRow>({
     text: `INSERT INTO moments AS m (author_id, kind, body, occurred_at,
              occurred_tz, occurred_precision, context_song)
@@ -113,7 +118,8 @@ export async function updateMoment(
       occurredAt: input.occurredAt ?? before.occurredAt,
       occurredPrecision: input.occurredPrecision ?? before.occurredPrecision,
       occurredTz: input.occurredTz ?? before.occurredTz,
-      song: input.song === undefined ? before.song : input.song,
+      song:
+        input.song === undefined ? before.song : parseSongSnapshot(input.song),
     },
     now,
   );

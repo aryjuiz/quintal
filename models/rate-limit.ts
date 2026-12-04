@@ -1,5 +1,6 @@
 import type { BetterAuthRateLimitStorage } from "better-auth";
 import { getPool } from "infra/database";
+import { RateLimitError } from "infra/errors";
 
 type Rule = { window: number; max: number };
 
@@ -54,3 +55,25 @@ async function consume(key: string, rule: Rule) {
 
 /** Limite de tentativas do Better Auth guardado no Postgres. */
 export const authRateLimitStorage: BetterAuthRateLimitStorage = { consume };
+
+/**
+ * Limite das rotas do próprio app (fora do Better Auth), em `app_rate_limits`.
+ * Um comando atômico: a janela reinicia sozinha quando passa, e a contagem
+ * segue subindo depois do máximo (quem insiste continua bloqueado até a
+ * janela virar). Lança RateLimitError quando passa do máximo.
+ */
+export async function consumeRateLimit(
+  key: string,
+  limit: { windowSeconds: number; max: number },
+  now: Date = new Date(),
+): Promise<void> {
+  const result = await getPool().query<{ count: number }>(
+    `INSERT INTO app_rate_limits (key, window_started_at, count) VALUES ($1, $2, 1)
+     ON CONFLICT (key) DO UPDATE SET
+       count = CASE WHEN app_rate_limits.window_started_at <= $2 - make_interval(secs => $3) THEN 1 ELSE app_rate_limits.count + 1 END,
+       window_started_at = CASE WHEN app_rate_limits.window_started_at <= $2 - make_interval(secs => $3) THEN $2 ELSE app_rate_limits.window_started_at END
+     RETURNING count`,
+    [key, now, limit.windowSeconds],
+  );
+  if (result.rows[0].count > limit.max) throw new RateLimitError();
+}

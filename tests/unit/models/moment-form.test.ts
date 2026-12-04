@@ -127,3 +127,44 @@ test("editing back to now sends date, zone and precision together", () => {
     occurredTz: "America/Sao_Paulo",
   });
 });
+
+describe("the song field", () => {
+  const song = {
+    provider: "itunes",
+    providerId: "1440833098",
+    title: "Águas de Março",
+    artist: "Elis Regina & Tom Jobim",
+    album: "Elis & Tom",
+    artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/x/300x300bb.jpg",
+    url: "https://music.apple.com/br/album/x",
+  };
+
+  test("a chosen song arrives as JSON and is checked", () => {
+    const input = momentInputFromForm(
+      formWith({ song: JSON.stringify({ ...song, previewUrl: "x" }) }),
+    );
+    expect(input.song).toEqual(song);
+  });
+
+  test("an empty field means no song; editing with it empty takes the song off", () => {
+    expect(momentInputFromForm(formWith({ song: "" })).song).toBeNull();
+    expect(momentEditFromForm(formWith({ song: "" })).song).toBeNull();
+  });
+
+  test("editing without the field keeps the song that was there", () => {
+    expect(momentEditFromForm(formWith({})).song).toBeUndefined();
+    expect("song" in momentEditFromForm(formWith({}))).toBe(false);
+  });
+
+  test("broken JSON or an unsafe song is refused", () => {
+    for (const value of [
+      "{",
+      "Águas de Março",
+      JSON.stringify({ ...song, url: "javascript:alert(1)" }),
+    ]) {
+      expect(() => momentInputFromForm(formWith({ song: value }))).toThrow(
+        "Música inválida.",
+      );
+    }
+  });
+});

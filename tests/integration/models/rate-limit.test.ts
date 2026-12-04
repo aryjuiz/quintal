@@ -1,5 +1,6 @@
 import database from "infra/database";
-import { authRateLimitStorage } from "models/rate-limit";
+import { RateLimitError } from "infra/errors";
+import { authRateLimitStorage, consumeRateLimit } from "models/rate-limit";
 import orchestrator from "tests/orchestrator";
 
 const rule = { window: 60, max: 3 };
@@ -48,4 +49,37 @@ test("a request with a shorter window cannot wipe another rule's open window", a
   });
   const result = await authRateLimitStorage.consume(key, rule);
   expect(result.allowed).toBe(false);
+});
+
+describe("consumeRateLimit (app_rate_limits)", () => {
+  const limit = { windowSeconds: 60, max: 30 };
+
+  test("allows 30 per minute, then waits for the next window", async () => {
+    const now = new Date("2026-12-03T12:00:00Z");
+    for (let call = 0; call < 30; call++)
+      await consumeRateLimit("music:u1", limit, now);
+    await expect(
+      consumeRateLimit("music:u1", limit, now),
+    ).rejects.toBeInstanceOf(RateLimitError);
+    await expect(
+      consumeRateLimit("music:u1", limit, new Date("2026-12-03T12:01:01Z")),
+    ).resolves.toBeUndefined();
+  });
+
+  test("each key counts on its own", async () => {
+    const now = new Date("2026-12-03T13:00:00Z");
+    for (let call = 0; call < 30; call++)
+      await consumeRateLimit("music:u2", limit, now);
+    await expect(
+      consumeRateLimit("music:u3", limit, now),
+    ).resolves.toBeUndefined();
+  });
+
+  test("lives apart from the Better Auth limits", async () => {
+    await consumeRateLimit("music:u4", limit, new Date());
+    const auth = await database.query(
+      "SELECT 1 FROM auth_rate_limits WHERE key = 'music:u4'",
+    );
+    expect(auth.rowCount).toBe(0);
+  });
 });

@@ -3,7 +3,8 @@ import { DEFAULT_TZ, isValidTimeZone, zonedInputToDate } from "lib/dates";
 import type { Precision } from "lib/dates";
 import { parseLocalInput } from "lib/local-input";
 import { KINDS, PRECISIONS } from "models/moment-data";
-import type { MomentInput, MomentKind } from "models/moment-data";
+import type { MomentInput, MomentKind, SongSnapshot } from "models/moment-data";
+import { parseSongSnapshot } from "models/music";
 
 // A borda do composer: lê o formulário e devolve um MomentInput. O texto não
 // é conferido aqui (validateMomentInput faz isso no model) nem vai para log.
@@ -14,11 +15,36 @@ function field(formData: FormData, name: string): string {
 }
 
 /**
- * Lê `body`, `kind`, `occurred_local`, `occurred_precision` e `occurred_tz`.
- * Data vazia fica de fora (o model usa agora); data impossível, tipo ou
- * precisão desconhecidos viram ValidationError. O fuso vem do aparelho, não
- * da pessoa: um que o servidor não conhece vira São Paulo em vez de travar o
- * momento. A música entra na Task 9.
+ * O campo oculto `song` (JSON do seletor). Ausente: undefined (editar mantém
+ * a música de antes). Vazio: null (sem música; ao editar, tira a música).
+ * Qualquer outro valor passa por parseSongSnapshot.
+ */
+function songFromForm(formData: FormData): SongSnapshot | null | undefined {
+  const value = formData.get("song");
+  if (value === null) return undefined;
+  if (typeof value !== "string") {
+    throw new ValidationError({ message: "Música inválida." });
+  }
+  if (value === "") return null;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(value);
+  } catch {
+    throw new ValidationError({ message: "Música inválida." });
+  }
+  // Um texto, número ou null em JSON não é uma música: é inválido.
+  if (parsed === null || typeof parsed !== "object") {
+    throw new ValidationError({ message: "Música inválida." });
+  }
+  return parseSongSnapshot(parsed);
+}
+
+/**
+ * Lê `body`, `kind`, `occurred_local`, `occurred_precision`, `occurred_tz` e
+ * `song`. Data vazia fica de fora (o model usa agora); data impossível, tipo
+ * ou precisão desconhecidos viram ValidationError. O fuso vem do aparelho,
+ * não da pessoa: um que o servidor não conhece vira São Paulo em vez de
+ * travar o momento.
  */
 export function momentInputFromForm(formData: FormData): MomentInput {
   const kind = field(formData, "kind") || "thought";
@@ -39,6 +65,8 @@ export function momentInputFromForm(formData: FormData): MomentInput {
     occurredPrecision: precision as Precision,
   };
   if (tz !== "") input.occurredTz = tz;
+  const song = songFromForm(formData);
+  if (song !== undefined) input.song = song;
 
   const local = field(formData, "occurred_local");
   if (local !== "") {

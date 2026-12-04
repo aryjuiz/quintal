@@ -31,6 +31,34 @@
   white-space: pre-wrap;
 }
 
+.song {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  margin: var(--space-2) 0 0;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+.song svg {
+  flex: none;
+  align-self: center;
+  color: var(--brand);
+}
+
+.songText {
+  overflow-wrap: anywhere;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .meta {
   display: flex;
   flex-wrap: wrap;

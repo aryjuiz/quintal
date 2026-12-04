@@ -23,11 +23,12 @@
   flex-direction: column;
   gap: 2px;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end; /* rótulos na mesma linha, com ou sem a bolha */
   min-height: 52px;
+  padding-bottom: var(--space-1);
   border-radius: var(--radius-sm);
   color: var(--ink-muted);
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   text-decoration: none;
   transition: color var(--dur-out) var(--ease-soft);
 }

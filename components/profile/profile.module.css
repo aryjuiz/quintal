@@ -1,5 +1,6 @@
 .page {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6);
   max-width: 40rem;
   margin: 0 auto;
@@ -50,6 +51,7 @@
 }
 
 .card {
+  min-width: 0;
   padding: var(--space-5);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
@@ -71,7 +73,7 @@
 
 .modes {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr));
   gap: var(--space-1);
   padding: var(--space-1);
   border: 1px solid var(--line);

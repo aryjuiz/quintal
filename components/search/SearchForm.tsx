@@ -45,6 +45,12 @@ export function SearchForm() {
           </p>
         )}
         {state?.ok && <SearchResults results={state.results} />}
+        {state === null && (
+          <p className={styles.note}>
+            Procure uma palavra de qualquer momento seu. Só você vê o que
+            aparece aqui.
+          </p>
+        )}
       </div>
     </>
   );

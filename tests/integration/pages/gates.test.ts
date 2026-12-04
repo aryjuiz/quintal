@@ -66,3 +66,10 @@ test("the sign-in page explains an expired link", async () => {
     "Esse link expirou ou já foi usado. Peça um novo.",
   );
 });
+
+test("the empty search page says what to search for and who sees it", async () => {
+  const { cookie } = await orchestrator.signInAs("admin@quintal.local");
+  const html = await (await get("/busca", cookie)).text();
+  expect(html).toContain("Procure uma palavra de qualquer momento seu.");
+  expect(html).toContain("Só você vê o que aparece aqui.");
+});

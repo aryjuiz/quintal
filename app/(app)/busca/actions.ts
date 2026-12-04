@@ -2,11 +2,13 @@
 
 import { ValidationError } from "infra/errors";
 import type { Precision } from "lib/dates";
+import type { MomentKind } from "models/moment-data";
 import { searchMoments } from "models/search";
 import { requireConsentedViewer } from "models/session";
 
 export type SearchResult = {
   id: string;
+  kind: MomentKind;
   body: string;
   occurredAt: string;
   occurredPrecision: Precision;
@@ -32,6 +34,7 @@ export async function searchAction(
       ok: true,
       results: moments.map((moment) => ({
         id: moment.id,
+        kind: moment.kind,
         body: moment.body,
         occurredAt: moment.occurredAt.toISOString(),
         occurredPrecision: moment.occurredPrecision,

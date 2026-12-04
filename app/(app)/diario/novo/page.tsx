@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { CancelLink } from "components/composer/CancelLink";
 import { Composer } from "components/composer/Composer";
 import styles from "components/composer/composer.module.css";
 import { requireConsentedViewer } from "models/session";
@@ -11,9 +11,7 @@ export default async function NewMomentPage() {
   return (
     <main className={styles.page}>
       <header className={styles.bar}>
-        <Link className={styles.cancel} href="/diario">
-          Cancelar
-        </Link>
+        <CancelLink />
         <h1 className={styles.title}>Novo momento</h1>
         <span />
       </header>

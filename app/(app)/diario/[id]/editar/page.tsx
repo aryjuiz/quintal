@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CancelLink } from "components/composer/CancelLink";
 import { Composer } from "components/composer/Composer";
 import styles from "components/composer/composer.module.css";
 import { NotFoundError } from "infra/errors";
@@ -28,9 +28,7 @@ export default async function EditMomentPage({
   return (
     <main className={styles.page}>
       <header className={styles.bar}>
-        <Link className={styles.cancel} href="/diario">
-          Cancelar
-        </Link>
+        <CancelLink initialBody={moment.body} />
         <h1 className={styles.title}>Editar momento</h1>
         <span />
       </header>

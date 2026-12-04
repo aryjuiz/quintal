@@ -62,22 +62,37 @@ export function Composer({ moment }: { moment?: ComposerMoment }) {
   };
 
   return (
-    <form className={styles.form} action={formAction}>
+    <form
+      className={styles.form}
+      action={formAction}
+      onKeyDown={(event) => {
+        // Ctrl ou Cmd + Enter guarda, de qualquer campo.
+        if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+          event.preventDefault();
+          if (!pending) event.currentTarget.requestSubmit();
+        }
+      }}
+    >
       {moment && <input type="hidden" name="id" value={moment.id} />}
       <label className={styles.srOnly} htmlFor="corpo">
-        O que ficou de hoje?
+        {moment ? "Editar o texto deste momento" : "O que ficou de hoje?"}
       </label>
       <textarea
         id="corpo"
         className={styles.body}
         name="body"
-        placeholder="O que ficou de hoje?"
+        placeholder={moment ? undefined : "O que ficou de hoje?"}
+        aria-describedby="corpo-dica"
         value={body}
         onChange={(event) => changeBody(event.target.value)}
         rows={6}
         autoFocus={!moment}
         required
       />
+
+      <p className={styles.hint} id="corpo-dica">
+        Digite /data para escolher outro dia. Ctrl ou Cmd + Enter guarda.
+      </p>
 
       <div className={styles.chips}>
         <fieldset className={styles.kinds}>

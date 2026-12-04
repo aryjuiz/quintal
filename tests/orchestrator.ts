@@ -1,13 +1,22 @@
 import retry from "async-retry";
 import { randomUUID } from "node:crypto";
-import database from "infra/database";
+import database, { getDatabaseConfig } from "infra/database";
 import { runPendingMigrations } from "infra/migrator";
 import { normalizeEmail } from "models/access";
 import { grantConsents, REQUIRED_CONSENTS } from "models/consent";
 import type { Viewer } from "models/session";
 
-/** Só para testes: apaga tudo do banco local. */
+const LOCAL_HOSTS = ["localhost", "127.0.0.1"];
+
+/**
+ * Só para testes: apaga tudo do banco local. Recusa qualquer outro host, para
+ * um DATABASE_URL de produção exportado no shell nunca chegar ao DROP.
+ */
 async function clearDatabase(): Promise<void> {
+  const { hostname } = new URL(getDatabaseConfig().connectionString);
+  if (!LOCAL_HOSTS.includes(hostname)) {
+    throw new Error("clearDatabase só apaga um banco local (localhost).");
+  }
   await database.query("DROP SCHEMA public CASCADE; CREATE SCHEMA public;");
 }
 

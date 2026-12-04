@@ -1,0 +1,124 @@
+/*
+ * Barra e rodapé dos cômodos. Cada cômodo define, no seu contêiner:
+ * --on-wall, --on-wall-muted (texto sobre a parede), --bar-shade (fundo
+ * da barra fixa) e --pill-ink (texto sobre o botão claro escolhido).
+ */
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: calc(12px + env(safe-area-inset-top))
+    max(12px, calc((100% - 1096px) / 2)) 8px;
+  background: linear-gradient(180deg, var(--bar-shade), transparent);
+  backdrop-filter: blur(8px);
+}
+
+.titleBlock {
+  text-align: center;
+}
+
+.kicker {
+  margin: 0;
+  color: var(--on-wall-muted);
+  font-family: var(--font-read);
+  font-size: var(--text-xs);
+  font-style: italic;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-read);
+  font-size: 1.625rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+}
+
+.iconBtn {
+  display: grid;
+  place-content: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--on-wall) 10%, transparent);
+  color: var(--on-wall);
+  cursor: pointer;
+  transition: background-color var(--dur-out) var(--ease-soft);
+  touch-action: manipulation;
+}
+
+@media (hover: hover) {
+  .iconBtn:hover {
+    background: color-mix(in srgb, var(--on-wall) 18%, transparent);
+  }
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 1120px;
+  margin: 36px auto 0;
+  padding: 0 16px;
+  color: var(--on-wall-muted);
+  font-size: var(--text-xs);
+}
+
+.foot a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+.modes {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--on-wall) 10%, transparent);
+}
+
+.modes button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--on-wall-muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.modes button[aria-pressed="true"] {
+  background: var(--on-wall);
+  color: var(--pill-ink);
+  font-weight: 600;
+}
+
+/* Pular para o conteúdo: aparece só com o foco do teclado. */
+.skip {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 30;
+  padding: 10px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  translate: 0 -200%;
+}
+
+.skip:focus-visible {
+  translate: 0 0;
+}

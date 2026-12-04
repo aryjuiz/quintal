@@ -5,6 +5,7 @@ import {
   restoreMomentAction,
   type ActionResult,
 } from "app/(app)/diario/actions";
+import { Notice } from "./Notice";
 import styles from "./diary.module.css";
 
 const initial: ActionResult = { ok: true };
@@ -16,7 +17,7 @@ export function UndoNotice({ id }: { id: string }) {
     initial,
   );
   return (
-    <div className={styles.notice} role="status">
+    <Notice>
       {state.ok ? (
         <>
           <p className={styles.noticeText}>Momento excluído.</p>
@@ -30,6 +31,6 @@ export function UndoNotice({ id }: { id: string }) {
       ) : (
         <p className={styles.noticeText}>{state.message}</p>
       )}
-    </div>
+    </Notice>
   );
 }

@@ -131,6 +131,8 @@
   color: var(--brand);
   font-weight: 600;
   text-decoration: none;
+  /* O preenchimento sozinho não chega a 3:1: o fio marca o dia sem depender dele. */
+  box-shadow: inset 0 0 0 1px var(--ink-faint);
 }
 
 .dayLink[aria-current="date"] {

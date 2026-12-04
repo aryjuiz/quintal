@@ -11,11 +11,12 @@ import {
   deleteMomentAction,
   type ActionResult,
 } from "app/(app)/diario/actions";
+import { DismissableDetails } from "components/ui/DismissableDetails";
 import styles from "./moment.module.css";
 
 const initial: ActionResult = { ok: true };
 
-/** "Editar" e "Excluir" num <details>: abre com Enter ou espaço, sem script. */
+/** "Editar" e "Excluir" num <details>: abre com Enter ou espaço e fecha com Esc ou toque fora. */
 export function MomentMenu({ id }: { id: string }) {
   const [state, formAction, pending] = useActionState(
     deleteMomentAction,
@@ -23,7 +24,7 @@ export function MomentMenu({ id }: { id: string }) {
   );
   return (
     <>
-      <details className={styles.menu}>
+      <DismissableDetails className={styles.menu}>
         <summary className={styles.menuButton} aria-label="Opções do momento">
           <DotsThreeIcon size={22} weight="bold" aria-hidden="true" />
         </summary>
@@ -44,7 +45,7 @@ export function MomentMenu({ id }: { id: string }) {
             </button>
           </form>
         </div>
-      </details>
+      </DismissableDetails>
       {!state.ok && (
         <p className={styles.error} role="alert">
           {state.message}

@@ -71,6 +71,7 @@ export type DateChoice = ReturnType<typeof useDateChoice>;
 /** O chip "Agora", que abre a data e a precisão. */
 export function DateChip({ choice, tz }: { choice: DateChoice; tz: string }) {
   const input = useRef<HTMLInputElement>(null);
+  const chip = useRef<HTMLButtonElement>(null);
   const panelId = useId();
   const { open, local, precision } = choice;
 
@@ -83,6 +84,7 @@ export function DateChip({ choice, tz }: { choice: DateChoice; tz: string }) {
   return (
     <>
       <button
+        ref={chip}
         className={styles.chip}
         type="button"
         aria-expanded={open}
@@ -93,7 +95,18 @@ export function DateChip({ choice, tz }: { choice: DateChoice; tz: string }) {
         {describeLocalInput(local, precision, currentYear)}
       </button>
       <input type="hidden" name="occurred_tz" value={tz} />
-      <div className={styles.datePanel} id={panelId} hidden={!open}>
+      <div
+        className={styles.datePanel}
+        id={panelId}
+        hidden={!open}
+        onKeyDown={(event) => {
+          if (event.key !== "Escape") return;
+          event.stopPropagation();
+          choice.close();
+          // Síncrono: o botão já está visível, e o modo estrito roda efeitos duas vezes.
+          chip.current?.focus();
+        }}
+      >
         <fieldset className={styles.precisions}>
           <legend className={styles.legend}>Quando foi?</legend>
           {PRECISIONS.map((option) => (

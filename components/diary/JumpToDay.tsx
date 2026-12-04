@@ -4,10 +4,14 @@ import {
   CaretRightIcon,
 } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
+import { DismissableDetails } from "components/ui/DismissableDetails";
 import { buildMonthCalendar } from "lib/calendar";
 import { formatGroupLabel } from "lib/dates";
 import { monthParam, type MonthKey } from "lib/diary-params";
 import styles from "./jump.module.css";
+
+/** Abaixo disso o painel vira folha inferior (ver jump.module.css). */
+const SHEET_QUERY = "(max-width: 639.98px)";
 
 const WEEK = ["D", "S", "T", "Q", "Q", "S", "S"];
 
@@ -42,11 +46,19 @@ export function JumpToDay({
   const monthName = formatGroupLabel(monthParam(shown), todayKey);
 
   return (
-    <details className={styles.jump} open={open}>
+    <DismissableDetails
+      className={styles.jump}
+      open={open}
+      modalQuery={SHEET_QUERY}
+    >
       <summary className={styles.trigger} aria-label="Voltar a um dia">
         <CalendarBlankIcon size={22} aria-hidden="true" />
       </summary>
-      <section className={styles.sheet} aria-labelledby="voltar-titulo">
+      <section
+        className={styles.sheet}
+        role="dialog"
+        aria-labelledby="voltar-titulo"
+      >
         <h2 className={styles.title} id="voltar-titulo">
           Voltar a um dia
         </h2>
@@ -113,6 +125,6 @@ export function JumpToDay({
           Ir para hoje
         </Link>
       </section>
-    </details>
+    </DismissableDetails>
   );
 }

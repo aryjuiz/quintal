@@ -16,6 +16,7 @@ const eslintConfig = defineConfig([
     ".agents/**",
     ".claude/**",
     ".superpowers/**",
+    ".impeccable/**",
     "design/mockups/.taste-skill/**",
   ]),
 ]);

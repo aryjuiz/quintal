@@ -1,8 +1,8 @@
 /* A página simples de um Cômodo: título, discos ou o convite. */
 
+/* A folha inteira, como o diário. */
 .page {
-  max-width: 40rem;
-  margin: 0 auto;
+  min-width: 0;
 }
 
 .bar {

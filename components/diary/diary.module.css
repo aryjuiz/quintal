@@ -1,8 +1,8 @@
 /* Linha do tempo do diário: título, caderno, dias, avisos e fim da lista. */
 
+/* A folha inteira: a margem conta 96 px da borda dela, não de uma coluna. */
 .main {
-  max-width: 40rem;
-  margin: 0 auto;
+  min-width: 0;
 }
 
 .bar {

@@ -1,8 +1,8 @@
 /* Campo de escrever: sem cartão, à direita da margem; ferramentas, público e Guardar. */
 
+/* A folha inteira, para a margem ficar no mesmo lugar do diário. */
 .page {
-  max-width: 40rem;
-  margin: 0 auto;
+  min-width: 0;
 }
 
 .bar {

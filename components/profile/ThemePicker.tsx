@@ -1,4 +1,4 @@
-import { CoffeeIcon, DesktopIcon, WineIcon } from "@phosphor-icons/react/ssr";
+import { DesktopIcon, MoonIcon, SunIcon } from "@phosphor-icons/react/ssr";
 import { setThemeAction } from "app/(app)/eu/actions";
 import type { ThemeChoice } from "lib/theme";
 import styles from "./profile.module.css";
@@ -6,10 +6,10 @@ import styles from "./profile.module.css";
 const OPTIONS: {
   value: ThemeChoice;
   label: string;
-  Icon: typeof CoffeeIcon;
+  Icon: typeof SunIcon;
 }[] = [
-  { value: "light", label: "Café", Icon: CoffeeIcon },
-  { value: "dark", label: "Vinho", Icon: WineIcon },
+  { value: "light", label: "Claro", Icon: SunIcon },
+  { value: "dark", label: "Escuro", Icon: MoonIcon },
   { value: "system", label: "Automático", Icon: DesktopIcon },
 ];
 

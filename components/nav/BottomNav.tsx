@@ -1,52 +1,49 @@
-"use client";
-
 import {
-  BookOpenIcon,
-  MagnifyingGlassIcon,
+  BooksIcon,
+  CompassIcon,
+  HouseIcon,
   PlusIcon,
   UserCircleIcon,
 } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { COMODOS } from "lib/comodo";
+import { isComodo, type NavPlace } from "lib/nav";
 import styles from "./nav.module.css";
 
-type Item = "diario" | "busca" | "escrever" | "eu";
-
-function activeItem(pathname: string): Item | null {
-  if (pathname === "/diario/novo") return "escrever";
-  if (pathname === "/diario" || pathname.startsWith("/diario/")) {
-    return "diario";
-  }
-  if (pathname.startsWith("/busca")) return "busca";
-  if (pathname.startsWith("/eu")) return "eu";
-  return null;
-}
-
-/** Barra da M1: Diário, Busca, Escrever (no centro, na zona do polegar) e Eu. */
-export function BottomNav() {
-  const active = activeItem(usePathname());
-  const current = (item: Item) => (active === item ? "page" : undefined);
+/**
+ * A barra de baixo do celular: Início, Explorar, Escrever (no centro, na zona
+ * do polegar), Cômodos e Eu. A busca fica dentro de Explorar.
+ */
+export function BottomNav({ current }: { current: NavPlace | null }) {
+  const at = (place: boolean) => (place ? "page" : undefined);
   return (
-    <nav className={styles.nav} aria-label="Principal">
-      <Link href="/diario" aria-current={current("diario")}>
-        <BookOpenIcon size={22} aria-hidden="true" />
-        Diário
+    <nav className={styles.nav} aria-label="Navegação">
+      <Link href="/diario" aria-current={at(current === "inicio")}>
+        <HouseIcon size={22} aria-hidden="true" />
+        Início
       </Link>
-      <Link href="/busca" aria-current={current("busca")}>
-        <MagnifyingGlassIcon size={22} aria-hidden="true" />
-        Busca
+      <Link href="/busca" aria-current={at(current === "explorar")}>
+        <CompassIcon size={22} aria-hidden="true" />
+        Explorar
       </Link>
       <Link
         className={styles.write}
         href="/diario/novo"
-        aria-current={current("escrever")}
+        aria-label="Escrever"
+        aria-current={at(current === "escrever")}
       >
         <span className={styles.bubble}>
           <PlusIcon size={22} weight="bold" aria-hidden="true" />
         </span>
-        Escrever
       </Link>
-      <Link href="/eu" aria-current={current("eu")}>
+      <Link
+        href={`/comodos/${COMODOS.disco.slug}`}
+        aria-current={at(isComodo(current))}
+      >
+        <BooksIcon size={22} aria-hidden="true" />
+        Cômodos
+      </Link>
+      <Link href="/eu" aria-current={at(current === "eu")}>
         <UserCircleIcon size={22} aria-hidden="true" />
         Eu
       </Link>

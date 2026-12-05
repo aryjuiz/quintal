@@ -1,8 +1,8 @@
-/* Linha do tempo do diário: barra, saudação, convite, grupos e avisos. */
+/* Linha do tempo do diário: título, caderno, dias, avisos e fim da lista. */
 
+/* A folha inteira: a margem conta 96 px da borda dela, não de uma coluna. */
 .main {
-  max-width: 40rem;
-  margin: 0 auto;
+  min-width: 0;
 }
 
 .bar {
@@ -13,8 +13,25 @@
   gap: var(--space-3);
   align-items: center;
   justify-content: space-between;
-  padding: var(--space-4) var(--space-4) var(--space-2);
-  background: color-mix(in srgb, var(--paper) 94%, transparent);
+  padding: 18px var(--space-4) 12px calc(var(--margem-x) + 16px);
+  border-bottom: 1px solid var(--pauta);
+  background: color-mix(in srgb, var(--folha) 92%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-read);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: var(--read-tracking);
+  line-height: 1.15;
+}
+
+.tagline {
+  margin: 2px 0 0;
+  color: var(--tinta-3);
+  font-size: var(--text-sm);
 }
 
 .barActions {
@@ -32,101 +49,27 @@
   text-decoration: none;
 }
 
-.greeting {
-  padding: var(--space-1) var(--space-4) var(--space-4);
-}
-
-.diaryName {
-  margin: 0;
-  color: var(--brand);
-  font-family: var(--font-read);
-  font-size: var(--text-xl);
-  font-style: italic;
-  font-weight: 500;
-  letter-spacing: var(--read-tracking);
-  line-height: 1.15;
-}
-
-.today {
-  margin: var(--space-1) 0 0;
-  color: var(--ink-muted);
-  font-size: var(--text-sm);
-}
-
-.invitation {
+/* Um dia: a data na margem e, à direita, os registros (irmãos, para o fio). */
+.day {
   position: relative;
-  display: block;
-  overflow: hidden;
-  margin: 0 var(--space-4) var(--space-2);
-  padding: var(--space-4);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  box-shadow: var(--shadow-card);
-  color: inherit;
-  text-decoration: none;
-  transition:
-    border-color var(--dur-out) var(--ease-soft),
-    box-shadow var(--dur-out) var(--ease-soft),
-    transform var(--dur-out) var(--ease-soft);
 }
 
-.ring {
+.day + .day {
+  border-top: 1px solid var(--pauta);
+}
+
+.dayMark {
   position: absolute;
-  top: -34px;
-  right: -30px;
-  width: 120px;
-  height: 120px;
-  fill: none;
-  stroke: var(--brand-ring);
-  opacity: 0.45;
-  pointer-events: none;
+  top: 20px;
+  left: 0;
 }
 
-.kicker {
-  display: block;
-  margin-bottom: 2px;
-  color: var(--brand);
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-
-.prompt {
-  display: block;
-  color: var(--ink-muted);
+.end {
+  margin: 0;
+  padding: 26px 24px 60px calc(var(--margem-x) + 24px);
+  color: var(--tinta-3);
   font-family: var(--font-read);
-  font-size: var(--text-read);
   font-style: italic;
-}
-
-.invitationRow {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: var(--space-3);
-}
-
-.group {
-  padding: 0 var(--space-4);
-}
-
-/* Datas como margem de caderno: pequenas, na cor da marca, com um fio. */
-.dayLabel {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  margin: var(--space-5) 0 var(--space-2);
-  color: var(--brand);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.dayLabel::after {
-  flex: 1;
-  height: 1px;
-  background: var(--line);
-  content: "";
 }
 
 .more {
@@ -166,8 +109,10 @@
   gap: var(--space-2);
   align-items: center;
   justify-content: space-between;
-  margin: var(--space-2) var(--space-4) 0;
-  color: var(--ink-muted);
+  margin: 0;
+  padding: var(--space-3) var(--space-4) var(--space-3)
+    calc(var(--margem-x) + 24px);
+  color: var(--tinta-3);
   font-size: var(--text-sm);
 }
 
@@ -175,18 +120,18 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--target-min);
-  color: var(--accent-strong);
+  color: var(--tinta);
 }
 
+/* "Guardado." e "Excluído": uma frase ao lado da margem, sem cartão */
 .notice {
   display: flex;
   gap: var(--space-3);
   align-items: center;
   justify-content: space-between;
-  margin: 0 var(--space-4) var(--space-3);
-  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--surface-sunken);
+  padding: var(--space-1) var(--space-4) var(--space-1)
+    calc(var(--margem-x) + 16px);
+  color: var(--tinta-2);
 }
 
 /* Recebe o foco só para ser anunciado; não é controle, então sem anel. */
@@ -211,52 +156,11 @@
   cursor: pointer;
 }
 
-.empty {
-  display: grid;
-  gap: var(--space-3);
-  justify-items: start;
-  margin: var(--space-2) var(--space-4);
-  padding: var(--space-5);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  box-shadow: var(--shadow-card);
-}
-
-.emptyIcon {
-  color: var(--brand);
-}
-
-.emptyTitle {
-  margin: 0;
-  font-family: var(--font-read);
-  font-size: var(--text-lg);
-  font-weight: 500;
-  letter-spacing: var(--read-tracking);
-}
-
 .emptyText {
   margin: 0;
-  color: var(--ink-muted);
-  line-height: var(--leading-read);
-}
-
-.example {
-  width: 100%;
-  margin: 0;
-  padding: var(--space-3) var(--space-4);
-  border-left: 3px solid var(--brand-ring);
-  background: var(--paper);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-}
-
-.exampleLabel {
-  color: var(--ink-muted);
-  font-size: var(--text-xs);
-}
-
-.exampleText {
-  margin: var(--space-1) 0 0;
+  padding: var(--space-5) var(--space-4) var(--space-7)
+    calc(var(--margem-x) + 16px);
+  color: var(--tinta-3);
   font-family: var(--font-read);
   font-size: var(--text-read);
   font-style: italic;
@@ -264,24 +168,28 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .invitation:hover {
-    border-color: color-mix(in srgb, var(--line) 60%, var(--accent));
-    box-shadow: var(--shadow-hover);
-    transition-duration: var(--dur-in);
-  }
-
   .primary:hover {
     background: color-mix(in srgb, var(--accent) 86%, var(--ink));
   }
 
   .secondary:hover,
   .undo:hover {
-    background: color-mix(in srgb, var(--surface) 86%, var(--ink));
+    background: color-mix(in srgb, var(--folha) 86%, var(--tinta));
   }
 }
 
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .invitation:hover {
-    transform: translateY(-2px);
+@media (max-width: 759px) {
+  .bar {
+    position: static;
+    padding: 4px var(--space-4) 8px var(--space-4);
+    backdrop-filter: none;
+  }
+
+  .title {
+    font-size: 22px;
+  }
+
+  .dayMark {
+    top: 16px;
   }
 }

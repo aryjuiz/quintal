@@ -1,0 +1,102 @@
+/* A estante da direita: capas de pé numa prateleira e a frase do que entrou. */
+
+.rail {
+  padding: var(--space-5) var(--space-4);
+}
+
+.heading {
+  margin: 0 0 var(--space-4);
+  color: var(--tinta);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* As capas ficam de pé sobre uma tábua de 6 px */
+.shelf {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  margin: 0 0 6px;
+  padding: 0 8px;
+  list-style: none;
+}
+
+.shelf::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -6px;
+  left: 0;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--tinta);
+  opacity: 0.85;
+}
+
+.cover {
+  flex: none;
+  width: 56px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--raio-objeto);
+  background: color-mix(in srgb, var(--comodo-disco) 14%, var(--folha));
+  box-shadow: var(--sombra-objeto);
+}
+
+/* A capa que acabou de entrar: contorno anil de 2 px por 1,6 s. */
+@media (prefers-reduced-motion: no-preference) {
+  .cover[data-arriving] {
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    animation: chegou 1.6s ease-out;
+  }
+}
+
+/*
+ * Página carregada já com ?salvo=1 e movimento reduzido: o servidor não sabe
+ * da preferência e manda a capa no ponto de partida; aqui ela fica parada.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .cover[data-arriving] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+@keyframes chegou {
+  0%,
+  75% {
+    outline-color: var(--comodo-disco);
+  }
+
+  100% {
+    outline-color: transparent;
+  }
+}
+
+.coverImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.phrase {
+  margin: var(--space-4) 0 0;
+  color: var(--tinta-2);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* O que entrou, na cor do cômodo onde entrou. */
+.comodoTitle {
+  color: var(--comodo-disco);
+  font-weight: 600;
+}
+
+.heading + .phrase {
+  margin-top: 0;
+}

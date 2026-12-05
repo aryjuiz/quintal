@@ -134,9 +134,7 @@ export function MusicSearch({
                 <span className={styles.resultText}>
                   <span className={styles.resultTitle}>{song.title}</span>
                   <span className={styles.resultArtist}>
-                    {song.album
-                      ? `${song.artist} · ${song.album}`
-                      : song.artist}
+                    {song.album ? `${song.artist}, ${song.album}` : song.artist}
                   </span>
                 </span>
               </button>

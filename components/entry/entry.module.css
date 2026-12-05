@@ -1,0 +1,278 @@
+/* O registro: sem cartão, à direita da margem do caderno. */
+
+.entry {
+  position: relative;
+  padding: 20px 24px 22px calc(var(--margem-x) + 24px);
+}
+
+.entry + .entry {
+  border-top: 1px solid var(--pauta);
+}
+
+/* O trecho da margem ao lado do registro, na cor do cômodo */
+.entry::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--margem-x) - 1px);
+  width: 3px;
+  background: var(--cor, transparent);
+  pointer-events: none;
+}
+
+/* O que vem dos outros: um bilhete enfiado no caderno */
+.bilhete {
+  background: var(--bilhete);
+}
+
+/* Gente na margem */
+.face {
+  position: absolute;
+  top: 18px;
+  left: calc(var(--margem-x) - 22px);
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 3px var(--folha);
+}
+
+.groupMark {
+  position: absolute;
+  top: 18px;
+  left: calc(var(--margem-x) - 20px);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--raio-grupo);
+  box-shadow: 0 0 0 3px var(--folha);
+  color: var(--folha);
+  font-family: var(--font-read);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1;
+  user-select: none;
+}
+
+.initials {
+  display: grid;
+  place-items: center;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  line-height: 1;
+  user-select: none;
+}
+
+.face.initials {
+  font-size: 16px;
+}
+
+.toneA {
+  background: var(--face-a-bg);
+  color: var(--face-a-ink);
+}
+
+.toneB {
+  background: var(--face-b-bg);
+  color: var(--face-b-ink);
+}
+
+.toneC {
+  background: var(--face-c-bg);
+  color: var(--face-c-ink);
+}
+
+.viewer {
+  background: var(--cafe);
+  color: var(--folha);
+}
+
+/* Primeira linha: nome, hora e público, separados por espaço */
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  align-items: center;
+  min-height: 24px;
+  margin-bottom: 6px;
+  color: var(--tinta-3);
+  font-family: var(--font-ui);
+  font-size: 13.5px;
+  line-height: var(--leading-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+.name {
+  color: var(--tinta);
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.tag {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+
+.tag svg {
+  flex: none;
+}
+
+.menu {
+  margin-left: auto;
+}
+
+.body {
+  max-width: 34em;
+  margin: 0;
+  color: var(--tinta);
+  font-family: var(--font-read);
+  font-size: 17px;
+  line-height: var(--leading-read);
+  letter-spacing: var(--read-tracking);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  text-wrap: pretty;
+}
+
+/* Conversa */
+.thread {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0 0 0 16px;
+  border-left: 1px solid var(--pauta);
+  list-style: none;
+}
+
+.reply {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+
+.replyFace {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  font-size: 13px;
+}
+
+.replyText {
+  margin: 0;
+  color: var(--tinta);
+  font-family: var(--font-read);
+  font-size: 15.5px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.replyName {
+  margin-right: 2px;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Ações: ícone com rótulo, sem caixa */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  margin-top: 4px;
+  color: var(--tinta-3);
+  font-size: 14px;
+}
+
+.action {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-height: var(--target-min);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: color var(--dur-out) var(--ease-soft);
+}
+
+.action:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .action:hover {
+    color: var(--tinta);
+    transition-duration: var(--dur-in);
+  }
+}
+
+/* No computador, as ações aparecem ao passar o mouse ou ao focar o registro */
+@media (hover: hover) and (pointer: fine) and (min-width: 760px) {
+  .actions {
+    opacity: 0;
+    transition: opacity var(--dur-out) var(--ease-soft);
+  }
+
+  .entry:hover .actions,
+  .entry:focus-within .actions {
+    opacity: 1;
+    transition-duration: var(--dur-in);
+  }
+}
+
+@media (max-width: 759px) {
+  .entry {
+    padding: 16px 16px 18px calc(var(--margem-x) + 24px);
+  }
+
+  .face {
+    top: 14px;
+    left: calc(var(--margem-x) - 17px);
+    width: 34px;
+    height: 34px;
+  }
+
+  .face.initials {
+    font-size: 13px;
+  }
+
+  .groupMark {
+    top: 14px;
+    left: calc(var(--margem-x) - 16px);
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
+  }
+
+  .body {
+    font-size: 16.5px;
+  }
+
+  /* Alvos de 44 px só com o ícone: o primeiro ícone alinha com o texto */
+  .actions {
+    gap: 0 4px;
+    margin-left: calc((var(--target-min) - 18px) / -2);
+  }
+
+  .action {
+    justify-content: center;
+    min-width: var(--target-min);
+  }
+
+  .actionLabel {
+    display: none;
+  }
+}

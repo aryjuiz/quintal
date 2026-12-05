@@ -1,0 +1,42 @@
+/* A página simples de um Cômodo: título, discos ou o convite. */
+
+/* A folha inteira, como o diário. */
+.page {
+  min-width: 0;
+}
+
+.bar {
+  padding: 18px var(--space-4) 12px;
+  border-bottom: 1px solid var(--pauta);
+}
+
+/* A cor do cômodo diz onde a pessoa está, numa barra de 3 px */
+.title {
+  margin: 0;
+  padding-left: 12px;
+  border-left: 3px solid var(--cor);
+  color: var(--tinta);
+  font-family: var(--font-read);
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.discs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+  padding: var(--space-3) var(--space-4) var(--space-7);
+  list-style: none;
+}
+
+.invite {
+  margin: 0;
+  padding: var(--space-5) var(--space-4) var(--space-7);
+  color: var(--tinta-3);
+  font-family: var(--font-read);
+  font-size: var(--text-read);
+  font-style: italic;
+  line-height: var(--leading-read);
+}

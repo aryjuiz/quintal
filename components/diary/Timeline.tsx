@@ -1,4 +1,6 @@
-import { MomentCard } from "components/moment/MomentCard";
+import { Entry, entryFromMoment } from "components/entry/Entry";
+import { MomentMenu } from "components/moment/MomentMenu";
+import { DayMark } from "components/notebook/DayMark";
 import { formatGroupLabel, groupKey } from "lib/dates";
 import type { Moment } from "models/moment";
 import styles from "./diary.module.css";
@@ -22,27 +24,42 @@ function groupMoments(moments: Moment[]): Group[] {
   return Array.from(groups, ([key, items]) => ({ key, moments: items }));
 }
 
+/**
+ * Os dias do caderno: a data na margem e os registros à direita dela. Os
+ * registros ficam irmãos dentro do dia (o fio entre eles é `.entry + .entry`).
+ * O nome do dia vai como rótulo da seção; a margem mostra o número.
+ */
 export function Timeline({
   moments,
   todayKey,
+  ended = false,
 }: {
   moments: Moment[];
   todayKey: string;
+  /** Não há página mais antiga: a lista termina. */
+  ended?: boolean;
 }) {
-  return groupMoments(moments).map((group) => (
-    <section
-      key={group.key}
-      className={styles.group}
-      aria-labelledby={`dia-${group.key}`}
-    >
-      <h2 className={styles.dayLabel} id={`dia-${group.key}`}>
-        <time dateTime={group.key}>
-          {formatGroupLabel(group.key, todayKey)}
-        </time>
-      </h2>
-      {group.moments.map((moment) => (
-        <MomentCard key={moment.id} moment={moment} />
+  return (
+    <>
+      {groupMoments(moments).map((group) => (
+        <section
+          key={group.key}
+          className={styles.day}
+          aria-label={formatGroupLabel(group.key, todayKey)}
+        >
+          <div className={styles.dayMark}>
+            <DayMark groupKey={group.key} todayKey={todayKey} />
+          </div>
+          {group.moments.map((moment) => (
+            <Entry
+              key={moment.id}
+              entry={entryFromMoment(moment)}
+              menu={<MomentMenu id={moment.id} />}
+            />
+          ))}
+        </section>
       ))}
-    </section>
-  ));
+      {ended && <p className={styles.end}>Você está em dia.</p>}
+    </>
+  );
 }

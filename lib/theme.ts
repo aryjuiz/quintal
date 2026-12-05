@@ -1,4 +1,4 @@
-/** O modo escolhido em /eu: Café (claro), Vinho (escuro) ou o do sistema. */
+/** O modo escolhido em /eu: claro, escuro ou o do aparelho (Automático). */
 export type ThemeChoice = "light" | "dark" | "system";
 
 export const THEME_COOKIE = "quintal-tema";

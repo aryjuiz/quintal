@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Composer } from "components/composer/Composer";
 import { DiaryHeader } from "components/diary/DiaryHeader";
 import { EmptyState } from "components/diary/EmptyState";
-import { Invitation } from "components/diary/Invitation";
 import { JumpToDay } from "components/diary/JumpToDay";
 import { SavedNotice } from "components/diary/SavedNotice";
 import { Timeline } from "components/diary/Timeline";
 import { UndoNotice } from "components/diary/UndoNotice";
+import { Notebook } from "components/notebook/Notebook";
 import styles from "components/diary/diary.module.css";
 import { ValidationError } from "infra/errors";
 import { dayKey, DEFAULT_TZ, longDayLabel, zonedInputToDate } from "lib/dates";
@@ -93,18 +94,19 @@ export default async function DiaryPage({
   ]);
 
   const browsing = !fellBack && (day !== undefined || Boolean(cursor));
-  const todayLabel = new Intl.DateTimeFormat("pt-BR", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    timeZone: tz,
-  }).format(now);
+  const notices = (
+    <>
+      {saved && !undoId && <SavedNotice />}
+      {undoId && UUID.test(undoId) && <UndoNotice key={undoId} id={undoId} />}
+    </>
+  );
 
   return (
     <main className={styles.main}>
       <DiaryHeader
         viewerId={viewer.id}
         name={profile.name}
+        title={profile.diaryTitle ?? "Meu diário"}
         jump={
           <JumpToDay
             key={`${one(params.mes)}|${day}|${cursor}`}
@@ -116,47 +118,42 @@ export default async function DiaryPage({
           />
         }
       />
-      <div className={styles.greeting}>
-        <h1 className={styles.diaryName}>
-          {profile.diaryTitle ?? "Meu diário"}
-        </h1>
-        <p className={styles.today}>
-          <time dateTime={todayKey}>{todayLabel}</time>
-        </p>
-      </div>
-
-      {saved && !undoId && <SavedNotice />}
-      {undoId && UUID.test(undoId) && <UndoNotice key={undoId} id={undoId} />}
-
-      {page.items.length === 0 && !browsing ? (
-        <EmptyState />
-      ) : (
-        <>
-          {!browsing && <Invitation />}
-          {browsing && (
-            <p className={styles.jumpNote}>
-              <span>
-                {day ? `Desde ${dayLabel(day, todayKey)}` : "Mais antigos"}
-              </span>
-              <Link href="/diario">Ir para hoje</Link>
-            </p>
-          )}
-          <Timeline moments={page.items} todayKey={todayKey} />
-          {page.items.length === 0 && (
-            <p className={styles.jumpNote}>Não há momentos antes disso.</p>
-          )}
-          {page.nextCursor && (
-            <nav className={styles.more} aria-label="Páginas do diário">
-              <Link
-                className={styles.secondary}
-                href={`/diario?cursor=${page.nextCursor}`}
-              >
-                Ver mais antigos
-              </Link>
-            </nav>
-          )}
-        </>
-      )}
+      <Notebook>
+        {page.items.length === 0 && !browsing ? (
+          <EmptyState>{notices}</EmptyState>
+        ) : (
+          <>
+            {!browsing && <Composer />}
+            {notices}
+            {browsing && (
+              <p className={styles.jumpNote}>
+                <span>
+                  {day ? `Desde ${dayLabel(day, todayKey)}` : "Mais antigos"}
+                </span>
+                <Link href="/diario">Ir para hoje</Link>
+              </p>
+            )}
+            <Timeline
+              moments={page.items}
+              todayKey={todayKey}
+              ended={page.items.length > 0 && !page.nextCursor}
+            />
+            {page.items.length === 0 && (
+              <p className={styles.jumpNote}>Não há momentos antes disso.</p>
+            )}
+            {page.nextCursor && (
+              <nav className={styles.more} aria-label="Páginas do diário">
+                <Link
+                  className={styles.secondary}
+                  href={`/diario?cursor=${page.nextCursor}`}
+                >
+                  Ver mais antigos
+                </Link>
+              </nav>
+            )}
+          </>
+        )}
+      </Notebook>
     </main>
   );
 }

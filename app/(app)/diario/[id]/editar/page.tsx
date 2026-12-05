@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { CancelLink } from "components/composer/CancelLink";
 import { Composer } from "components/composer/Composer";
 import styles from "components/composer/composer.module.css";
+import { Notebook } from "components/notebook/Notebook";
 import { NotFoundError } from "infra/errors";
 import { zonedInputValue } from "lib/local-input";
 import { findOwnMoment, type Moment } from "models/moment";
@@ -32,21 +33,23 @@ export default async function EditMomentPage({
         <h1 className={styles.title}>Editar momento</h1>
         <span />
       </header>
-      <Composer
-        moment={{
-          id: moment.id,
-          body: moment.body,
-          kind: moment.kind,
-          local: zonedInputValue(
-            moment.occurredAt,
-            moment.occurredTz,
-            moment.occurredPrecision,
-          ),
-          precision: moment.occurredPrecision,
-          tz: moment.occurredTz,
-          song: moment.song,
-        }}
-      />
+      <Notebook>
+        <Composer
+          moment={{
+            id: moment.id,
+            body: moment.body,
+            kind: moment.kind,
+            local: zonedInputValue(
+              moment.occurredAt,
+              moment.occurredTz,
+              moment.occurredPrecision,
+            ),
+            precision: moment.occurredPrecision,
+            tz: moment.occurredTz,
+            song: moment.song,
+          }}
+        />
+      </Notebook>
     </main>
   );
 }

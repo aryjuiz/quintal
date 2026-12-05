@@ -3,4 +3,4 @@
  * O `viewport` do Next não lê CSS, então os valores moram aqui; o teste em
  * tests/unit/design/brand-assets.test.ts falha se saírem de sincronia.
  */
-export const THEME_COLOR = { light: "#f6f0eb", dark: "#1f1518" } as const;
+export const THEME_COLOR = { light: "#fafaf7", dark: "#1b1714" } as const;

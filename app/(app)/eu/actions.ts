@@ -37,7 +37,7 @@ export async function updateProfileAction(
   return { ok: true, saved: true };
 }
 
-/** Café, Vinho ou o sistema, num cookie que só o servidor lê. */
+/** Claro, escuro ou o do aparelho, num cookie que só o servidor lê. */
 export async function setThemeAction(formData: FormData): Promise<void> {
   await requireConsentedViewer();
   const theme = parseTheme(text(formData, "tema"));

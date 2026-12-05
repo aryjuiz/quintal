@@ -219,6 +219,8 @@ O princípio: saber exatamente quem vai ler, sem pressa e sem plateia de estranh
 
 Vieram da revisão das telas de exemplo (`design/mockups/index.html`) e valem sobre o que estiver diferente acima.
 
+> A parte visual (modos, identidade e componentes) foi substituída em 04/12/2026 por `2026-12-04-caderno-com-margem-design.md`: claro ou escuro por escolha da pessoa, e Café e Vinho viram cores de cômodo.
+
 - **Dois modos com nome:** Café (claro), para ler e escrever com calma, e Vinho (escuro), para filmes e conversas. A marca muda junto: no Café o Q é uma xícara vista de cima, com vapor; no Vinho o t é uma taça. Os textos também mudam de tom ("Puxa uma cadeira." / "Serve uma taça."; "O café pode esfriar." / "Saideira por hoje.").
 - **Identidade:** marrom-café e creme de leite (`--brand`, `--brand-soft`), textura leve de papel e o anel de xícara como detalhe. Datas como margem de caderno, pequenas e discretas.
 - **Perfil pessoal:** foto (iniciais e cor até as fotos chegarem), nome, título do diário, bio de até 160 caracteres, capa e "Agora" (ouvindo, lendo, viu por último), com plateia própria e "Ver como…".

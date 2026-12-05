@@ -15,25 +15,14 @@
   align-items: baseline;
 }
 
-.q,
-.t {
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
 .q {
   width: 0.92em;
   height: 1.1em;
   margin-right: 0.02em;
   stroke-width: 2.2;
   transform: translateY(0.15em);
-}
-
-.t {
-  width: 0.56em;
-  height: 0.72em;
-  margin: 0 0.02em;
-  stroke-width: 1.9;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }

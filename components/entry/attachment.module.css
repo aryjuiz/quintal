@@ -1,0 +1,214 @@
+/* O que vem ligado ao registro: a obra, as fotos e o destino. */
+
+.work {
+  display: flex;
+  gap: 16px;
+  align-items: flex-end;
+  margin-top: 14px;
+}
+
+/* Capa com a proporção do objeto: livro e filme 2:3, disco quadrado */
+.cover {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 76px;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: var(--raio-objeto);
+  background: color-mix(in srgb, var(--cor, var(--tinta-3)) 14%, var(--folha));
+  box-shadow: var(--sombra-objeto);
+}
+
+.coverImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A lombada do livro, por cima da capa */
+.livro {
+  border-radius: 1px 3px 3px 1px;
+}
+
+.livro::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 3px 0 0 rgb(0 0 0 / 0.18);
+  pointer-events: none;
+}
+
+.disco {
+  width: 104px;
+  aspect-ratio: 1;
+}
+
+.card {
+  min-width: 0;
+  padding-bottom: 2px;
+}
+
+.title {
+  margin: 0;
+  color: var(--tinta);
+  font-family: var(--font-read);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.by {
+  margin: 2px 0 8px;
+  color: var(--tinta-2);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.stars {
+  display: flex;
+  gap: 3px;
+  width: fit-content;
+  margin-bottom: 10px;
+}
+
+.star {
+  width: 13px;
+  height: 13px;
+  background: var(--pauta);
+  clip-path: polygon(
+    50% 0,
+    61% 35%,
+    98% 35%,
+    68% 57%,
+    79% 91%,
+    50% 70%,
+    21% 91%,
+    32% 57%,
+    2% 35%,
+    39% 35%
+  );
+}
+
+.full {
+  background: var(--cor, var(--tinta-2));
+}
+
+.half {
+  background: linear-gradient(
+    90deg,
+    var(--cor, var(--tinta-2)) 50%,
+    var(--pauta) 50%
+  );
+}
+
+/* "Na Biblioteca, em Lidos" */
+.destinationLine {
+  margin: 0;
+}
+
+.photos + .destinationLine {
+  margin-top: 12px;
+}
+
+.destination {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 24px;
+  color: var(--cor, var(--tinta-2));
+  font-size: 13.5px;
+  font-weight: 500;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.destination svg {
+  flex: none;
+}
+
+a.destination:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a.destination:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+/* Fotos: grade 1,6 : 1 : 1, com "+N" sobre a última */
+.photos {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr;
+  grid-template-rows: 180px;
+  gap: 4px;
+  max-width: 520px;
+  margin-top: 14px;
+}
+
+.photos > * {
+  min-width: 0;
+  min-height: 0;
+}
+
+.one {
+  grid-template-columns: 1fr;
+}
+
+.two {
+  grid-template-columns: 1.6fr 1fr;
+}
+
+.photo {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--raio-objeto);
+  background: var(--pauta);
+}
+
+.photoImage {
+  object-fit: cover;
+}
+
+/* Sempre véu escuro e número claro: as cores de modo claro, nos dois modos */
+.more {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--tinta) 55%, transparent);
+  color: var(--folha);
+  color-scheme: light;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 759px) {
+  .cover {
+    width: 64px;
+  }
+
+  .disco {
+    width: 88px;
+  }
+
+  .photos {
+    grid-template-rows: 132px;
+  }
+}

@@ -91,6 +91,12 @@
   overflow-wrap: anywhere;
 }
 
+/* O que entrou, na cor do cômodo onde entrou. */
+.comodoTitle {
+  color: var(--comodo-disco);
+  font-weight: 600;
+}
+
 .heading + .phrase {
   margin-top: 0;
 }

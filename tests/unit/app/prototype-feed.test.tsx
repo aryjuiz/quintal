@@ -111,7 +111,9 @@ describe("the feed prototype", () => {
       .filter((href) => href !== PATH_TUDO);
     expect(current).toEqual(["/diario", "/diario"]);
     expect(html).toContain("Entrou na estante");
-    expect(html).toContain("Clube da Esquina entrou na Discoteca.");
+    expect(html.replace(/<[^>]+>/g, "")).toContain(
+      "Clube da Esquina entrou na Discoteca.",
+    );
   });
 });
 

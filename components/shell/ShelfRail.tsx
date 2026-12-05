@@ -52,7 +52,8 @@ export function ShelfRail({ discs }: { discs: ShelfDisc[] }) {
             })}
           </ul>
           <p className={styles.phrase}>
-            {`${newest.title} entrou na ${COMODOS.disco.room}.`}
+            <strong className={styles.comodoTitle}>{newest.title}</strong>
+            {` entrou na ${COMODOS.disco.room}.`}
           </p>
         </>
       ) : (

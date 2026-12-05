@@ -14,6 +14,9 @@ const disc = (n: number, title = `Disco ${n}`): ShelfDisc => ({
 const render = (discs: ShelfDisc[]) =>
   renderToString(createElement(ShelfRail, { discs }));
 
+/** O texto sem as marcas, como um leitor de tela lê a frase. */
+const text = (html: string) => html.replace(/<[^>]+>/g, "");
+
 test("shows the four newest covers standing on the shelf and says what came in", () => {
   const html = render([
     disc(1, "Clube da Esquina"),
@@ -23,7 +26,11 @@ test("shows the four newest covers standing on the shelf and says what came in",
     disc(5),
   ]);
   expect(html).toContain("Entrou na estante");
-  expect(html).toContain("Clube da Esquina entrou na Discoteca.");
+  expect(text(html)).toContain("Clube da Esquina entrou na Discoteca.");
+  // O título na cor do cômodo, como no rascunho aprovado.
+  expect(html).toMatch(
+    /<strong class="[^"]*comodo[^"]*">Clube da Esquina<\/strong> entrou na Discoteca\./,
+  );
   expect(html.match(/<img/g)).toHaveLength(4);
   expect(html).toContain('alt="Capa de Clube da Esquina"');
   expect(html).not.toContain("Disco 5");

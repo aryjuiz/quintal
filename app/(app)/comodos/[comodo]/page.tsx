@@ -32,7 +32,7 @@ export async function generateMetadata({
 
 /**
  * A página simples de um Cômodo. A Discoteca lista os discos dos registros
- * que a pessoa pode ler; as outras convidam a escrever o primeiro.
+ * que a própria pessoa escreveu; as outras convidam a escrever o primeiro.
  */
 export default async function ComodoPage({ params }: { params: Params }) {
   const viewer = await requireConsentedViewer();

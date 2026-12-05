@@ -2,7 +2,7 @@ import database from "infra/database";
 import { visibleMomentSql } from "models/authorization/moments";
 import type { Viewer } from "models/session";
 
-/** Um disco da estante: a música com capa de um registro que quem olha lê. */
+/** Um disco da estante: a música com capa de um registro seu. */
 export type ShelfDisc = {
   momentId: string;
   title: string;
@@ -40,7 +40,7 @@ type ShelfRow = {
 };
 
 /**
- * Os discos com capa dos registros que quem olha pode ler, do mais novo para
+ * Os discos com capa dos registros que quem olha escreveu, do mais novo para
  * o mais antigo. Um disco ligado a vários registros vale pelo mais recente.
  */
 export async function listShelfDiscs(

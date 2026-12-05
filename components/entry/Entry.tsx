@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { SongLine } from "components/moment/SongLine";
-import { COMODOS, type Comodo } from "lib/comodo";
+import { COMODOS, comodoHref, type Comodo } from "lib/comodo";
 import { formatTime } from "lib/dates";
 import type { Moment, SongSnapshot } from "models/moment-data";
 import { EntryActions } from "./EntryActions";
@@ -143,6 +143,7 @@ export function entryFromMoment(moment: Moment): EntryData {
       title: song.title,
       by: song.artist,
       coverUrl: song.artworkUrl,
+      href: comodoHref("disco"),
     };
     entry.destination = COMODOS.disco.destination();
   } else if (song) {

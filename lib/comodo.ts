@@ -41,6 +41,11 @@ export function comodoFromSlug(slug: string): Comodo | null {
   return found ?? null;
 }
 
+/** O endereço da página do Cômodo. */
+export function comodoHref(comodo: Comodo): string {
+  return `/comodos/${COMODOS[comodo].slug}`;
+}
+
 function destino(artigo: "Na" | "No", room: string, shelf?: string): string {
   return shelf ? `${artigo} ${room}, em ${shelf}` : `${artigo} ${room}`;
 }

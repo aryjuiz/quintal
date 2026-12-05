@@ -120,6 +120,12 @@ test("a song with artwork becomes an album on the margin of the Discoteca", () =
   expect(html).not.toContain("Música:");
 });
 
+test("the disc destination links to the Discoteca", () => {
+  const html = renderMoment({ ...moment, song });
+  expect(html).toMatch(/<a [^>]*href="\/comodos\/discoteca"[^>]*>/);
+  expect(html).toContain("Na Discoteca");
+});
+
 test("a song without artwork stays on the song line, with the album margin", () => {
   const html = renderMoment({ ...moment, song: { ...song, artworkUrl: null } });
   expect(html).not.toContain("<img");

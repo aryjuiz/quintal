@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { notFound } from "next/navigation";
+import { ComodoLinks } from "components/comodo/ComodoLinks";
 import { WorkAttachment } from "components/entry/WorkAttachment";
 import styles from "components/comodo/comodo.module.css";
 import { COMODOS, comodoFromSlug, type Comodo } from "lib/comodo";
@@ -52,6 +53,7 @@ export default async function ComodoPage({ params }: { params: Params }) {
       <header className={styles.bar}>
         <h1 className={styles.title}>{info.room}</h1>
       </header>
+      <ComodoLinks current={comodo} />
       {discs.length > 0 ? (
         <ul className={styles.discs}>
           {discs.map((disc) => (

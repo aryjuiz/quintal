@@ -36,6 +36,16 @@
   letter-spacing: var(--read-tracking);
 }
 
+/* Aviso calmo (exclusão marcada): informa, não alarma. */
+.notice {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+  font-size: var(--text-sm);
+  line-height: var(--leading-ui);
+}
+
 .footer {
   display: flex;
   flex-wrap: wrap;

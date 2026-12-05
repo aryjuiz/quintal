@@ -1,3 +1,4 @@
+import { DeletionBanner } from "components/account/DeletionBanner";
 import { BottomNav } from "components/nav/BottomNav";
 import styles from "components/nav/nav.module.css";
 import { requireConsentedViewer } from "models/session";
@@ -9,7 +10,10 @@ export default async function AppLayout({
   await requireConsentedViewer();
   return (
     <>
-      <div className={styles.withNav}>{children}</div>
+      <div className={styles.withNav}>
+        <DeletionBanner />
+        {children}
+      </div>
       <BottomNav />
     </>
   );

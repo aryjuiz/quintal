@@ -59,7 +59,7 @@ export default async function ProfilePage() {
             </Link>
           </li>
           <li>
-            <Link href="/conta">
+            <Link href="/conta#excluir">
               Excluir minha conta
               <CaretRightIcon size={18} aria-hidden="true" />
             </Link>

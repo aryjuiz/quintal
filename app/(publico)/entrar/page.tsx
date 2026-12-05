@@ -11,10 +11,13 @@ export const metadata: Metadata = { title: "Entrar · Quintal" };
 export default async function SignInPage({
   searchParams,
 }: {
-  searchParams: Promise<{ erro?: string | string[] }>;
+  searchParams: Promise<{
+    erro?: string | string[];
+    aviso?: string | string[];
+  }>;
 }) {
   if (await getViewer()) redirect("/diario");
-  const { erro } = await searchParams;
+  const { erro, aviso } = await searchParams;
 
   return (
     <main className={styles.main}>
@@ -28,6 +31,13 @@ export default async function SignInPage({
         {erro === "link-invalido" && (
           <p className={formStyles.error} role="alert">
             Esse link expirou ou já foi usado. Peça um novo.
+          </p>
+        )}
+        {aviso === "exclusao-agendada" && (
+          <p className={styles.notice} role="status">
+            Pedido recebido. Sua conta será excluída em 7 dias, e mandamos um
+            e-mail com a data. Se mudar de ideia, é só entrar de novo e tocar em
+            Cancelar exclusão.
           </p>
         )}
         <SignInForm />

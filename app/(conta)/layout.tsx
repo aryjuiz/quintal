@@ -1,3 +1,4 @@
+import { DeletionBanner } from "components/account/DeletionBanner";
 import { requireViewer } from "models/session";
 
 /**
@@ -9,5 +10,10 @@ export default async function ContaLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   await requireViewer();
-  return children;
+  return (
+    <>
+      <DeletionBanner />
+      {children}
+    </>
+  );
 }

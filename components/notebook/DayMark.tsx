@@ -12,7 +12,10 @@ export function DayMark({
   return (
     <time className={styles.dayMark} dateTime={groupKey}>
       <span className={styles.hidden}>{label}</span>
-      <span className={styles.big} aria-hidden="true">
+      <span
+        className={small ? styles.big : `${styles.big} ${styles.yearOnly}`}
+        aria-hidden="true"
+      >
         {big}
       </span>
       {small ? (

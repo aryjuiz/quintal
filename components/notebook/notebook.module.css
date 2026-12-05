@@ -31,6 +31,7 @@
   font-weight: 300;
   font-size: 34px;
   line-height: 1;
+  letter-spacing: -0.02em; /* como no rascunho; "2024" cabe nos 82 px */
   font-variant-numeric: tabular-nums;
   color: var(--tinta);
 }
@@ -67,5 +68,10 @@
 
   .small {
     font-size: 12px;
+  }
+
+  /* Só o ano: quatro algarismos a 26 px passariam da margem e cortariam. */
+  .yearOnly {
+    font-size: 20px;
   }
 }

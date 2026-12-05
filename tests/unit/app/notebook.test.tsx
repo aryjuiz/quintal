@@ -26,3 +26,14 @@ test("the notebook renders its children", () => {
   );
   expect(html).toContain("dentro");
 });
+
+test("a year-only mark is set smaller, so four digits fit the phone margin", () => {
+  const year = renderToString(
+    createElement(DayMark, { groupKey: "2024", todayKey: "2026-12-04" }),
+  );
+  const day = renderToString(
+    createElement(DayMark, { groupKey: "2026-12-04", todayKey: "2026-12-04" }),
+  );
+  expect(year).toMatch(/class="[^"]*\byearOnly\b[^"]*"[^>]*>2024</);
+  expect(day).not.toContain("yearOnly");
+});

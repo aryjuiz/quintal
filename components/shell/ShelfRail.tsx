@@ -1,13 +1,22 @@
 import Image from "next/image";
 import { COMODOS } from "lib/comodo";
 import type { ShelfDisc } from "models/shelf";
+import { ShelfArrival } from "./ShelfArrival";
 import styles from "./shelf.module.css";
 
 const SHOWN = 4;
 
+/** Guardar volta para a página na hora; um disco mais velho não "entra". */
+const ARRIVAL_WINDOW_MS = 2 * 60 * 1000;
+
+function justCameIn(disc: ShelfDisc): boolean {
+  return Date.now() - disc.addedAt.getTime() < ARRIVAL_WINDOW_MS;
+}
+
 /**
  * A estante da direita: as últimas capas de pé numa prateleira, a mais nova
- * primeiro, e uma frase dizendo o que entrou. Sem disco, só a frase.
+ * primeiro (à esquerda), e uma frase dizendo o que entrou. Sem disco, só a
+ * frase. A mais nova, se acabou de entrar, chega andando (ShelfArrival).
  */
 export function ShelfRail({ discs }: { discs: ShelfDisc[] }) {
   const shown = discs.slice(0, SHOWN);
@@ -20,8 +29,8 @@ export function ShelfRail({ discs }: { discs: ShelfDisc[] }) {
       {newest ? (
         <>
           <ul className={styles.shelf} data-shelf="prateleira">
-            {shown.map((disc) => (
-              <li key={disc.momentId} className={styles.cover}>
+            {shown.map((disc) => {
+              const cover = (
                 <Image
                   className={styles.coverImage}
                   src={disc.artworkUrl}
@@ -30,8 +39,17 @@ export function ShelfRail({ discs }: { discs: ShelfDisc[] }) {
                   height={56}
                   sizes="56px"
                 />
-              </li>
-            ))}
+              );
+              return disc === newest && justCameIn(disc) ? (
+                <ShelfArrival key={disc.momentId} coverId={disc.momentId}>
+                  {cover}
+                </ShelfArrival>
+              ) : (
+                <li key={disc.momentId} className={styles.cover}>
+                  {cover}
+                </li>
+              );
+            })}
           </ul>
           <p className={styles.phrase}>
             {`${newest.title} entrou na ${COMODOS.disco.room}.`}

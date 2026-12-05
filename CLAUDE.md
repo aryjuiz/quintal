@@ -90,3 +90,5 @@ Imports pela raiz (`import database from "infra/database"`). Estrutura: `app/` (
 20. **O atributo `height` do `<img>` vence o `aspect-ratio`** do CSS: use `height: auto` quando o quadro vier da proporção.
 21. **O `click` do Playwright espera o elemento parar**: em elementos animados, teste com foco + Enter ou com movimento reduzido.
 22. **O modo estrito roda os efeitos duas vezes**: devolva o foco de um diálogo de forma síncrona, nunca com `requestAnimationFrame` na limpeza.
+23. **O Wikimedia responde 429 ao `/_next/image`** quando várias miniaturas são pedidas de uma vez (o otimizador busca do servidor). É passageiro: espere alguns segundos e recarregue; o que já foi otimizado fica em cache.
+24. **`useReducedMotion` do `motion` é `null` no servidor**: uma página que já chega com a animação marcada (`?salvo=1` recarregado) e movimento reduzido no aparelho hidrata com atributos diferentes (aviso só em dev). O CSS em `@media (prefers-reduced-motion: reduce)` segura a capa parada.

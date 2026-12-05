@@ -40,6 +40,12 @@
   font-weight: 600;
 }
 
+/* O ícone num bloco próprio, para a escala do pulso não mexer no rótulo. */
+.icon {
+  display: grid;
+  place-content: center;
+}
+
 .bubble {
   display: grid;
   place-content: center;

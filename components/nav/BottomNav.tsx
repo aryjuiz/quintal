@@ -40,7 +40,10 @@ export function BottomNav({ current }: { current: NavPlace | null }) {
         href={`/comodos/${COMODOS.disco.slug}`}
         aria-current={at(isComodo(current))}
       >
-        <BooksIcon size={22} aria-hidden="true" />
+        {/* Pulsa uma vez quando uma capa entra na estante (ShelfArrival). */}
+        <span className={styles.icon} data-comodos-icon="">
+          <BooksIcon size={22} aria-hidden="true" />
+        </span>
         Cômodos
       </Link>
       <Link href="/eu" aria-current={at(current === "eu")}>

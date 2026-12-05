@@ -45,6 +45,37 @@
   box-shadow: var(--sombra-objeto);
 }
 
+/* A capa que acabou de entrar: contorno anil de 2 px por 1,6 s. */
+@media (prefers-reduced-motion: no-preference) {
+  .cover[data-arriving] {
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    animation: chegou 1.6s ease-out;
+  }
+}
+
+/*
+ * Página carregada já com ?salvo=1 e movimento reduzido: o servidor não sabe
+ * da preferência e manda a capa no ponto de partida; aqui ela fica parada.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .cover[data-arriving] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+@keyframes chegou {
+  0%,
+  75% {
+    outline-color: var(--comodo-disco);
+  }
+
+  100% {
+    outline-color: transparent;
+  }
+}
+
 .coverImage {
   display: block;
   width: 100%;

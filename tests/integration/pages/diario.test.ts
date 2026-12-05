@@ -20,8 +20,9 @@ beforeAll(async () => {
 
 test("an empty diary welcomes instead of asking to follow people", async () => {
   const html = await diary();
-  expect(html).toContain("Tudo aqui é privado.");
-  expect(html).toContain("Escrever meu primeiro momento");
+  expect(html).toContain("Escreva o primeiro registro do seu caderno.");
+  expect(html).toContain("O que ficou de hoje?");
+  expect(html).not.toContain("Puxa uma cadeira.");
 });
 
 test("moments show escaped, under Hoje, marked Só eu", async () => {
@@ -41,12 +42,12 @@ test("after saving, ?salvo=1 shows a calm confirmation; otherwise nothing", asyn
   const withNotice = await (
     await fetch("http://localhost:3000/diario?salvo=1", { headers: { cookie } })
   ).text();
-  expect(withNotice).toContain("Momento guardado.");
-  expect(await diary()).not.toContain("Momento guardado.");
+  expect(withNotice).toContain("Guardado.");
+  expect(await diary()).not.toContain("Guardado.");
   const odd = await (
     await fetch("http://localhost:3000/diario?salvo=talvez", {
       headers: { cookie },
     })
   ).text();
-  expect(odd).not.toContain("Momento guardado.");
+  expect(odd).not.toContain("Guardado.");
 });

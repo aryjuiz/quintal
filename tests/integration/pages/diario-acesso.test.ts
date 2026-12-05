@@ -48,7 +48,7 @@ test("only the author opens the edit page; others get a 404", async () => {
 test("someone else's moments never show in your diary", async () => {
   const html = await (await get("/diario", biaCookie)).text();
   expect(html).not.toContain("Segredo da Ana");
-  expect(html).toContain("Tudo aqui é privado.");
+  expect(html).toContain("Escreva o primeiro registro do seu caderno.");
 });
 
 test("diary pages ask for consents before anything else", async () => {

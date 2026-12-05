@@ -1,16 +1,17 @@
 "use client";
 
-import { useActionState, useState, useSyncExternalStore } from "react";
+import { LightbulbIcon, LockIcon } from "@phosphor-icons/react/ssr";
+import { useActionState, useRef, useState, useSyncExternalStore } from "react";
 import {
   createMomentAction,
   updateMomentAction,
   type ActionResult,
 } from "app/(app)/diario/actions";
-import { AudienceBadge } from "components/badge/AudienceBadge";
 import { DEFAULT_TZ, type Precision } from "lib/dates";
 import { detectShortcut } from "lib/shortcuts";
 import type { MomentKind, SongSnapshot } from "models/moment-data";
 import { DateChip, useDateChoice } from "./DateChip";
+import { ComposerTools } from "./ComposerTools";
 import { MusicPicker } from "./MusicPicker";
 import styles from "./composer.module.css";
 
@@ -32,7 +33,14 @@ const browserTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
  * Escrever ou editar um momento. Os campos são controlados: depois de um erro,
  * o React limpa o formulário, e o texto da pessoa não pode sumir.
  */
-export function Composer({ moment }: { moment?: ComposerMoment }) {
+export function Composer({
+  moment,
+  autoFocus = false,
+}: {
+  moment?: ComposerMoment;
+  /** Foco no campo ao abrir; a página de escrever pede, a lista não. */
+  autoFocus?: boolean;
+}) {
   const [state, formAction, pending] = useActionState(
     moment ? updateMomentAction : createMomentAction,
     initialState,
@@ -41,6 +49,7 @@ export function Composer({ moment }: { moment?: ComposerMoment }) {
   const [kind, setKind] = useState<MomentKind>(moment?.kind ?? "thought");
   const [song, setSong] = useState<SongSnapshot | null>(moment?.song ?? null);
   const [musicOpen, setMusicOpen] = useState(false);
+  const discButton = useRef<HTMLButtonElement>(null);
   // Novo momento: o fuso do aparelho. Editar: o fuso em que ele foi escrito.
   const deviceTz = useSyncExternalStore(
     noSubscribe,
@@ -94,7 +103,7 @@ export function Composer({ moment }: { moment?: ComposerMoment }) {
         value={body}
         onChange={(event) => changeBody(event.target.value)}
         rows={6}
-        autoFocus={!moment}
+        autoFocus={autoFocus}
         required
       />
 
@@ -103,29 +112,40 @@ export function Composer({ moment }: { moment?: ComposerMoment }) {
         Ctrl ou Cmd + Enter guarda.
       </p>
 
-      <div className={styles.chips}>
-        <fieldset className={styles.kinds}>
-          <legend className={styles.srOnly}>Tipo</legend>
-          {(["thought", "idea"] as const).map((value) => (
-            <label key={value} className={styles.kind}>
-              <input
-                type="radio"
-                name="kind"
-                value={value}
-                checked={kind === value}
-                onChange={() => setKind(value)}
-              />
-              {value === "thought" ? "Pensamento" : "Ideia"}
-            </label>
-          ))}
-        </fieldset>
+      <div className={styles.tools}>
+        <ComposerTools
+          available={["disco"]}
+          discRef={discButton}
+          expanded={musicOpen ? "disco" : null}
+          onChoose={() => setMusicOpen(!musicOpen)}
+        />
+        <label className={styles.idea}>
+          <input
+            type="checkbox"
+            checked={kind === "idea"}
+            onChange={(event) =>
+              setKind(event.target.checked ? "idea" : "thought")
+            }
+          />
+          <LightbulbIcon size={22} aria-hidden="true" />
+          <span className={styles.srOnly}>Ideia</span>
+        </label>
+        <input type="hidden" name="kind" value={kind} />
         <DateChip choice={date} tz={tz} />
         <MusicPicker
           song={song}
           onChange={setSong}
           open={musicOpen}
           onOpenChange={setMusicOpen}
+          trigger={discButton}
         />
+        <span className={styles.audience}>
+          <LockIcon size={15} aria-hidden="true" />
+          Só eu
+        </span>
+        <button className={styles.save} type="submit" disabled={pending}>
+          Guardar
+        </button>
       </div>
 
       {!state.ok && (
@@ -133,13 +153,6 @@ export function Composer({ moment }: { moment?: ComposerMoment }) {
           {state.message}
         </p>
       )}
-
-      <div className={styles.footer}>
-        <AudienceBadge />
-        <button className={styles.save} type="submit" disabled={pending}>
-          Guardar
-        </button>
-      </div>
     </form>
   );
 }

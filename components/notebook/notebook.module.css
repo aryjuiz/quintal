@@ -52,8 +52,20 @@
   white-space: nowrap;
 }
 
+/*
+ * No celular a margem tem 58 px: 12 px e 8 px de folga cabem "domingo," e
+ * "segunda," (as palavras mais largas) sem cortar na borda da tela.
+ */
 @media (max-width: 759px) {
+  .dayMark {
+    padding-right: 8px;
+  }
+
   .big {
     font-size: 26px;
+  }
+
+  .small {
+    font-size: 12px;
   }
 }

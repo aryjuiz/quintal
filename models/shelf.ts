@@ -57,6 +57,8 @@ export async function listShelfDiscs(
                m.created_at AS added_at
              FROM moments m
              WHERE ${visibleMomentSql("m", "$1")}
+               -- A estante é sua: concessões de leitura da M3 não trazem discos dos outros.
+               AND m.author_id = $1
                AND m.context_song->>'artworkUrl' IS NOT NULL
              ORDER BY ${DISC_KEY}, m.created_at DESC, m.id DESC
            ) discs

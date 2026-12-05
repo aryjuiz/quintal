@@ -1,0 +1,77 @@
+name: Backup
+
+# Um pg_dump por dia, criptografado com age e guardado no R2 privado.
+# Passo a passo e restauração: docs/runbooks/backup-e-restauracao.md.
+# O schedule só roda a partir do branch padrão (main).
+
+on:
+  schedule:
+    - cron: "0 7 * * *" # 04:00 em São Paulo
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: pg_dump para o R2
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Instalar o cliente do Postgres 17 e o age
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-common age
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -qq postgresql-client-17
+          /usr/lib/postgresql/17/bin/pg_dump --version
+          age --version
+
+      - name: Gerar, criptografar e enviar
+        env:
+          DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
+          BACKUP_AGE_RECIPIENT: ${{ secrets.BACKUP_AGE_RECIPIENT }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          AWS_DEFAULT_REGION: auto
+          # O R2 não aceita os checksums que a AWS CLI manda por padrão.
+          AWS_REQUEST_CHECKSUM_CALCULATION: WHEN_REQUIRED
+          AWS_RESPONSE_CHECKSUM_VALIDATION: WHEN_REQUIRED
+        run: |
+          set -euo pipefail
+
+          # Falha cedo, sem imprimir nenhum valor.
+          for name in DATABASE_URL_UNPOOLED BACKUP_AGE_RECIPIENT AWS_ACCESS_KEY_ID \
+                      AWS_SECRET_ACCESS_KEY R2_ENDPOINT R2_BUCKET; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error::Segredo ausente: $name"
+              exit 1
+            fi
+          done
+
+          file="quintal-$(date -u +%F).dump.age"
+          /usr/lib/postgresql/17/bin/pg_dump --format=custom --no-owner \
+            "$DATABASE_URL_UNPOOLED" \
+            | age -r "$BACKUP_AGE_RECIPIENT" > "$file"
+
+          # Só sobe o que está criptografado e não está vazio.
+          if [ "$(head -c 21 "$file")" != "age-encryption.org/v1" ]; then
+            echo "::error::O arquivo não está criptografado com age."
+            exit 1
+          fi
+          size=$(stat -c %s "$file")
+          if [ "$size" -lt 1024 ]; then
+            echo "::error::Backup pequeno demais ($size bytes)."
+            exit 1
+          fi
+
+          aws s3 cp "$file" "s3://$R2_BUCKET/$file" \
+            --endpoint-url "$R2_ENDPOINT" --only-show-errors
+          echo "Enviado $file ($size bytes)."
+          rm -f "$file"

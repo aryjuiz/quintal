@@ -49,58 +49,6 @@
   text-decoration: none;
 }
 
-.invitation {
-  position: relative;
-  display: block;
-  overflow: hidden;
-  margin: 0 var(--space-4) var(--space-2);
-  padding: var(--space-4);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  box-shadow: var(--shadow-card);
-  color: inherit;
-  text-decoration: none;
-  transition:
-    border-color var(--dur-out) var(--ease-soft),
-    box-shadow var(--dur-out) var(--ease-soft),
-    transform var(--dur-out) var(--ease-soft);
-}
-
-.ring {
-  position: absolute;
-  top: -34px;
-  right: -30px;
-  width: 120px;
-  height: 120px;
-  fill: none;
-  stroke: var(--brand-ring);
-  opacity: 0.45;
-  pointer-events: none;
-}
-
-.kicker {
-  display: block;
-  margin-bottom: 2px;
-  color: var(--brand);
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-
-.prompt {
-  display: block;
-  color: var(--ink-muted);
-  font-family: var(--font-read);
-  font-size: var(--text-read);
-  font-style: italic;
-}
-
-.invitationRow {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: var(--space-3);
-}
-
 /* Um dia: a data na margem e, à direita, os registros (irmãos, para o fio). */
 .day {
   position: relative;
@@ -220,12 +168,6 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .invitation:hover {
-    border-color: color-mix(in srgb, var(--line) 60%, var(--accent));
-    box-shadow: var(--shadow-hover);
-    transition-duration: var(--dur-in);
-  }
-
   .primary:hover {
     background: color-mix(in srgb, var(--accent) 86%, var(--ink));
   }
@@ -233,12 +175,6 @@
   .secondary:hover,
   .undo:hover {
     background: color-mix(in srgb, var(--folha) 86%, var(--tinta));
-  }
-}
-
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .invitation:hover {
-    transform: translateY(-2px);
   }
 }
 

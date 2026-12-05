@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Composer } from "components/composer/Composer";
 import { DiaryHeader } from "components/diary/DiaryHeader";
 import { EmptyState } from "components/diary/EmptyState";
-import { Invitation } from "components/diary/Invitation";
 import { JumpToDay } from "components/diary/JumpToDay";
 import { SavedNotice } from "components/diary/SavedNotice";
 import { Timeline } from "components/diary/Timeline";
@@ -123,7 +123,7 @@ export default async function DiaryPage({
           <EmptyState>{notices}</EmptyState>
         ) : (
           <>
-            {!browsing && <Invitation />}
+            {!browsing && <Composer />}
             {notices}
             {browsing && (
               <p className={styles.jumpNote}>

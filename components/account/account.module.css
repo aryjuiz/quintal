@@ -1,0 +1,74 @@
+/* Aviso calmo de exclusão marcada: superfície rebaixada, nada de alarme. */
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+  max-width: 40rem;
+  margin: var(--space-4) auto 0;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+}
+
+/* Fora da coluna da página (boas-vindas, diário), ganha respiro lateral. */
+@media (max-width: 42rem) {
+  .banner {
+    margin-inline: var(--space-4);
+  }
+}
+
+.bannerIcon {
+  flex: none;
+  color: var(--ink-muted);
+}
+
+.bannerText {
+  flex: 1 1 12rem;
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-ui);
+}
+
+.cancel {
+  min-height: var(--target-min);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--accent-strong);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Destrutivo, mas sem gritar: contorno em vez de fundo cheio. */
+.delete {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
+  justify-self: start;
+  min-height: var(--target-min);
+  padding: 0 var(--space-5);
+  border: 1px solid var(--accent-strong);
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--accent-strong);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.delete:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cancel:hover,
+  .delete:not(:disabled):hover {
+    background: var(--accent-soft);
+  }
+}

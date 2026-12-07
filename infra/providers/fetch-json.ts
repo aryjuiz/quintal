@@ -1,14 +1,14 @@
 import { ServiceError } from "infra/errors";
 import { logger } from "infra/logger";
 
-export type Provider = "itunes" | "deezer" | "openlibrary";
+export type Provider = "itunes" | "deezer" | "openlibrary" | "tmdb";
 
 const TIMEOUT_MS = 4000;
 // O Open Library pede um User-Agent com o nome do app. Sem e-mail de contato:
 // quem decide pôr um é a pessoa dona do projeto.
 const USER_AGENT = "Quintal/0.1 (diario pessoal)";
 
-type Reason = "timeout" | "network" | "status" | "body" | "shape";
+type Reason = "timeout" | "network" | "status" | "body" | "shape" | "config";
 
 /**
  * Registra a falha só com o provedor e o tipo de erro (nunca o termo, a URL
@@ -36,12 +36,17 @@ export async function fetchProviderJson(
   provider: Provider,
   url: URL,
   fetchImpl: typeof fetch,
+  headers: Record<string, string> = {},
 ): Promise<unknown> {
   let response: Response;
   try {
     response = await fetchImpl(url.toString(), {
       cache: "no-store",
-      headers: { accept: "application/json", "user-agent": USER_AGENT },
+      headers: {
+        accept: "application/json",
+        "user-agent": USER_AGENT,
+        ...headers,
+      },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
   } catch (error) {

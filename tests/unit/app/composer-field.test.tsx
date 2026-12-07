@@ -14,3 +14,43 @@ test("the writing field sits at the top of the notebook with no invitation card"
   expect(html).toContain("Guardar");
   expect(html).not.toContain("Puxa uma cadeira");
 });
+
+test("book and film share one taste field: one work per moment", () => {
+  const html = renderToString(createElement(Composer));
+  expect(html).toContain('aria-label="Livro"');
+  expect(html).toContain('aria-label="Filme"');
+  expect(html.match(/name="taste"/g)).toHaveLength(1);
+});
+
+test("editing a moment with a series shows it in the film chip only", () => {
+  const html = renderToString(
+    createElement(Composer, {
+      moment: {
+        id: "11111111-1111-4111-8111-111111111111",
+        body: "Maratona.",
+        kind: "thought",
+        local: "",
+        precision: "minute",
+        tz: "America/Sao_Paulo",
+        song: null,
+        taste: {
+          item: {
+            id: "22222222-2222-4222-8222-222222222222",
+            kind: "series",
+            provider: "tmdb",
+            title: "Cidade dos Homens",
+            creator: null,
+            year: 2002,
+            coverUrl: null,
+          },
+          status: "doing",
+          rating: null,
+        },
+      },
+    }),
+  );
+  expect(html).toContain("Filme: </span>");
+  expect(html).not.toContain("Livro: </span>");
+  expect(html).toContain("Vendo");
+  expect(html).toContain("&quot;itemId&quot;:&quot;22222222");
+});

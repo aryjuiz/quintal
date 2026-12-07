@@ -33,13 +33,14 @@ test("without the secret, 401 and nothing runs", async () => {
   expect(users.rows[0].total).toBe(1);
 });
 
-test("with the secret, runs both routines and says how many", async () => {
+test("with the secret, runs the routines and says how many", async () => {
   const response = await call("Bearer somente-desenvolvimento");
   expect(response.status).toBe(200);
   expect(response.headers.get("cache-control")).toBe("no-store");
   expect(await response.json()).toEqual({
     deleted_accounts: 0,
     purged_moments: 0,
+    refreshed_works: 0,
   });
 });
 
@@ -58,5 +59,6 @@ test("a due deletion and an old deleted moment go away", async () => {
   expect(await response.json()).toEqual({
     deleted_accounts: 1,
     purged_moments: 1,
+    refreshed_works: 0,
   });
 });

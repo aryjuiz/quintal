@@ -130,7 +130,11 @@ export function TasteSearch({
                 type="button"
                 onClick={() => onChoose(item)}
               >
-                <TasteCover coverUrl={item.coverUrl} width={32} />
+                <TasteCover
+                  coverUrl={item.coverUrl}
+                  width={32}
+                  film={item.kind !== "book"}
+                />
                 <span className={music.resultText}>
                   <span className={music.resultTitle}>{item.title}</span>
                   {(item.creator || item.year) && (
@@ -143,6 +147,9 @@ export function TasteSearch({
             </li>
           ))}
         </ul>
+      )}
+      {copy.attribution && (
+        <p className={styles.attribution}>{copy.attribution}</p>
       )}
     </div>
   );

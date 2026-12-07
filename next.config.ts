@@ -16,6 +16,13 @@ const nextConfig: NextConfig = {
         pathname: "/b/id/**",
         search: "",
       },
+      // Pôsteres de filmes e séries do TMDB, só no tamanho w342.
+      {
+        protocol: "https",
+        hostname: "image.tmdb.org",
+        pathname: "/t/p/w342/**",
+        search: "",
+      },
       {
         protocol: "https",
         hostname: "upload.wikimedia.org",

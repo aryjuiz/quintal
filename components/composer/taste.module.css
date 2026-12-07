@@ -1,8 +1,6 @@
 /* Seletor de livro: o que não vem do seletor de música (capa 2:3, status e nota). */
 
-.panel {
-  --cor: var(--comodo-livro);
-}
+/* A cor do cômodo (--cor) vem do seletor: Biblioteca ou Locadora. */
 
 .field {
   display: grid;
@@ -36,8 +34,8 @@
 .coverEmpty {
   display: grid;
   place-content: center;
-  background: color-mix(in srgb, var(--comodo-livro) 16%, var(--folha));
-  color: var(--comodo-livro);
+  background: color-mix(in srgb, var(--cor) 16%, var(--folha));
+  color: var(--cor);
 }
 
 .chip:has(.cover, .coverEmpty) {
@@ -70,7 +68,7 @@
   width: min(220px, 100%);
   min-height: var(--target-min);
   margin: 0;
-  accent-color: var(--comodo-livro);
+  accent-color: var(--cor);
 }
 
 .range:focus-visible {
@@ -95,4 +93,19 @@
   flex-wrap: wrap;
   gap: var(--space-4);
   align-items: center;
+}
+
+.attribution {
+  margin: 0;
+  color: var(--tinta-2);
+  font-size: var(--text-xs);
+}
+
+.kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
 }

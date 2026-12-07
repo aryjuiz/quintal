@@ -208,10 +208,10 @@ describe("the hidden taste field", () => {
     });
   });
 
-  test("anything else is Livro inválido", () => {
+  test("anything else is Obra inválida", () => {
     for (const taste of ["{", "null", "42", '"livro"', '{"itemId":"x"}']) {
       expect(() => momentInputFromForm(formWith({ taste }))).toThrow(
-        "Livro inválido.",
+        "Obra inválida.",
       );
     }
   });

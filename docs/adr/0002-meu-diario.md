@@ -91,16 +91,21 @@ Os logs levam rota, status, duração e contagens. Nunca levam texto de momento,
 
 | Verificação                                                                                            | Resultado                                                     |
 | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
-| `npm test`, Prettier, ESLint e typecheck                                                               | Verdes em 05/12/2026 (72 suítes, 335 testes)                  |
+| `npm test`, Prettier, ESLint e typecheck                                                               | Verdes em 07/12/2026 (72 suítes, 335 testes)                  |
 | CSP no navegador (dev e build de produção)                                                             | Sem violações                                                 |
-| Lighthouse, Acessibilidade ≥ 95: `/entrar`, `/diario`, `/diario/novo`, claro e escuro                  | **Pendente** (a pessoa dona roda e anota as notas aqui)       |
+| Lighthouse, Acessibilidade ≥ 95: `/entrar`, `/diario`, `/diario/novo`, claro e escuro                  | 100 nas seis medições (07/12/2026, abaixo)                    |
 | Deploy de preview: link chega, consentimentos, escrever, buscar, exportar, pedir e cancelar a exclusão | **Pendente** (depende das variáveis da Vercel e do Resend)    |
 | Backup: job verde e treino de restauração                                                              | **Pendente** (depende do R2, das chaves `age` e dos segredos) |
 
 ### Notas do Lighthouse
 
-| Página         | Claro | Escuro |
-| -------------- | ----- | ------ |
-| `/entrar`      |       |        |
-| `/diario`      |       |        |
-| `/diario/novo` |       |        |
+Medidas em 07/12/2026 com o Lighthouse do Chrome DevTools (desktop, modo navegação), num `next build && next start` local, com uma sessão de teste em `@example.com` e um registro no diário.
+
+| Página         | Acessibilidade (claro) | Acessibilidade (escuro) | Boas práticas |
+| -------------- | ---------------------- | ----------------------- | ------------- |
+| `/entrar`      | 100                    | 100                     | 100           |
+| `/diario`      | 100                    | 100                     | 100           |
+| `/diario/novo` | 100                    | 100                     | 100           |
+
+- **SEO 60 é de propósito:** `robots: noindex, nofollow` em todas as páginas; um diário não entra em buscador.
+- **Aviso sem peso na nota (`label-content-name-mismatch`, WCAG 2.5.3 "Rótulo no nome"):** o link do perfil no menu mostra "PF Pessoa Farol Meu diário" e se chama "Pessoa Farol, seu perfil"; o avatar da barra mostra "PF" e se chama "Seu perfil". Quem usa controle por voz e fala o texto visível pode não acertar o link. Correção de design, em `components/`.

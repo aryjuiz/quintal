@@ -13,6 +13,10 @@ type Doc = {
   cover_i?: unknown;
 };
 
+/** Um texto aparado em NFC (o Open Library às vezes manda acentos decompostos). */
+const clean = (value: unknown): string | null =>
+  text(value)?.normalize("NFC").trim() ?? null;
+
 const WORK_KEY = /^\/works\/(OL\d{1,12}W)$/;
 const TITLE_MAX = 300;
 
@@ -38,10 +42,10 @@ export async function searchOpenLibrary(
 
   return (body.docs as Doc[]).flatMap((doc) => {
     const key = typeof doc.key === "string" ? WORK_KEY.exec(doc.key) : null;
-    const title = text(doc.title)?.trim() ?? null;
+    const title = clean(doc.title);
     if (key === null || title === null || title.length > TITLE_MAX) return [];
     const authors = Array.isArray(doc.author_name)
-      ? doc.author_name.flatMap((name) => text(name)?.trim() ?? [])
+      ? doc.author_name.flatMap((name) => clean(name) ?? [])
       : [];
     const coverId =
       typeof doc.cover_i === "number" && Number.isInteger(doc.cover_i)

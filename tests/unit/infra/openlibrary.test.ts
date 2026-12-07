@@ -74,3 +74,24 @@ test("an answer without docs is a ServiceError", async () => {
     searchOpenLibrary("x", jest.fn().mockResolvedValue(Response.json({}))),
   ).rejects.toBeInstanceOf(ServiceError);
 });
+
+test("titles and authors come back in NFC, even when the provider decomposes accents", async () => {
+  const decomposed = "João Guimarães Rosa".normalize("NFD");
+  const fetchImpl = jest.fn().mockResolvedValue(
+    Response.json({
+      docs: [
+        {
+          key: "/works/OL1W",
+          title: "Grande sertão".normalize("NFD"),
+          author_name: [decomposed],
+        },
+      ],
+    }),
+  );
+  const [entry] = await searchOpenLibrary("x", fetchImpl);
+  expect(entry.title).toBe("Grande sertão".normalize("NFC"));
+  expect(entry.creator).toBe("João Guimarães Rosa".normalize("NFC"));
+  expect(entry.snapshot.authors).toEqual([
+    "João Guimarães Rosa".normalize("NFC"),
+  ]);
+});

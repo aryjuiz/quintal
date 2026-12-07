@@ -49,8 +49,12 @@ export function TastePicker({
 
   useEffect(() => {
     if (!open) return;
-    if (first.current) first.current.focus();
-    else panel.current?.querySelector<HTMLElement>("input, button")?.focus();
+    if (first.current) {
+      first.current.focus();
+      return;
+    }
+    // No status e na nota: o foco vai para o status marcado.
+    panel.current?.querySelector<HTMLElement>("input:checked")?.focus();
   }, [open, current]);
 
   useEffect(() => {

@@ -14,6 +14,7 @@ const moment: Moment = {
   occurredTz: "America/Sao_Paulo",
   occurredPrecision: "minute",
   song: null,
+  taste: null,
   createdAt: new Date("2026-12-05T01:14:00.000Z"),
   updatedAt: new Date("2026-12-05T01:14:00.000Z"),
 };

@@ -30,8 +30,8 @@ ALTER TABLE moments
   ADD COLUMN taste_item_id uuid REFERENCES taste_items (id),
   ADD COLUMN taste_status text CHECK (taste_status IN ('want', 'doing', 'done', 'again')),
   ADD COLUMN rating smallint CHECK (rating BETWEEN 1 AND 10),
-  ADD CONSTRAINT moments_taste_status_check CHECK ((taste_item_id IS NULL) = (taste_status IS NULL)),
-  ADD CONSTRAINT moments_taste_rating_check CHECK (rating IS NULL OR (taste_status IS NOT NULL AND taste_status <> 'want'));
+  ADD CONSTRAINT moments_taste_item_status_check CHECK ((taste_item_id IS NULL) = (taste_status IS NULL)),
+  ADD CONSTRAINT moments_taste_item_rating_check CHECK (rating IS NULL OR (taste_status IS NOT NULL AND taste_status <> 'want'));
 CREATE INDEX moments_taste_item_idx ON moments (taste_item_id) WHERE taste_item_id IS NOT NULL;
 
 -- Down Migration

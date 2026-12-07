@@ -18,6 +18,7 @@ function moment(id: string, occurredAt: string): Moment {
     occurredTz: "America/Sao_Paulo",
     occurredPrecision: "minute",
     song: null,
+    taste: null,
     createdAt: new Date(occurredAt),
     updatedAt: new Date(occurredAt),
   };

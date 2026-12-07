@@ -10,6 +10,7 @@ const base: Moment = {
   occurredTz: "America/Sao_Paulo",
   occurredPrecision: "minute",
   song: null,
+  taste: null,
   createdAt: new Date(),
   updatedAt: new Date(),
 };

@@ -9,10 +9,12 @@ import {
 } from "app/(app)/diario/actions";
 import { DEFAULT_TZ, type Precision } from "lib/dates";
 import { detectShortcut } from "lib/shortcuts";
-import type { MomentKind, SongSnapshot } from "models/moment-data";
+import type { MomentKind, MomentTaste, SongSnapshot } from "models/moment-data";
 import { DateChip, useDateChoice } from "./DateChip";
 import { ComposerTools } from "./ComposerTools";
 import { MusicPicker } from "./MusicPicker";
+import { choiceFromTaste, type TasteChoice } from "./taste-choice";
+import { TastePicker } from "./TastePicker";
 import styles from "./composer.module.css";
 
 export type ComposerMoment = {
@@ -23,6 +25,7 @@ export type ComposerMoment = {
   precision: Precision;
   tz: string;
   song: SongSnapshot | null;
+  taste: MomentTaste | null;
 };
 
 const initialState: ActionResult = { ok: true };
@@ -49,7 +52,12 @@ export function Composer({
   const [kind, setKind] = useState<MomentKind>(moment?.kind ?? "thought");
   const [song, setSong] = useState<SongSnapshot | null>(moment?.song ?? null);
   const [musicOpen, setMusicOpen] = useState(false);
+  const [taste, setTaste] = useState<TasteChoice | null>(
+    choiceFromTaste(moment?.taste ?? null),
+  );
+  const [bookOpen, setBookOpen] = useState(false);
   const discButton = useRef<HTMLButtonElement>(null);
+  const bookButton = useRef<HTMLButtonElement>(null);
   // Novo momento: o fuso do aparelho. Editar: o fuso em que ele foi escrito.
   const deviceTz = useSyncExternalStore(
     noSubscribe,
@@ -114,10 +122,13 @@ export function Composer({
 
       <div className={styles.tools}>
         <ComposerTools
-          available={["disco"]}
-          discRef={discButton}
-          expanded={musicOpen ? "disco" : null}
-          onChoose={() => setMusicOpen(!musicOpen)}
+          available={["livro", "disco"]}
+          refs={{ livro: bookButton, disco: discButton }}
+          expanded={musicOpen ? "disco" : bookOpen ? "livro" : null}
+          onChoose={(comodo) => {
+            if (comodo === "disco") setMusicOpen(!musicOpen);
+            if (comodo === "livro") setBookOpen(!bookOpen);
+          }}
         />
         <label className={styles.idea}>
           <input
@@ -138,6 +149,14 @@ export function Composer({
           open={musicOpen}
           onOpenChange={setMusicOpen}
           trigger={discButton}
+        />
+        <TastePicker
+          kind="book"
+          choice={taste}
+          onChange={setTaste}
+          open={bookOpen}
+          onOpenChange={setBookOpen}
+          trigger={bookButton}
         />
         <span className={styles.audience}>
           <LockIcon size={15} aria-hidden="true" />

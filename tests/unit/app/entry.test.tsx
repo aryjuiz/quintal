@@ -242,3 +242,60 @@ test("no variant uses a middle dot", () => {
   }
   expect(renderMoment({ ...moment, song })).not.toContain("·");
 });
+
+describe("a moment with a book", () => {
+  const taste: NonNullable<Moment["taste"]> = {
+    item: {
+      id: "33333333-3333-4333-8333-333333333333",
+      kind: "book",
+      provider: "openlibrary",
+      title: "Grande sertão",
+      creator: "João Guimarães Rosa",
+      year: 1956,
+      coverUrl: "https://covers.openlibrary.org/b/id/13909068-M.jpg",
+    },
+    status: "done",
+    rating: 4.5,
+  };
+
+  test("becomes a book on the margin of the Biblioteca, with stars and shelf", () => {
+    const html = renderMoment({ ...moment, taste });
+    expect(html).toContain('alt="Capa de Grande sertão"');
+    expect(html).toContain('class="cover livro"');
+    expect(html).toContain("João Guimarães Rosa, 1956");
+    expect(html).toContain('aria-label="Nota 4,5 de 5"');
+    expect(html).toContain("Na Biblioteca, em Lidos");
+    expect(html).toMatch(/<a [^>]*href="\/comodos\/biblioteca"[^>]*>/);
+    expect(html).toContain("--cor:var(--comodo-livro)");
+  });
+
+  test("the book takes the object spot; the song goes to the song line", () => {
+    const html = renderMoment({ ...moment, taste, song });
+    expect(html).toContain('class="cover livro"');
+    expect(html).not.toContain('class="cover disco"');
+    expect(html).toContain("Música:");
+    expect(html).toContain("Clube da Esquina");
+  });
+
+  test("a wanted book written by hand: no cover, no stars, no empty author", () => {
+    const html = renderMoment({
+      ...moment,
+      taste: {
+        item: {
+          ...taste.item,
+          provider: "manual",
+          creator: null,
+          coverUrl: null,
+        },
+        status: "want",
+        rating: null,
+      },
+    });
+    expect(html).not.toContain("<img");
+    expect(html).toContain("Grande sertão");
+    expect(html).toContain(">1956<");
+    expect(html).not.toContain(", 1956");
+    expect(html).not.toContain("Nota");
+    expect(html).toContain("Na Biblioteca, em Quero ler");
+  });
+});

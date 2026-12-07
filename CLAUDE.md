@@ -96,7 +96,7 @@ A identidade é o **caderno com margem** (spec em `docs/superpowers/specs/2026-1
 20. **O atributo `height` do `<img>` vence o `aspect-ratio`** do CSS: use `height: auto` quando o quadro vier da proporção.
 21. **O `click` do Playwright espera o elemento parar**: em elementos animados, teste com foco + Enter ou com movimento reduzido.
 22. **O modo estrito roda os efeitos duas vezes**: devolva o foco de um diálogo de forma síncrona, nunca com `requestAnimationFrame` na limpeza.
-23. **O Wikimedia responde 429 ao `/_next/image`** quando várias miniaturas são pedidas de uma vez (o otimizador busca do servidor). É passageiro: espere alguns segundos e recarregue; o que já foi otimizado fica em cache.
+23. **O Wikimedia responde 429 ao `/_next/image`** quando várias miniaturas são pedidas de uma vez com o cache frio (o otimizador busca do servidor). É passageiro: espere alguns segundos e recarregue; o que já foi otimizado fica em cache.
 24. **`useReducedMotion` do `motion` é `null` no servidor**: uma página que já chega com a animação marcada (`?salvo=1` recarregado) e movimento reduzido no aparelho hidrata com atributos diferentes (aviso só em dev). O CSS em `@media (prefers-reduced-motion: reduce)` segura a capa parada.
 25. **Cadastro fechado também em dev**: o link mágico só sai para o `ADMIN_EMAIL` ou para quem já está em `users`. Para uma sessão de teste, crie a pessoa no banco local (como faz `orchestrator.createUser`), peça o link em `/entrar` e abra o e-mail no Mailpit (`http://localhost:8025`).
 26. **`npm test` apaga o banco de dev**: os testes de integração derrubam o schema `public`. Rode a suíte antes de montar dados para capturas, não depois.
@@ -104,4 +104,3 @@ A identidade é o **caderno com margem** (spec em `docs/superpowers/specs/2026-1
 28. **Texto em `px` não cresce com o tamanho de fonte do navegador**: o zoom (Ctrl +) aumenta tudo, mas quem só aumenta a fonte padrão vê a interface crescer (em `rem`) e o texto dos registros parado (17 px). Medido com `html { font-size: 200% }`.
 29. **Registros do mesmo minuto não saem do mais novo para o mais velho**: a hora é guardada até o minuto e o desempate é pelo `id` (um UUID aleatório). A estante ordena por `created_at`, então o disco mais novo da estante pode não ser o primeiro do diário.
 30. **A CSP não tem host de imagem nem nonce em `style-src`**: capas e fotos passam pelo `/_next/image` (o navegador só fala com o Quintal) e o `motion` escreve `style` inline; com um nonce em `style-src`, o navegador ignoraria o `'unsafe-inline'`. Imagem nova de fora entra em `images.remotePatterns`, nunca na CSP.
-31. **O Wikimedia responde 429 ao `/_next/image`** quando várias miniaturas pedem juntas com o cache frio (visto no `/prototipos/feed`); recarregar resolve. Não é CSP.

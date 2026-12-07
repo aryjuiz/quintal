@@ -1,0 +1,243 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { createElement } from "react";
+import { renderToString } from "react-dom/server";
+import { Entry, entryFromMoment, type EntryData } from "components/entry/Entry";
+import type { Moment, SongSnapshot } from "models/moment-data";
+
+const moment: Moment = {
+  id: "11111111-1111-4111-8111-111111111111",
+  authorId: "22222222-2222-4222-8222-222222222222",
+  kind: "thought",
+  body: "Chuva fina e café passado.",
+  occurredAt: new Date("2026-12-05T01:14:00.000Z"),
+  occurredTz: "America/Sao_Paulo",
+  occurredPrecision: "minute",
+  song: null,
+  createdAt: new Date("2026-12-05T01:14:00.000Z"),
+  updatedAt: new Date("2026-12-05T01:14:00.000Z"),
+};
+
+const song: SongSnapshot = {
+  provider: "itunes",
+  providerId: "1",
+  title: "Clube da Esquina",
+  artist: "Milton Nascimento e Lô Borges",
+  album: null,
+  artworkUrl: "https://is1-ssl.mzstatic.com/image/thumb/capa/400x400bb.jpg",
+  url: null,
+};
+
+const render = (entry: EntryData) =>
+  renderToString(createElement(Entry, { entry }));
+const renderMoment = (m: Moment) => render(entryFromMoment(m));
+
+const own: EntryData = {
+  id: "own",
+  author: { kind: "own" },
+  time: { iso: "2026-12-05T01:14:00.000Z", text: "22:14" },
+  audience: "private",
+  body: "Só texto.",
+};
+
+const friend: EntryData = {
+  id: "friend",
+  author: {
+    kind: "friend",
+    name: "Lia Moreira",
+    avatarUrl: "https://is1-ssl.mzstatic.com/rosto.jpg",
+  },
+  time: { iso: "2026-12-04T23:40:00.000Z", text: "20:40" },
+  audience: "circle",
+  body: "Revi depois de dez anos.",
+  work: {
+    comodo: "filme",
+    title: "Central do Brasil",
+    by: "Walter Salles",
+    year: 1998,
+    coverUrl: "https://is1-ssl.mzstatic.com/poster.jpg",
+    rating: 4.5,
+  },
+  replies: [
+    { name: "Ary", avatarUrl: null, text: "Vamos ver juntos?", isViewer: true },
+    {
+      name: "Lia",
+      avatarUrl: "https://is1-ssl.mzstatic.com/rosto.jpg",
+      text: "Quinta. Eu levo o lenço.",
+    },
+  ],
+  actions: ["reply", "save", "want"],
+};
+
+const group: EntryData = {
+  id: "group",
+  author: {
+    kind: "group",
+    name: "Cineclube da quinta",
+    mark: "C",
+    color: "filme",
+    byline: "Caio escreveu",
+  },
+  time: { iso: "2026-12-04T16:30:00.000Z", text: "13:30" },
+  audience: "group",
+  body: "Quinta que vem: Bacurau, 20h.",
+  actions: ["reply", "want"],
+};
+
+const photos: EntryData = {
+  id: "photos",
+  author: { kind: "own" },
+  time: { iso: "2026-12-04T00:50:00.000Z", text: "21:50" },
+  audience: "private",
+  place: "Lençóis Maranhenses",
+  body: "Ainda tem areia na mochila.",
+  photos: [
+    { src: "https://is1-ssl.mzstatic.com/1.jpg", alt: "Dunas com lagoas" },
+    { src: "https://is1-ssl.mzstatic.com/2.jpg", alt: "Serra ao pôr do sol" },
+    { src: "https://is1-ssl.mzstatic.com/3.jpg", alt: "Praia vista do alto" },
+  ],
+  photosMore: 4,
+  destination: "No Varal, em Viagens",
+};
+
+test("a text-only moment of the minute: no image, the time and Só eu, no name", () => {
+  const html = renderMoment(moment);
+  expect(html).not.toContain("<img");
+  expect(html).toContain("22:14");
+  expect(html).toContain("<time");
+  expect(html).toContain("Só eu");
+  expect(html).not.toContain("--cor");
+  expect(html).not.toContain("Lia");
+});
+
+test("a song with artwork becomes an album on the margin of the Discoteca", () => {
+  const html = renderMoment({ ...moment, song });
+  expect(html).toContain("<img");
+  expect(html).toContain('alt="Capa de Clube da Esquina"');
+  expect(html).toContain('class="cover disco"');
+  expect(html).toContain("Na Discoteca");
+  expect(html).toContain("--cor:var(--comodo-disco)");
+  expect(html).not.toContain("Música:");
+});
+
+test("the disc destination links to the Discoteca", () => {
+  const html = renderMoment({ ...moment, song });
+  expect(html).toMatch(/<a [^>]*href="\/comodos\/discoteca"[^>]*>/);
+  expect(html).toContain("Na Discoteca");
+});
+
+test("a song without artwork stays on the song line, with the album margin", () => {
+  const html = renderMoment({ ...moment, song: { ...song, artworkUrl: null } });
+  expect(html).not.toContain("<img");
+  expect(html).toContain("Música:");
+  expect(html).toContain("--cor:var(--comodo-disco)");
+});
+
+test("a moment of the day shows no time", () => {
+  const html = renderMoment({ ...moment, occurredPrecision: "day" });
+  expect(html).not.toContain("<time");
+});
+
+test("an idea says so, without capitals", () => {
+  const html = renderMoment({ ...moment, kind: "idea" });
+  expect(html).toContain("Ideia");
+  expect(html).not.toContain("IDEIA");
+});
+
+test("a long unbroken word wraps anywhere in the body", () => {
+  const long = "uma_palavra_muito_longa_sem_espacos_".repeat(6);
+  const html = renderMoment({ ...moment, body: long });
+  expect(html).toContain(`class="body"`);
+  expect(html).toContain(long);
+  const css = readFileSync(
+    join(process.cwd(), "components/entry/entry.module.css"),
+    "utf8",
+  );
+  const rule = css.match(/\.body\s*\{([^}]*)\}/);
+  expect(rule?.[1]).toContain("overflow-wrap: anywhere");
+});
+
+test("the body goes as text: markup is escaped", () => {
+  const html = render({ ...own, body: "<img src=x onerror=alert(1)>" });
+  expect(html).not.toContain("<img src=x");
+  expect(html).toContain("&lt;img src=x");
+});
+
+test("a friend's entry comes with the face, the name and the note background", () => {
+  const html = render(friend);
+  expect(html).toContain("Lia Moreira");
+  expect(html).toMatch(
+    /<img[^>]*alt=""[^>]*class="face"|<img[^>]*class="face"[^>]*alt=""/,
+  );
+  expect(html).toContain("bilhete");
+  expect(html).toContain("para o círculo");
+  expect(html).toContain("--cor:var(--comodo-filme)");
+  expect(html).toContain('alt="Pôster de Central do Brasil"');
+  expect(html).toContain("Walter Salles, 1998");
+  expect(html).toContain('aria-label="Nota 4,5 de 5"');
+});
+
+test("a friend without a photo gets initials in the face spot", () => {
+  const html = render({
+    ...friend,
+    author: { kind: "friend", name: "Lia Moreira", avatarUrl: null },
+    work: undefined,
+    replies: undefined,
+  });
+  expect(html).not.toContain("<img");
+  expect(html).toContain(">LM<");
+});
+
+test("a group entry shows the square mark and who wrote, without audience", () => {
+  const html = render(group);
+  expect(html).toContain("groupMark");
+  expect(html).toMatch(/class="groupMark"[^>]*>C</);
+  expect(html).toContain("Cineclube da quinta");
+  expect(html).toContain("Caio escreveu");
+  expect(html).toContain("bilhete");
+  expect(html).not.toContain("Só eu");
+  expect(html).not.toContain("para o círculo");
+  expect(html).toContain('aria-label="Vou"');
+});
+
+test("two replies hang in the conversation, with no count", () => {
+  const html = render(friend);
+  expect(html.match(/class="reply"/g)).toHaveLength(2);
+  expect(html).toContain("Quinta. Eu levo o lenço.");
+  expect(html).toContain("Você");
+  expect(html).not.toContain("respostas");
+});
+
+test("each action is named, even when its visible label hides on the phone", () => {
+  const html = render(friend);
+  expect(html).toContain('aria-label="Responder"');
+  expect(html).toContain('aria-label="Guardar"');
+  expect(html).toContain('aria-label="Quero ver"');
+});
+
+test("photos fill the strip with +N on the last one and their destination", () => {
+  const html = render(photos);
+  expect(html.match(/<img/g)).toHaveLength(3);
+  expect(html).toContain('alt="Dunas com lagoas"');
+  expect(html).toContain("+4");
+  expect(html).toContain("No Varal, em Viagens");
+  expect(html).toContain("Lençóis Maranhenses");
+  expect(html).toContain("--cor:var(--comodo-foto)");
+});
+
+test("the menu slot lands in the entry", () => {
+  const html = renderToString(
+    createElement(Entry, {
+      entry: own,
+      menu: createElement("button", { type: "button" }, "Opções"),
+    }),
+  );
+  expect(html).toContain("Opções");
+});
+
+test("no variant uses a middle dot", () => {
+  for (const entry of [own, friend, group, photos]) {
+    expect(render(entry)).not.toContain("·");
+  }
+  expect(renderMoment({ ...moment, song })).not.toContain("·");
+});

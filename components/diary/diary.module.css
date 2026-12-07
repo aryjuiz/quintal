@@ -1,0 +1,205 @@
+/* Linha do tempo do diário: título, caderno, dias, avisos e fim da lista. */
+
+/* A folha inteira: a margem conta 96 px da borda dela, não de uma coluna. */
+.main {
+  min-width: 0;
+}
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px var(--space-4) 12px calc(var(--margem-x) + 16px);
+  border-bottom: 1px solid var(--pauta);
+  background: color-mix(in srgb, var(--folha) 92%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-read);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: var(--read-tracking);
+  line-height: 1.15;
+}
+
+.tagline {
+  margin: 2px 0 0;
+  color: var(--tinta-3);
+  font-size: var(--text-sm);
+}
+
+.barActions {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+}
+
+/* O nome do link do avatar vem deste texto, não de aria-label. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.avatarLink {
+  display: grid;
+  place-content: center;
+  width: var(--target-min);
+  height: var(--target-min);
+  border-radius: 50%;
+  text-decoration: none;
+}
+
+/* Um dia: a data na margem e, à direita, os registros (irmãos, para o fio). */
+.day {
+  position: relative;
+}
+
+.day + .day {
+  border-top: 1px solid var(--pauta);
+}
+
+.dayMark {
+  position: absolute;
+  top: 20px;
+  left: 0;
+}
+
+.end {
+  margin: 0;
+  padding: 26px 24px 60px calc(var(--margem-x) + 24px);
+  color: var(--tinta-3);
+  font-family: var(--font-read);
+  font-style: italic;
+}
+
+.more {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-5) var(--space-4);
+}
+
+.secondary {
+  display: inline-grid;
+  place-content: center;
+  min-height: 48px;
+  padding: 0 var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.primary {
+  display: inline-grid;
+  place-content: center;
+  min-height: 48px;
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.jumpNote {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  padding: var(--space-3) var(--space-4) var(--space-3)
+    calc(var(--margem-x) + 24px);
+  color: var(--tinta-3);
+  font-size: var(--text-sm);
+}
+
+.jumpNote a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  color: var(--tinta);
+}
+
+/* "Guardado." e "Excluído": uma frase ao lado da margem, sem cartão */
+.notice {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-1) var(--space-4) var(--space-1)
+    calc(var(--margem-x) + 16px);
+  color: var(--tinta-2);
+}
+
+/* Recebe o foco só para ser anunciado; não é controle, então sem anel. */
+.notice:focus {
+  outline: none;
+}
+
+.noticeText {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.undo {
+  min-height: var(--target-min);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--accent-strong);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.emptyText {
+  margin: 0;
+  padding: var(--space-5) var(--space-4) var(--space-7)
+    calc(var(--margem-x) + 16px);
+  color: var(--tinta-3);
+  font-family: var(--font-read);
+  font-size: var(--text-read);
+  font-style: italic;
+  line-height: var(--leading-read);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .primary:hover {
+    background: color-mix(in srgb, var(--accent) 86%, var(--ink));
+  }
+
+  .secondary:hover,
+  .undo:hover {
+    background: color-mix(in srgb, var(--folha) 86%, var(--tinta));
+  }
+}
+
+@media (max-width: 759px) {
+  .bar {
+    position: static;
+    padding: 4px var(--space-4) 8px var(--space-4);
+    backdrop-filter: none;
+  }
+
+  .title {
+    font-size: 22px;
+  }
+
+  .dayMark {
+    top: 16px;
+  }
+}

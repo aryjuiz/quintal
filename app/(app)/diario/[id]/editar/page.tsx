@@ -1,0 +1,55 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { CancelLink } from "components/composer/CancelLink";
+import { Composer } from "components/composer/Composer";
+import styles from "components/composer/composer.module.css";
+import { Notebook } from "components/notebook/Notebook";
+import { NotFoundError } from "infra/errors";
+import { zonedInputValue } from "lib/local-input";
+import { findOwnMoment, type Moment } from "models/moment";
+import { requireConsentedViewer } from "models/session";
+
+export const metadata: Metadata = { title: "Editar momento · Quintal" };
+
+export default async function EditMomentPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const viewer = await requireConsentedViewer();
+  const { id } = await params;
+  let moment: Moment;
+  try {
+    moment = await findOwnMoment(viewer, id);
+  } catch (error) {
+    if (error instanceof NotFoundError) notFound();
+    throw error;
+  }
+
+  return (
+    <main className={styles.page}>
+      <header className={styles.bar}>
+        <CancelLink initialBody={moment.body} />
+        <h1 className={styles.title}>Editar momento</h1>
+        <span />
+      </header>
+      <Notebook>
+        <Composer
+          moment={{
+            id: moment.id,
+            body: moment.body,
+            kind: moment.kind,
+            local: zonedInputValue(
+              moment.occurredAt,
+              moment.occurredTz,
+              moment.occurredPrecision,
+            ),
+            precision: moment.occurredPrecision,
+            tz: moment.occurredTz,
+            song: moment.song,
+          }}
+        />
+      </Notebook>
+    </main>
+  );
+}

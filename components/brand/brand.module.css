@@ -1,0 +1,28 @@
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  color: var(--brand);
+  font-family: var(--font-read);
+  font-size: 1.6rem;
+  font-weight: 500;
+  letter-spacing: var(--read-tracking);
+  line-height: 1;
+}
+
+.word {
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.q {
+  width: 0.92em;
+  height: 1.1em;
+  margin-right: 0.02em;
+  stroke-width: 2.2;
+  transform: translateY(0.15em);
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

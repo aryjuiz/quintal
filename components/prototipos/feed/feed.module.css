@@ -1,0 +1,75 @@
+/* O topo da folha do protótipo: título, frase e os filtros do feed. */
+
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  padding: 18px var(--space-4) 0 calc(var(--margem-x) + 16px);
+  border-bottom: 1px solid var(--pauta);
+  background: color-mix(in srgb, var(--folha) 92%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-read);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: var(--read-tracking);
+  line-height: 1.15;
+}
+
+.tagline {
+  margin: 2px 0 4px;
+  color: var(--tinta-3);
+  font-size: var(--text-sm);
+}
+
+.filters {
+  display: flex;
+  gap: 22px;
+}
+
+.filters a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  color: var(--tinta-3);
+  font-size: 15px;
+  text-decoration: none;
+}
+
+.filters a[aria-current="page"] {
+  color: var(--tinta);
+  font-weight: 600;
+}
+
+/* O filtro atual pousa na linha de baixo do topo */
+.filters a[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  background: var(--tinta);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .filters a:hover {
+    color: var(--tinta);
+  }
+}
+
+@media (max-width: 759px) {
+  .top {
+    position: static;
+    padding: 4px var(--space-4) 0;
+    backdrop-filter: none;
+  }
+
+  .title {
+    font-size: 22px;
+  }
+}

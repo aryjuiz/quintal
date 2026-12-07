@@ -6,7 +6,7 @@ Este arquivo é a spec viva do projeto: todo agente lê antes de começar. Cada 
 
 Diário de momentos e gostos em que cada página escolhe quem pode ler. Tudo nasce privado ("Só eu"); a pessoa divide com o círculo, com pessoas escolhidas, com uma comunidade ou por link secreto. Os gostos (livros, filmes, discos, viagens) viram os **Cômodos**: Biblioteca, Locadora, Discoteca e Varal.
 
-- Design aprovado e ajustes: `docs/superpowers/specs/2026-12-03-quintal-design.md` (a autoridade).
+- Design aprovado e ajustes: `docs/superpowers/specs/2026-12-03-quintal-design.md` (a autoridade nas regras de produto) e `docs/superpowers/specs/2026-12-04-caderno-com-margem-design.md` (a autoridade no visual).
 - Planos de execução: `docs/superpowers/plans/` (M0 fundação, M1 meu diário).
 - Telas de referência: `design/mockups/` (index, estantes) e o protótipo `app/prototipos/biblioteca`.
 - Pesquisa completa: fora do repositório, em `~/Documents/Projects/reports/`.
@@ -20,7 +20,7 @@ Diário de momentos e gostos em que cada página escolhe quem pode ler. Tudo nas
 
 ## Stack e comandos
 
-Next.js 16 (App Router) + TypeScript strict · Postgres 17 (Docker local na porta **5433**, Neon `aws-sa-east-1` em produção) · `pg` + node-pg-migrate (SQL, sem ORM) · Better Auth (M1) · Jest 30 · Vercel `gru1`.
+Next.js 16 (App Router) + TypeScript strict · Postgres 18 (Docker local na porta **5433**, Neon `aws-sa-east-1` em produção) · `pg` + node-pg-migrate (SQL, sem ORM) · Better Auth (M1) · Jest 30 · Vercel `gru1`.
 
 ```bash
 nvm use                      # Node 24 (CI e Vercel usam 24)
@@ -52,11 +52,17 @@ Imports pela raiz (`import database from "infra/database"`). Estrutura: `app/` (
 
 ## Design
 
-- Tokens únicos em `design/tokens.css` (cores com `light-dark()`: modo **Café** claro, **Vinho** escuro). Nada de cor solta em componente.
-- Fontes: Literata (leitura) e Figtree (interface), via `next/font`. Ícones: Phosphor.
-- WCAG 2.2 AA: texto ≥ 4,5:1 (há teste em `tests/unit/design/contrast.test.ts`), alvos ≥ 44 px, foco visível, tudo para sob movimento reduzido.
-- Movimento com `motion` (molas), reordenar com `@dnd-kit` (toque longo + teclado). Conteúdo real (capas, pôsteres, fotos) em vez de desenho: é o que dá aspecto premium.
-- Conferir telas com o Playwright CLI (`playwright-cli`) em 390 e 1280, nos dois modos, antes de abrir o PR.
+A identidade é o **caderno com margem** (spec em `docs/superpowers/specs/2026-12-04-caderno-com-margem-design.md`, rascunho aprovado fora do repositório em `.superpowers/brainstorm/proposta-feed/`).
+
+- **Modo claro ou escuro, escolha da pessoa; cor por cômodo.** O modo é claro, escuro ou automático (o do aparelho), escolhido em `/eu` e guardado no cookie `quintal-tema`. Café e Vinho deixaram de ser modos. A cor diz de que cômodo algo é, nunca enfeita.
+- **Tokens únicos em `design/tokens.css`**, com `light-dark()`. Nada de cor solta em componente. Os nomes novos: `--papel` (fundo), `--folha` (a coluna do caderno), `--tinta`, `--tinta-2` e `--tinta-3` (texto, do mais forte ao mais leve), `--pauta` (linhas finas), `--margem` (a linha da margem), `--cafe` (marca e diário), `--bilhete` (fundo do que chega dos outros) e as cores de cômodo `--comodo-livro`, `--comodo-filme`, `--comodo-disco` e `--comodo-foto`. Para forma: `--margem-x`, `--raio-objeto`, `--raio-grupo` e `--sombra-objeto`. Os nomes antigos (`--ink`, `--surface`, `--brand`…) só apontam para os novos enquanto as telas migram: não use em código novo.
+- **A margem é a assinatura.** Uma linha vertical a 96 px da borda da folha no computador e a 58 px no celular (`--margem-x`). À esquerda fica o dia (Figtree Light 34 px, algarismos tabulares); o trecho ao lado de cada registro leva a cor do cômodo do objeto ligado, e o rosto de quem escreveu fica em cima da linha. Página dentro da casca ocupa a folha inteira: um `max-width` próprio afasta a margem da borda.
+- **Formas:** objeto com proporção verdadeira e cantos de 1 a 3 px (livro e filme 2:3, disco quadrado); pessoa redonda; grupo quadrado com cantos de 9 px. Só o seletor de público, Guardar e Escrever são pílulas. O feed não tem cartões: é uma folha contínua, com registros separados por uma linha de 1 px.
+- **Sem caixa alta, sem ponto do meio, sem contagem.** Nada de sobretítulos, metadados ligados por "·" (há teste em `tests/unit/design/no-middle-dot.test.ts`), setas no fim de link ou números de curtidas, seguidores e respostas.
+- Fontes: Literata só para escrita (o texto das pessoas, o título da obra e o da página) e Figtree para a interface, via `next/font`. Ícones: Phosphor.
+- WCAG 2.2 AA: texto ≥ 4,5:1 nos dois modos (há teste em `tests/unit/design/contrast.test.ts`), alvos ≥ 44 px, foco visível de 2 px em anil afastado 2 px, nada se mexe com movimento reduzido.
+- Movimento com `motion`: um momento só, a capa indo do registro para a estante ao guardar. Conteúdo real (capas, pôsteres, fotos) em vez de desenho.
+- Conferir telas com o Playwright CLI (`playwright-cli`) em 1280, 1024, 390 e 320, claro e escuro, antes de abrir o PR. Em 320, olhe a margem com "domingo," e com um registro só de ano.
 
 ## Checklist antes do PR
 
@@ -90,3 +96,15 @@ Imports pela raiz (`import database from "infra/database"`). Estrutura: `app/` (
 20. **O atributo `height` do `<img>` vence o `aspect-ratio`** do CSS: use `height: auto` quando o quadro vier da proporção.
 21. **O `click` do Playwright espera o elemento parar**: em elementos animados, teste com foco + Enter ou com movimento reduzido.
 22. **O modo estrito roda os efeitos duas vezes**: devolva o foco de um diálogo de forma síncrona, nunca com `requestAnimationFrame` na limpeza.
+23. **O Wikimedia responde 429 ao `/_next/image`** quando várias miniaturas são pedidas de uma vez com o cache frio (o otimizador busca do servidor). É passageiro: espere alguns segundos e recarregue; o que já foi otimizado fica em cache.
+24. **`useReducedMotion` do `motion` é `null` no servidor**: uma página que já chega com a animação marcada (`?salvo=1` recarregado) e movimento reduzido no aparelho hidrata com atributos diferentes (aviso só em dev). O CSS em `@media (prefers-reduced-motion: reduce)` segura a capa parada.
+25. **Cadastro fechado também em dev**: o link mágico só sai para o `ADMIN_EMAIL` ou para quem já está em `users`. Para uma sessão de teste, crie a pessoa no banco local (como faz `orchestrator.createUser`), peça o link em `/entrar` e abra o e-mail no Mailpit (`http://localhost:8025`).
+26. **`npm test` apaga o banco de dev**: os testes de integração derrubam o schema `public`. Rode a suíte antes de montar dados para capturas, não depois.
+27. **A margem do celular é estreita (58 px)**: "domingo," e "segunda," a 13 px e o ano sozinho a 26 px passavam da margem e cortavam em 320 px. Um texto novo ali precisa caber em 50 px.
+28. **Texto em `px` não cresce com o tamanho de fonte do navegador**: o zoom (Ctrl +) aumenta tudo, mas quem só aumenta a fonte padrão vê a interface crescer (em `rem`) e o texto dos registros parado (17 px). Medido com `html { font-size: 200% }`.
+29. **Registros do mesmo minuto não saem do mais novo para o mais velho**: a hora é guardada até o minuto e o desempate é pelo `id` (um UUID aleatório). A estante ordena por `created_at`, então o disco mais novo da estante pode não ser o primeiro do diário.
+30. **A CSP não tem host de imagem nem nonce em `style-src`**: capas e fotos passam pelo `/_next/image` (o navegador só fala com o Quintal) e o `motion` escreve `style` inline; com um nonce em `style-src`, o navegador ignoraria o `'unsafe-inline'`. Imagem nova de fora entra em `images.remotePatterns`, nunca na CSP.
+31. **`pg_dump` com `sslmode=verify-full` precisa de `sslrootcert=system`**: sem ele, o cliente do Postgres não acha a CA e recusa o Neon. A `DATABASE_URL_UNPOOLED` do backup termina em `?sslmode=verify-full&sslrootcert=system`.
+32. **Build de produção local** (`next build && next start`) não lê o `.env.development`: exporte as variáveis antes e aponte `BETTER_AUTH_URL` para a porta usada, ou o login falha.
+33. **`npm ci` antes de um `pull` que traz dependência nova** deixa o `next dev` respondendo 500: puxe primeiro, depois `npm ci`, depois suba o servidor.
+34. **O cache do Jest pode guardar um teste antigo** depois de uma edição feita fora do editor (por exemplo, `sed -i`): a falha mostra o código de antes. Rode `npx jest --clearCache` e repita.

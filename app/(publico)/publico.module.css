@@ -1,0 +1,109 @@
+/* Telas sem sessão: entrar e páginas legais. */
+
+.main {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  padding: var(--space-5) var(--space-4);
+}
+
+.card {
+  display: grid;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: 26rem;
+  padding: var(--space-6) var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.wordmark {
+  margin: 0;
+  color: var(--brand);
+  font-family: var(--font-read);
+  font-size: var(--text-md);
+  font-weight: 500;
+  letter-spacing: var(--read-tracking);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-read);
+  font-size: var(--text-xl);
+  font-weight: 500;
+  letter-spacing: var(--read-tracking);
+}
+
+/* Aviso calmo (exclusão marcada): informa, não alarma. */
+.notice {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+  font-size: var(--text-sm);
+  line-height: var(--leading-ui);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.footer a,
+.article a {
+  color: var(--accent-strong);
+}
+
+.footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+}
+
+/* Páginas legais */
+
+.legal {
+  padding: var(--space-6) var(--space-4) var(--space-7);
+}
+
+.article {
+  max-width: 40rem;
+  margin: 0 auto;
+  font-family: var(--font-read);
+  font-size: var(--text-read);
+  line-height: var(--leading-read);
+}
+
+.article h1 {
+  margin: var(--space-2) 0 var(--space-2);
+  font-size: var(--text-xl);
+  font-weight: 500;
+  letter-spacing: var(--read-tracking);
+}
+
+.article h2 {
+  margin: var(--space-6) 0 var(--space-2);
+  font-family: var(--font-ui);
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.article p,
+.article ul {
+  margin: 0 0 var(--space-3);
+}
+
+.article li + li {
+  margin-top: var(--space-2);
+}
+
+.meta {
+  color: var(--ink-muted);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+}

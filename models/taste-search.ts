@@ -2,7 +2,7 @@ import database from "infra/database";
 import { ServiceError, ValidationError } from "infra/errors";
 import { logger } from "infra/logger";
 import { searchOpenLibrary } from "infra/taste/openlibrary";
-import { fetchTmdbItem, searchTmdb } from "infra/taste/tmdb";
+import { fetchTmdbItem, searchTmdb, tmdbApiKey } from "infra/taste/tmdb";
 import { isSafeCoverUrl, type CatalogEntry } from "lib/taste";
 import { TASTE_ITEM_JSON, type TasteItem } from "models/moment-data";
 import { consumeRateLimit } from "models/rate-limit";
@@ -168,12 +168,21 @@ export function searchBooks(
   );
 }
 
-/** Filmes e séries no TMDB. */
-export function searchFilms(
+const NOT_CONFIGURED =
+  "A busca de filmes ainda não foi configurada. Você pode escrever o filme à mão.";
+
+/**
+ * Filmes e séries no TMDB. Sem `TMDB_API_KEY`, um 503 que diz isso, antes de
+ * gastar o limite ou chamar o TMDB; o resto do composer segue funcionando.
+ */
+export async function searchFilms(
   viewer: Viewer,
   q: string,
   deps: { tmdb?: Search; now?: number } = {},
 ): Promise<TasteItem[]> {
+  if (!deps.tmdb && !tmdbApiKey()) {
+    throw new ServiceError({ message: NOT_CONFIGURED });
+  }
   return searchTaste(
     viewer,
     "film",

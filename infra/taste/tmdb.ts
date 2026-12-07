@@ -30,6 +30,16 @@ const clean = (value: unknown): string | null =>
   text(value)?.normalize("NFC").trim() ?? null;
 
 /**
+ * A credencial do TMDB, só no servidor: `TMDB_API_KEY` na Vercel (variável
+ * sensível) e no `.env.development.local` (nunca no `.env.development`, que é
+ * versionado). Vazia conta como ausente.
+ */
+export function tmdbApiKey(): string | undefined {
+  const key = process.env.TMDB_API_KEY?.trim();
+  return key ? key : undefined;
+}
+
+/**
  * Monta o pedido com a chave: um token de leitura (v4, começa com "eyJ") vai
  * no cabeçalho; uma chave v3 vai em `api_key`. O endereço nunca vai para log.
  * Sem chave configurada, é ServiceError antes de qualquer pedido.
@@ -93,7 +103,7 @@ function toEntry(media: Media, result: Result): CatalogEntry | null {
 export async function searchTmdb(
   term: string,
   fetchImpl: typeof fetch = fetch,
-  apiKey: string | undefined = process.env.TMDB_API_KEY,
+  apiKey: string | undefined = tmdbApiKey(),
 ): Promise<CatalogEntry[]> {
   const body = (await getTmdb(
     "/search/multi",
@@ -118,7 +128,7 @@ export async function searchTmdb(
 export async function fetchTmdbItem(
   externalId: string,
   fetchImpl: typeof fetch = fetch,
-  apiKey: string | undefined = process.env.TMDB_API_KEY,
+  apiKey: string | undefined = tmdbApiKey(),
 ): Promise<CatalogEntry | null> {
   const match = EXTERNAL_ID.exec(externalId);
   if (!match) return null;

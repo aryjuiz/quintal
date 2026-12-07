@@ -120,9 +120,11 @@ export async function getPendingDeletion(
 
 /**
  * Apaga as contas com pedido vencido e não cancelado. As tabelas com
- * `user_id` vão em cascata; o que não tem chave estrangeira sai aqui:
- * links mágicos pendentes (guardam o e-mail) e limites de tentativa com o id
- * na chave (`music:<id>`). Devolve quantas contas saíram.
+ * `user_id` vão em cascata (passkeys inclusive); o que não tem chave
+ * estrangeira sai aqui: links mágicos pendentes (guardam o e-mail), desafios
+ * de cadastro de passkey não terminados (guardam o id e o e-mail em
+ * `userData`) e limites de tentativa com o id na chave (`music:<id>`).
+ * Devolve quantas contas saíram.
  */
 export async function runDueDeletions(now: Date = new Date()): Promise<number> {
   return database.withTransaction(async (client) => {
@@ -139,8 +141,9 @@ export async function runDueDeletions(now: Date = new Date()): Promise<number> {
     await client.query(
       `DELETE FROM verifications
        WHERE CASE WHEN pg_input_is_valid(value, 'jsonb')
-                  THEN value::jsonb ->> 'email' END = ANY($1)`,
-      [emails],
+                  THEN value::jsonb ->> 'email' = ANY($1)
+                    OR value::jsonb -> 'userData' ->> 'id' = ANY($2) END`,
+      [emails, ids],
     );
     await client.query(
       "DELETE FROM app_rate_limits WHERE split_part(key, ':', 2) = ANY($1)",

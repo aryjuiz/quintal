@@ -143,8 +143,16 @@ test("no row anywhere keeps the deleted person's id or email", async () => {
   await orchestrator.grantAllConsents(ana.id);
   await createMoment(ana, { kind: "thought", body: "Some." }, NOW);
   await consumeRateLimit(`music:${ana.id}`, { windowSeconds: 60, max: 30 });
+  await orchestrator.createPasskey(ana.id, { name: "iPhone" });
   await requestDeletion(ana, NOW);
-  await orchestrator.signInAs("ana@quintal.local");
+  const { cookie } = await orchestrator.signInAs("ana@quintal.local");
+  // Um cadastro de passkey começado e nunca terminado: o desafio guardado
+  // leva o id e o e-mail de quem pediu.
+  const challenge = await fetch(
+    `${ORIGIN}/api/auth/passkey/generate-register-options`,
+    { headers: { cookie, origin: ORIGIN, "x-forwarded-for": "10.1.1.3" } },
+  );
+  expect(challenge.status).toBe(200);
   // Um link pedido e nunca aberto: a linha guarda o e-mail.
   expect(await askMagicLink("ana@quintal.local", "10.1.1.2")).toBe(200);
   await orchestrator.waitForEmail("ana@quintal.local");
@@ -156,6 +164,8 @@ test("no row anywhere keeps the deleted person's id or email", async () => {
       "sessions.user_id",
       "app_rate_limits.key",
       "deletion_requests.user_id",
+      "passkeys.user_id",
+      "verifications.value",
     ]),
   );
 
@@ -169,6 +179,8 @@ test("only the person who asked is deleted", async () => {
   const bia = await orchestrator.createUser({ email: "bia@quintal.local" });
   await createMoment(bia, { kind: "thought", body: "Fica." }, NOW);
   await consumeRateLimit(`music:${bia.id}`, { windowSeconds: 60, max: 30 });
+  await orchestrator.createPasskey(ana.id, { name: "Da Ana" });
+  await orchestrator.createPasskey(bia.id, { name: "Da Bia" });
   await requestDeletion(ana, NOW);
   expect(await getPendingDeletion(bia.id)).toBeNull();
 
@@ -177,6 +189,8 @@ test("only the person who asked is deleted", async () => {
   expect(users.rows).toEqual([{ email: "bia@quintal.local" }]);
   expect(await count("moments")).toBe(1);
   expect(await count("app_rate_limits")).toBe(1);
+  const passkeys = await database.query("SELECT name FROM passkeys");
+  expect(passkeys.rows).toEqual([{ name: "Da Bia" }]);
 });
 
 test("deleted moments are purged after 30 days", async () => {

@@ -151,6 +151,32 @@ async function signInAs(
   return { cookie, userId: user.rows[0].id };
 }
 
+/**
+ * Só para testes: grava uma passkey direto no banco, sem a cerimônia (que tem
+ * teste próprio em tests/integration/api/auth/passkey.test.ts).
+ */
+async function createPasskey(
+  userId: string,
+  input: { name: string; createdAt?: Date },
+): Promise<{ id: string; publicKey: string }> {
+  const id = randomUUID();
+  const publicKey = `chave-publica-${id}`;
+  await database.query({
+    text: `INSERT INTO passkeys (id, user_id, name, public_key, credential_id,
+             counter, device_type, backed_up, created_at)
+           VALUES ($1, $2, $3, $4, $5, 0, 'multiDevice', true, $6)`,
+    values: [
+      id,
+      userId,
+      input.name,
+      publicKey,
+      `credencial-${id}`,
+      input.createdAt ?? new Date(),
+    ],
+  });
+  return { id, publicKey };
+}
+
 /** Só para testes: aceita todos os consentimentos da versão atual. */
 async function grantAllConsents(userId: string): Promise<void> {
   await grantConsents(userId, [...REQUIRED_CONSENTS]);
@@ -167,6 +193,7 @@ const orchestrator = {
   createUser,
   signInAs,
   grantAllConsents,
+  createPasskey,
 };
 
 export default orchestrator;

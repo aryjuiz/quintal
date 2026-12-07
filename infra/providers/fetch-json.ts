@@ -1,9 +1,12 @@
 import { ServiceError } from "infra/errors";
 import { logger } from "infra/logger";
 
-export type MusicProvider = "itunes" | "deezer";
+export type Provider = "itunes" | "deezer" | "openlibrary";
 
 const TIMEOUT_MS = 4000;
+// O Open Library pede um User-Agent com o nome do app. Sem e-mail de contato:
+// quem decide pôr um é a pessoa dona do projeto.
+const USER_AGENT = "Quintal/0.1 (diario pessoal)";
 
 type Reason = "timeout" | "network" | "status" | "body" | "shape";
 
@@ -12,11 +15,11 @@ type Reason = "timeout" | "network" | "status" | "body" | "shape";
  * ou a resposta) e devolve o ServiceError que aciona a reserva.
  */
 export function providerFailure(
-  provider: MusicProvider,
+  provider: Provider,
   reason: Reason,
   status?: number,
 ): ServiceError {
-  logger.warn("music.provider_failed", {
+  logger.warn("provider.failed", {
     provider,
     reason,
     ...(status === undefined ? {} : { status }),
@@ -30,7 +33,7 @@ export function providerFailure(
  * responde assim quando passa do limite) viram ServiceError.
  */
 export async function fetchProviderJson(
-  provider: MusicProvider,
+  provider: Provider,
   url: URL,
   fetchImpl: typeof fetch,
 ): Promise<unknown> {
@@ -38,7 +41,7 @@ export async function fetchProviderJson(
   try {
     response = await fetchImpl(url.toString(), {
       cache: "no-store",
-      headers: { accept: "application/json" },
+      headers: { accept: "application/json", "user-agent": USER_AGENT },
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
   } catch (error) {

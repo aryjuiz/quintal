@@ -151,14 +151,16 @@ Restaure sempre num banco novo, nunca por cima de um banco em uso.
 
 ## Se algo der errado
 
-| Sintoma no log                                        | Causa provável e correção                                                          |
-| ----------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `Segredo ausente: NOME`                               | O segredo não foi cadastrado (passo 4).                                            |
-| `root certificate file ... does not exist`            | Falta `sslrootcert=system` na `DATABASE_URL_UNPOOLED`.                             |
-| `server version: 19...; pg_dump version: 18...`       | O Neon subiu de versão: troque `18` por `19` nos dois lugares do workflow.         |
-| `AccessDenied` ou `InvalidAccessKeyId` no `aws s3 cp` | O token expirou ou não tem o bucket no escopo (passo 3).                           |
-| `Backup pequeno demais`                               | O dump saiu vazio: confira se a URL aponta para o banco certo.                     |
-| A chave privada se perdeu                             | Os backups antigos não abrem mais. Gere chaves novas (passo 1) e troque o segredo. |
+| Sintoma no log                                        | Causa provável e correção                                                                  |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `Segredo ausente: NOME`                               | O segredo não foi cadastrado (passo 4).                                                    |
+| `R2_ENDPOINT fora do formato ...`                     | Só o Account ID, espaço ou `http://`: use `https://<ACCOUNT_ID>.r2.cloudflarestorage.com`. |
+| `R2_ENDPOINT termina com um caminho`                  | A URL "S3 API" da página do bucket traz o nome do bucket no fim: tire-o.                   |
+| `root certificate file ... does not exist`            | Falta `sslrootcert=system` na `DATABASE_URL_UNPOOLED`.                                     |
+| `server version: 19...; pg_dump version: 18...`       | O Neon subiu de versão: troque `18` por `19` nos dois lugares do workflow.                 |
+| `AccessDenied` ou `InvalidAccessKeyId` no `aws s3 cp` | O token expirou ou não tem o bucket no escopo (passo 3).                                   |
+| `Backup pequeno demais`                               | O dump saiu vazio: confira se a URL aponta para o banco certo.                             |
+| A chave privada se perdeu                             | Os backups antigos não abrem mais. Gere chaves novas (passo 1) e troque o segredo.         |
 
 ## Registro dos treinos
 

@@ -151,6 +151,15 @@
   text-decoration: none;
 }
 
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .person {
   position: relative;
   display: flex;
@@ -209,6 +218,18 @@
   .label,
   .groupTitle {
     display: none;
+  }
+
+  /* O perfil não tem aria-label: o texto some só da vista e continua dando
+     nome ao link. */
+  .person .label {
+    position: absolute;
+    display: block;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .item {

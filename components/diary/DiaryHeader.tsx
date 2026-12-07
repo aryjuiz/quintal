@@ -25,8 +25,9 @@ export function DiaryHeader({
       </div>
       <div className={styles.barActions}>
         {jump}
-        <Link className={styles.avatarLink} href="/eu" aria-label="Seu perfil">
+        <Link className={styles.avatarLink} href="/eu">
           <Avatar id={viewerId} name={name} />
+          <span className={styles.srOnly}>Seu perfil</span>
         </Link>
       </div>
     </header>

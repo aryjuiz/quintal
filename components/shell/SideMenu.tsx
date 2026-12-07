@@ -115,15 +115,17 @@ export function SideMenu({
       <Link
         className={styles.person}
         href="/eu"
-        aria-label={`${person.name}, seu perfil`}
         aria-current={current === "eu" ? "page" : undefined}
       >
         <Avatar id={person.id} name={person.name} />
+        {/* O nome do link vem do texto (nome, título e "seu perfil"), não de
+            aria-label: quem usa voz fala o que vê (WCAG 2.5.3). */}
         <span className={styles.label}>
           <b className={styles.personName}>{person.name}</b>
           <span className={styles.personTitle}>
             {person.diaryTitle ?? "Meu diário"}
           </span>
+          <span className={styles.srOnly}>, seu perfil</span>
         </span>
       </Link>
     </nav>

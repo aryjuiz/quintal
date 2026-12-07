@@ -2,6 +2,7 @@ import { tzOffset } from "@date-fns/tz";
 import { strToU8, zipSync } from "fflate";
 import database from "infra/database";
 import { DEFAULT_TZ, dayKey, formatTime, type Precision } from "lib/dates";
+import { statusLabel } from "lib/taste";
 import {
   authoredMomentSql,
   visibleMomentSql,
@@ -45,6 +46,17 @@ function isoWithOffset(date: Date, tz: string): string {
 const songLabel = (moment: Moment): string | null =>
   moment.song ? `${moment.song.title} — ${moment.song.artist}` : null;
 
+const bookLabel = (moment: Moment): string | null => {
+  const item = moment.taste?.item;
+  if (!item) return null;
+  return item.creator ? `${item.title} — ${item.creator}` : item.title;
+};
+
+const tasteStatus = (moment: Moment): string | null =>
+  moment.taste
+    ? statusLabel(moment.taste.item.kind, moment.taste.status)
+    : null;
+
 /** Front matter com valores em JSON, uma linha em branco e o texto, literal. */
 export function momentToMarkdown(moment: Moment): string {
   const lines = [
@@ -54,8 +66,37 @@ export function momentToMarkdown(moment: Moment): string {
     `precisao: ${JSON.stringify(PRECISION_LABEL[moment.occurredPrecision])}`,
     `fuso: ${JSON.stringify(moment.occurredTz)}`,
     `musica: ${JSON.stringify(songLabel(moment))}`,
+    `livro: ${JSON.stringify(bookLabel(moment))}`,
+    `status: ${JSON.stringify(tasteStatus(moment))}`,
+    `nota: ${JSON.stringify(moment.taste?.rating ?? null)}`,
   ];
   return `---\n${lines.join("\n")}\n---\n\n${moment.body}\n`;
+}
+
+/** Um momento no quintal.json, com o livro inteiro (ou null). */
+export function momentToJson(moment: Moment) {
+  const taste = moment.taste;
+  return {
+    id: moment.id,
+    tipo: KIND_LABEL[moment.kind],
+    texto: moment.body,
+    quando: isoWithOffset(moment.occurredAt, moment.occurredTz),
+    precisao: PRECISION_LABEL[moment.occurredPrecision],
+    fuso: moment.occurredTz,
+    musica: moment.song,
+    livro: taste
+      ? {
+          titulo: taste.item.title,
+          autor: taste.item.creator,
+          ano: taste.item.year,
+          fonte: taste.item.provider,
+          status: tasteStatus(moment),
+          nota: taste.rating,
+        }
+      : null,
+    criado_em: moment.createdAt.toISOString(),
+    atualizado_em: moment.updatedAt.toISOString(),
+  };
 }
 
 /** quintal-AAAA-MM-DD.zip, com a data em São Paulo. */
@@ -86,8 +127,10 @@ momentos/AAAA/MM/AAAA-MM-DD-HHmm-<início do id>.md
   Um arquivo Markdown por momento. No começo há um bloco entre "---" com
   id, tipo (pensamento ou ideia), quando (data e hora com o deslocamento do
   fuso em que você registrou), precisao (minuto, dia, mês ou ano), fuso e
-  musica ("título — artista", ou null). Depois do bloco vem o texto, do
-  jeito que você escreveu. Os valores do bloco estão em JSON.
+  musica ("título — artista", ou null), livro ("título — autor", ou null),
+  status (quero ler, lendo, li ou reli) e nota (de 0,5 a 5 estrelas, ou
+  null). Depois do bloco vem o texto, do jeito que você escreveu. Os valores
+  do bloco estão em JSON.
 
 Datas e horas ficam no fuso de cada momento. Só entram momentos seus que não
 foram excluídos.
@@ -138,17 +181,7 @@ export async function buildExport(
       dado_em: row.granted_at.toISOString(),
       retirado_em: row.revoked_at?.toISOString() ?? null,
     })),
-    momentos: list.map((moment) => ({
-      id: moment.id,
-      tipo: KIND_LABEL[moment.kind],
-      texto: moment.body,
-      quando: isoWithOffset(moment.occurredAt, moment.occurredTz),
-      precisao: PRECISION_LABEL[moment.occurredPrecision],
-      fuso: moment.occurredTz,
-      musica: moment.song,
-      criado_em: moment.createdAt.toISOString(),
-      atualizado_em: moment.updatedAt.toISOString(),
-    })),
+    momentos: list.map(momentToJson),
   };
 
   const files: Record<string, Uint8Array> = {

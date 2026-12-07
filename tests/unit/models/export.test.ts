@@ -1,4 +1,4 @@
-import { exportFilename, momentToMarkdown } from "models/export";
+import { exportFilename, momentToJson, momentToMarkdown } from "models/export";
 import type { Moment } from "models/moment-data";
 
 const base: Moment = {
@@ -62,4 +62,54 @@ test("the file name uses the São Paulo date", () => {
   expect(exportFilename(new Date("2026-12-04T02:30:00Z"))).toBe(
     "quintal-2026-12-03.zip",
   );
+});
+
+describe("a moment with a book", () => {
+  const withBook: Moment = {
+    ...base,
+    taste: {
+      item: {
+        id: "7a000000-0000-4000-8000-000000000000",
+        kind: "book",
+        provider: "openlibrary",
+        title: "Grande sertão",
+        creator: "João Guimarães Rosa",
+        year: 1956,
+        coverUrl: "https://covers.openlibrary.org/b/id/1-M.jpg",
+      },
+      status: "again",
+      rating: 4.5,
+    },
+  };
+
+  test("the front matter names the book, its status and the rating", () => {
+    const markdown = momentToMarkdown(withBook);
+    expect(markdown).toContain('livro: "Grande sertão — João Guimarães Rosa"');
+    expect(markdown).toContain('status: "Reli"');
+    expect(markdown).toContain("nota: 4.5");
+    const without = momentToMarkdown(base);
+    expect(without).toContain("livro: null");
+    expect(without).toContain("status: null");
+    expect(without).toContain("nota: null");
+  });
+
+  test("the JSON keeps the whole book, a hand-written one without author too", () => {
+    expect(momentToJson(withBook).livro).toEqual({
+      titulo: "Grande sertão",
+      autor: "João Guimarães Rosa",
+      ano: 1956,
+      fonte: "openlibrary",
+      status: "Reli",
+      nota: 4.5,
+    });
+    const manual = momentToMarkdown({
+      ...withBook,
+      taste: {
+        ...withBook.taste!,
+        item: { ...withBook.taste!.item, provider: "manual", creator: null },
+      },
+    });
+    expect(manual).toContain('livro: "Grande sertão"');
+    expect(momentToJson(base).livro).toBeNull();
+  });
 });

@@ -14,7 +14,7 @@ describe("GET /api/v1/status", () => {
 
     const body = await response.json();
     expect(body.updated_at).toBe(new Date(body.updated_at).toISOString());
-    expect(body.dependencies.database.version).toMatch(/^17\./);
+    expect(body.dependencies.database.version).toMatch(/^18\./);
     expect(body.dependencies.database.max_connections).toBe(100);
     expect(
       body.dependencies.database.opened_connections,

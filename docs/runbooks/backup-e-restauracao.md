@@ -124,7 +124,7 @@ Restaure sempre num banco novo, nunca por cima de um banco em uso.
 
    `local_user` é o `POSTGRES_USER` do `.env.development`.
 
-4. **Em produção** (desastre real): crie um branch ou banco novo no Neon, rode o mesmo `age -d ... | pg_restore --no-owner -d "<URL direta do banco novo>"` e troque `DATABASE_URL` e `DATABASE_URL_UNPOOLED` na Vercel. O `pg_restore` precisa ser da versão 17 ou mais nova.
+4. **Em produção** (desastre real): crie um branch ou banco novo no Neon, rode o mesmo `age -d ... | pg_restore --no-owner -d "<URL direta do banco novo>"` e troque `DATABASE_URL` e `DATABASE_URL_UNPOOLED` na Vercel. O `pg_restore` precisa ser da versão 18 ou mais nova.
 
 5. Apague a chave e o arquivo baixado:
 
@@ -155,7 +155,7 @@ Restaure sempre num banco novo, nunca por cima de um banco em uso.
 | ----------------------------------------------------- | ---------------------------------------------------------------------------------- |
 | `Segredo ausente: NOME`                               | O segredo não foi cadastrado (passo 4).                                            |
 | `root certificate file ... does not exist`            | Falta `sslrootcert=system` na `DATABASE_URL_UNPOOLED`.                             |
-| `server version: 18...; pg_dump version: 17...`       | O Neon subiu de versão: troque `17` por `18` nos dois lugares do workflow.         |
+| `server version: 19...; pg_dump version: 18...`       | O Neon subiu de versão: troque `18` por `19` nos dois lugares do workflow.         |
 | `AccessDenied` ou `InvalidAccessKeyId` no `aws s3 cp` | O token expirou ou não tem o bucket no escopo (passo 3).                           |
 | `Backup pequeno demais`                               | O dump saiu vazio: confira se a URL aponta para o banco certo.                     |
 | A chave privada se perdeu                             | Os backups antigos não abrem mais. Gere chaves novas (passo 1) e troque o segredo. |

@@ -20,7 +20,7 @@ Diário de momentos e gostos em que cada página escolhe quem pode ler. Tudo nas
 
 ## Stack e comandos
 
-Next.js 16 (App Router) + TypeScript strict · Postgres 17 (Docker local na porta **5433**, Neon `aws-sa-east-1` em produção) · `pg` + node-pg-migrate (SQL, sem ORM) · Better Auth (M1) · Jest 30 · Vercel `gru1`.
+Next.js 16 (App Router) + TypeScript strict · Postgres 18 (Docker local na porta **5433**, Neon `aws-sa-east-1` em produção) · `pg` + node-pg-migrate (SQL, sem ORM) · Better Auth (M1) · Jest 30 · Vercel `gru1`.
 
 ```bash
 nvm use                      # Node 24 (CI e Vercel usam 24)
@@ -107,3 +107,4 @@ A identidade é o **caderno com margem** (spec em `docs/superpowers/specs/2026-1
 31. **`pg_dump` com `sslmode=verify-full` precisa de `sslrootcert=system`**: sem ele, o cliente do Postgres não acha a CA e recusa o Neon. A `DATABASE_URL_UNPOOLED` do backup termina em `?sslmode=verify-full&sslrootcert=system`.
 32. **Build de produção local** (`next build && next start`) não lê o `.env.development`: exporte as variáveis antes e aponte `BETTER_AUTH_URL` para a porta usada, ou o login falha.
 33. **`npm ci` antes de um `pull` que traz dependência nova** deixa o `next dev` respondendo 500: puxe primeiro, depois `npm ci`, depois suba o servidor.
+34. **O cache do Jest pode guardar um teste antigo** depois de uma edição feita fora do editor (por exemplo, `sed -i`): a falha mostra o código de antes. Rode `npx jest --clearCache` e repita.

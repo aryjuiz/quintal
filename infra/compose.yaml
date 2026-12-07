@@ -1,7 +1,7 @@
 services:
   database:
     container_name: quintal-postgres
-    image: postgres:17-alpine
+    image: postgres:18-alpine
     env_file:
       - ../.env.development
     # Só nesta máquina: na rede do café ninguém lê o banco de dev.

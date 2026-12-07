@@ -70,6 +70,10 @@ jobs:
 
           # Confere o formato sem imprimir o valor: espaço, quebra de linha ou o
           # nome do bucket no fim viram um erro de rede pouco claro na AWS CLI.
+          if [[ "$R2_ENDPOINT" =~ ^https://[0-9a-f]{32}\.(eu\.)?r2\.cloudflarestorage\.com/[^/] ]]; then
+            echo "::error::R2_ENDPOINT termina com um caminho: tire o nome do bucket do fim."
+            exit 1
+          fi
           if ! [[ "$R2_ENDPOINT" =~ ^https://[0-9a-f]{32}\.(eu\.)?r2\.cloudflarestorage\.com/?$ ]]; then
             echo "::error::R2_ENDPOINT fora do formato https://<ACCOUNT_ID>.r2.cloudflarestorage.com"
             exit 1
@@ -78,10 +82,6 @@ jobs:
             echo "::error::R2_BUCKET fora do formato (só o nome do bucket, sem espaços)."
             exit 1
           fi
-
-          # O cliente CRT da AWS CLI falha com o R2 (AWS_ERROR_SYS_CALL_FAILURE).
-          aws configure set default.s3.preferred_transfer_client classic
-          aws --version
 
           file="quintal-$(date -u +%F).dump.age"
           /usr/lib/postgresql/18/bin/pg_dump --format=custom --no-owner \

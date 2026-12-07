@@ -108,4 +108,4 @@ Medidas em 07/12/2026 com o Lighthouse do Chrome DevTools (desktop, modo navega�
 | `/diario/novo` | 100                    | 100                     | 100           |
 
 - **SEO 60 é de propósito:** `robots: noindex, nofollow` em todas as páginas; um diário não entra em buscador.
-- **Aviso sem peso na nota (`label-content-name-mismatch`, WCAG 2.5.3 "Rótulo no nome"):** o link do perfil no menu mostra "PF Pessoa Farol Meu diário" e se chama "Pessoa Farol, seu perfil"; o avatar da barra mostra "PF" e se chama "Seu perfil". Quem usa controle por voz e fala o texto visível pode não acertar o link. Correção de design, em `components/`.
+- **Rótulo no nome (WCAG 2.5.3):** a primeira medição apontou, sem tirar nota, `label-content-name-mismatch` no link do perfil do menu e no avatar do cabeçalho, que tinham `aria-label` diferente do texto visível. Corrigido em `beb8b19`: os dois tomam o nome do próprio texto (no menu recolhido, o texto some só da vista). Depois disso, `/diario` não tem mais o aviso no desktop nem no celular.

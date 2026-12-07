@@ -25,7 +25,7 @@ brew install age
 age-keygen -o quintal-backup.key
 ```
 
-O comando mostra a linha `Public key: age1...`.
+O comando mostra a linha `Public key: age1pq1...`. O age 1.3 ou mais novo gera por padrão uma chave pós-quântica (ML-KEM-768 + X25519); o workflow instala o age 1.4.0 para entendê-la. Para restaurar, use também o age 1.3 ou mais novo.
 
 - **Chave pública** (`age1...`): vai para o segredo `BACKUP_AGE_RECIPIENT`. Ela só criptografa.
 - **Chave privada** (o arquivo `quintal-backup.key`): guarde no gerenciador de senhas, como nota segura ou anexo, e apague o arquivo do computador. Sem ela, nenhum backup pode ser aberto. Se ela vazar, todos os backups ficam legíveis.
@@ -88,15 +88,17 @@ O papel do banco usado no backup precisa ler todas as tabelas. O dono padrão do
 
 ### 5. Primeiro backup
 
+O GitHub só dispara um workflow manual que já exista no branch padrão: rode depois do merge da M1 na `main`.
+
 ```bash
-gh workflow run backup.yaml --ref claude/m1-meu-diario-cfcc01
+gh workflow run backup.yaml
 ```
 
 ```bash
 gh run watch
 ```
 
-Esperado: o job fica verde, o log termina em `Enviado quintal-AAAA-MM-DD.dump.age (N bytes)` e o arquivo do dia aparece no bucket. Depois do merge, rode sem `--ref`.
+Esperado: o job fica verde, o log termina em `Enviado quintal-AAAA-MM-DD.dump.age (N bytes)` e o arquivo do dia aparece no bucket.
 
 ## Restaurar
 

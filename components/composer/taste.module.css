@@ -101,6 +101,15 @@
   font-size: var(--text-xs);
 }
 
+/* O logo do TMDB na linha do aviso, menor que a marca do Quintal. */
+.attributionLogo {
+  display: inline-block;
+  height: 10px;
+  width: auto;
+  margin-right: var(--space-2);
+  vertical-align: baseline;
+}
+
 .kinds {
   display: flex;
   flex-wrap: wrap;

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import type { TasteItem } from "models/moment-data";
 import type { TasteCopy } from "./taste-copy";
@@ -149,7 +150,18 @@ export function TasteSearch({
         </ul>
       )}
       {copy.attribution && (
-        <p className={styles.attribution}>{copy.attribution}</p>
+        <p className={styles.attribution}>
+          {copy.attributionLogo && (
+            <Image
+              className={styles.attributionLogo}
+              src={copy.attributionLogo.src}
+              alt={copy.attributionLogo.alt}
+              width={copy.attributionLogo.width}
+              height={copy.attributionLogo.height}
+            />
+          )}
+          {copy.attribution}
+        </p>
       )}
     </div>
   );

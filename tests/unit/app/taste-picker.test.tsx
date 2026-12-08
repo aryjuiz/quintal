@@ -46,8 +46,13 @@ test("the film picker ignores a book, says where the data comes from, and search
   const html = render({ group: "film", choice, open: true });
   expect(html).not.toContain("Grande sertão");
   expect(html).toContain("Buscar filme ou série");
+  // A frase que os termos do TMDB exigem, traduzida, com o logo oficial
+  // pequeno ao lado (menos destacado que a marca do Quintal).
   expect(html).toContain(
-    "Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.",
+    "Este produto usa o TMDB e as APIs do TMDB, mas não é endossado, certificado nem aprovado de outra forma pelo TMDB.",
+  );
+  expect(html).toMatch(
+    /<img[^>]*alt="TMDB"[^>]*src="\/tmdb-logo\.svg"|<img[^>]*src="\/tmdb-logo\.svg"[^>]*alt="TMDB"/,
   );
 });
 
@@ -85,4 +90,10 @@ test("wanting a book hides the rating", () => {
   const html = render({ choice: { ...choice, status: "want" }, open: true });
   expect(html).not.toContain('type="range"');
   expect(html).toContain("A nota fica para depois de ler.");
+});
+
+test("the book picker has no TMDB logo or notice", () => {
+  const html = render({ open: true });
+  expect(html).not.toContain("tmdb-logo.svg");
+  expect(html).not.toContain("TMDB");
 });

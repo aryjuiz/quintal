@@ -24,8 +24,9 @@ export type TasteCopy = {
   change: string;
   /** Tipos que dá para escrever à mão; com mais de um, a pessoa escolhe. */
   manualKinds: readonly TasteKind[];
-  /** O aviso que o provedor exige junto da busca. */
+  /** O aviso que o provedor exige junto da busca e, se houver, o logo dele. */
   attribution?: string;
+  attributionLogo?: { src: string; alt: string; width: number; height: number };
 };
 
 export const TASTE_COPY: Record<PickerGroup, TasteCopy> = {
@@ -58,7 +59,16 @@ export const TASTE_COPY: Record<PickerGroup, TasteCopy> = {
     use: "Usar este título",
     change: "Trocar o filme",
     manualKinds: ["film", "series"],
+    // A frase que os termos do TMDB exigem, traduzida. O logo oficial (SVG da
+    // página de logos do TMDB, sem script) fica pequeno, com 10 px de altura:
+    // os termos pedem que ele seja menos destacado que a marca do Quintal.
     attribution:
-      "Busca pelo TMDB. Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.",
+      "Este produto usa o TMDB e as APIs do TMDB, mas não é endossado, certificado nem aprovado de outra forma pelo TMDB.",
+    attributionLogo: {
+      src: "/tmdb-logo.svg",
+      alt: "TMDB",
+      width: 77,
+      height: 10,
+    },
   },
 };

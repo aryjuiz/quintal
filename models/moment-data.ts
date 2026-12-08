@@ -28,7 +28,7 @@ export type SongSnapshot = {
 export type TasteItem = {
   id: string;
   kind: TasteKind;
-  provider: "openlibrary" | "manual";
+  provider: "openlibrary" | "tmdb" | "manual";
   title: string;
   creator: string | null;
   year: number | null;

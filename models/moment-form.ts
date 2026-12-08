@@ -52,7 +52,7 @@ function songFromForm(formData: FormData): SongSnapshot | null | undefined {
 function tasteFromForm(formData: FormData): TasteInput | null | undefined {
   const value = formData.get("taste");
   if (value === null) return undefined;
-  const invalid = () => new ValidationError({ message: "Livro inválido." });
+  const invalid = () => new ValidationError({ message: "Obra inválida." });
   if (typeof value !== "string") throw invalid();
   if (value === "") return null;
   let parsed: unknown;

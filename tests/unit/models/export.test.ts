@@ -113,3 +113,38 @@ describe("a moment with a book", () => {
     expect(momentToJson(base).livro).toBeNull();
   });
 });
+
+test("a series goes under filme, with its kind; the book line stays null", () => {
+  const withSeries: Moment = {
+    ...base,
+    taste: {
+      item: {
+        id: "7b000000-0000-4000-8000-000000000000",
+        kind: "series",
+        provider: "tmdb",
+        title: "Cidade dos Homens",
+        creator: null,
+        year: 2002,
+        coverUrl: null,
+      },
+      status: "doing",
+      rating: null,
+    },
+  };
+  const markdown = momentToMarkdown(withSeries);
+  expect(markdown).toContain("livro: null");
+  expect(markdown).toContain('filme: "Cidade dos Homens"');
+  expect(markdown).toContain('status: "Vendo"');
+  const json = momentToJson(withSeries);
+  expect(json.livro).toBeNull();
+  expect(json.filme).toEqual({
+    tipo: "série",
+    titulo: "Cidade dos Homens",
+    direcao: null,
+    ano: 2002,
+    fonte: "tmdb",
+    status: "Vendo",
+    nota: null,
+  });
+  expect(momentToMarkdown(base)).toContain("filme: null");
+});

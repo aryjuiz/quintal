@@ -7,6 +7,10 @@ services:
     # Só nesta máquina: na rede do café ninguém lê o banco de dev.
     ports:
       - "127.0.0.1:5433:5432"
+    # Os worktrees dividem este container. Quando um deles o recria, os bancos
+    # continuam no volume. O Postgres 18 guarda os dados em /var/lib/postgresql.
+    volumes:
+      - quintal-pgdata:/var/lib/postgresql
 
   mailpit:
     container_name: quintal-mailpit
@@ -18,3 +22,8 @@ services:
     ports:
       - "127.0.0.1:1025:1025"
       - "127.0.0.1:8025:8025"
+
+volumes:
+  # Nome fixo: o mesmo volume em todos os worktrees.
+  quintal-pgdata:
+    name: quintal-pgdata

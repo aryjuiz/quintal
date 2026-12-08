@@ -2,7 +2,7 @@ import { withErrorHandling } from "infra/controller";
 import { UnauthorizedError, ValidationError } from "infra/errors";
 import { missingConsents } from "models/consent";
 import { getViewer } from "models/session";
-import { searchBooks } from "models/taste";
+import { searchBooks } from "models/taste-search";
 
 /**
  * Busca de livros do composer. O termo vem no corpo (POST), nunca na URL. Sem

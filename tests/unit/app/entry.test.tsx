@@ -299,3 +299,27 @@ describe("a moment with a book", () => {
     expect(html).toContain("Na Biblioteca, em Quero ler");
   });
 });
+
+test("a film goes to the Locadora, with a poster and the Vistos shelf", () => {
+  const html = renderMoment({
+    ...moment,
+    taste: {
+      item: {
+        id: "44444444-4444-4444-8444-444444444444",
+        kind: "film",
+        provider: "tmdb",
+        title: "Central do Brasil",
+        creator: null,
+        year: 1998,
+        coverUrl: "https://image.tmdb.org/t/p/w342/abc.jpg",
+      },
+      status: "again",
+      rating: 5,
+    },
+  });
+  expect(html).toContain('alt="Pôster de Central do Brasil"');
+  expect(html).toContain('class="cover filme"');
+  expect(html).toContain("Na Locadora, em Vistos");
+  expect(html).toMatch(/<a [^>]*href="\/comodos\/locadora"[^>]*>/);
+  expect(html).toContain("--cor:var(--comodo-filme)");
+});

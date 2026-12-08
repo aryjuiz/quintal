@@ -1,12 +1,25 @@
 "use client";
 
 import { XIcon } from "@phosphor-icons/react/ssr";
-import { useEffect, useId, useRef, useState, type RefObject } from "react";
-import { statusLabel, type ManualTaste, type TasteKind } from "lib/taste";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+  type RefObject,
+} from "react";
+import { COMODOS } from "lib/comodo";
+import {
+  isTasteStatus,
+  statusLabel,
+  type ManualTaste,
+  type TasteKind,
+} from "lib/taste";
 import type { TasteItem } from "models/moment-data";
 import { ManualTasteForm } from "./ManualTasteForm";
-import { tasteFieldValue, type TasteChoice } from "./taste-choice";
-import { TASTE_COPY } from "./taste-copy";
+import type { TasteChoice } from "./taste-choice";
+import { groupOf, TASTE_COPY, type PickerGroup } from "./taste-copy";
 import { TasteCover } from "./TasteCover";
 import { TasteFields } from "./TasteFields";
 import { TasteSearch } from "./TasteSearch";
@@ -17,28 +30,32 @@ import styles from "./taste.module.css";
 type View = "search" | "manual" | "details";
 
 /**
- * O painel do livro do momento e, com um livro escolhido, o chip dele. Sem
- * livro, o painel abre na busca; com livro, no status e na nota. A escolha vai
- * no campo oculto `taste` (JSON): vazio quer dizer sem livro, e ao editar tira
- * o que havia. Esc e um toque fora fecham; Esc e "Pronto" devolvem o foco ao
- * chip na hora (o modo estrito roda efeitos duas vezes).
+ * O painel do livro (ou do filme e da série) do momento e, com uma obra do
+ * grupo escolhida, o chip dela. Sem obra, o painel abre na busca; com obra, no
+ * status e na nota. Um momento tem uma obra só: o composer guarda a escolha e
+ * o campo oculto `taste`, e cada seletor mostra só o que é do seu grupo. Esc e
+ * um toque fora fecham; Esc e "Pronto" devolvem o foco ao chip na hora (o
+ * modo estrito roda efeitos duas vezes).
  */
 export function TastePicker({
-  kind,
-  choice,
+  group,
+  choice: anyChoice,
   onChange,
   open,
   onOpenChange,
   trigger,
 }: {
-  kind: TasteKind;
+  group: PickerGroup;
   choice: TasteChoice | null;
   onChange: (choice: TasteChoice | null) => void;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   trigger?: RefObject<HTMLButtonElement | null>;
 }) {
-  const copy = TASTE_COPY[kind];
+  const copy = TASTE_COPY[group];
+  const choice =
+    anyChoice && groupOf(anyChoice.item.kind) === group ? anyChoice : null;
+  const film = group === "film";
   const [view, setView] = useState<View>(choice ? "details" : "search");
   const root = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -76,19 +93,25 @@ export function TastePicker({
   }
 
   function pick(item: TasteChoice["item"]) {
+    // Trocar a obra mantém status e nota, se o status servir para o tipo novo.
+    const keep = choice && isTasteStatus(item.kind, choice.status);
     onChange({
       item,
-      status: choice?.status ?? "done",
+      status: keep ? choice.status : "done",
       rating: choice?.rating ?? null,
     });
     setView("details");
   }
 
-  const pickManual = (manual: ManualTaste) =>
+  const pickManual = (manual: ManualTaste, kind: TasteKind) =>
     pick({ id: null, kind, provider: "manual", coverUrl: null, ...manual });
 
   return (
-    <div className={music.picker} ref={root}>
+    <div
+      className={music.picker}
+      ref={root}
+      style={{ "--cor": COMODOS[copy.comodo].color } as CSSProperties}
+    >
       {choice && (
         <span className={music.chipRow}>
           <button
@@ -102,11 +125,15 @@ export function TastePicker({
               onOpenChange(!open);
             }}
           >
-            <TasteCover coverUrl={choice.item.coverUrl} width={20} />
-            <span className={music.srOnly}>Livro: </span>
+            <TasteCover
+              coverUrl={choice.item.coverUrl}
+              width={20}
+              film={film}
+            />
+            <span className={music.srOnly}>{copy.chipLabel}</span>
             <span className={music.chipText}>{choice.item.title}</span>
             <span className={styles.chipStatus}>
-              {statusLabel(kind, choice.status)}
+              {statusLabel(choice.item.kind, choice.status)}
             </span>
           </button>
           <button
@@ -124,7 +151,6 @@ export function TastePicker({
           </button>
         </span>
       )}
-      <input type="hidden" name="taste" value={tasteFieldValue(choice)} />
 
       <div
         ref={panel}
@@ -142,8 +168,7 @@ export function TastePicker({
         {current === "details" && choice ? (
           <>
             <TasteFields
-              kind={kind}
-              copy={copy}
+              kind={choice.item.kind}
               status={choice.status}
               rating={choice.rating}
               onChange={(next) => onChange({ ...choice, ...next })}

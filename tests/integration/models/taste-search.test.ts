@@ -1,7 +1,11 @@
 import database from "infra/database";
 import { RateLimitError, ServiceError, ValidationError } from "infra/errors";
 import type { CatalogEntry } from "lib/taste";
-import { searchBooks } from "models/taste";
+import {
+  refreshStaleTmdbItems,
+  searchBooks,
+  searchFilms,
+} from "models/taste-search";
 import type { Viewer } from "models/session";
 import orchestrator from "tests/orchestrator";
 
@@ -45,7 +49,7 @@ test("a valid search returns catalog items, stored once per work", async () => {
   ]);
 
   // A mesma obra numa busca de outra pessoa: mesma linha, dados atualizados.
-  const again = await searchBooks(bia, "livro", {
+  const again = await searchBooks(bia, "livro novo", {
     openLibrary: jest.fn().mockResolvedValue([entry(1, { title: "Novo" })]),
   });
   expect(again[0].id).toBe(found[0].id);
@@ -86,13 +90,33 @@ test("an empty answer is an empty list", async () => {
   ).resolves.toEqual([]);
 });
 
-test("the same term from the same person comes from the cache; another person asks again", async () => {
+// Risco aceito pela pessoa dona (rever antes da M3): o cache é comum a
+// todos, então uma resposta instantânea pode revelar que alguém buscou o mesmo
+// termo há pouco. O resultado em si não diz quem.
+test("the same term from anyone comes from the shared cache", async () => {
   const openLibrary = jest.fn().mockResolvedValue([entry(3)]);
-  await searchBooks(ana, "Cache", { openLibrary });
+  const first = await searchBooks(ana, "Cache", { openLibrary });
   await searchBooks(ana, "cache ", { openLibrary });
+  const fromCache = await searchBooks(bia, "cache", { openLibrary });
   expect(openLibrary).toHaveBeenCalledTimes(1);
-  await searchBooks(bia, "cache", { openLibrary });
-  expect(openLibrary).toHaveBeenCalledTimes(2);
+  expect(fromCache).toEqual(first);
+});
+
+test("no result carries anything about who searched", async () => {
+  const [book] = await searchBooks(ana, "quem buscou", {
+    openLibrary: jest.fn().mockResolvedValue([entry(5)]),
+  });
+  expect(Object.keys(book).sort()).toEqual(
+    ["coverUrl", "creator", "id", "kind", "provider", "title", "year"].sort(),
+  );
+  expect(JSON.stringify(book)).not.toContain(ana.id);
+  expect(JSON.stringify(book)).not.toContain(ana.email);
+  const row = await database.query(
+    "SELECT owner_id, snapshot::text AS snapshot FROM taste_items WHERE id = $1",
+    [book.id],
+  );
+  expect(row.rows[0].owner_id).toBeNull();
+  expect(row.rows[0].snapshot).not.toContain(ana.id);
 });
 
 test("unsafe covers are dropped, the book stays", async () => {
@@ -118,4 +142,90 @@ test("over 30 searches a minute: RateLimitError, and the provider is not called"
     searchBooks(bia, "limite", { openLibrary }),
   ).rejects.toBeInstanceOf(RateLimitError);
   expect(openLibrary).not.toHaveBeenCalled();
+});
+
+describe("films and series", () => {
+  const film = (
+    n: number,
+    extra: Partial<CatalogEntry> = {},
+  ): CatalogEntry => ({
+    kind: "film",
+    provider: "tmdb",
+    externalId: `movie:${n}`,
+    title: `Filme ${n}`,
+    creator: null,
+    year: 2000 + n,
+    coverUrl: `https://image.tmdb.org/t/p/w342/p${n}.jpg`,
+    snapshot: {},
+    ...extra,
+  });
+
+  test("a valid search returns films and series from the shared catalog", async () => {
+    const tmdb = jest
+      .fn()
+      .mockResolvedValue([
+        film(1),
+        film(1, { kind: "series", externalId: "tv:1", title: "Série 1" }),
+      ]);
+    const found = await searchFilms(ana, "filme", { tmdb });
+    expect(found.map((item) => [item.kind, item.provider, item.title])).toEqual(
+      [
+        ["film", "tmdb", "Filme 1"],
+        ["series", "tmdb", "Série 1"],
+      ],
+    );
+    expect(found[0].coverUrl).toBe("https://image.tmdb.org/t/p/w342/p1.jpg");
+  });
+
+  test("empty term, provider down (or no key) and the films:<id> limit", async () => {
+    await expect(searchFilms(ana, " ", { tmdb: jest.fn() })).rejects.toThrow(
+      "Escreva o título de um filme ou de uma série.",
+    );
+    await expect(
+      searchFilms(ana, "fora", {
+        tmdb: jest.fn().mockRejectedValue(new ServiceError()),
+      }),
+    ).rejects.toThrow(
+      "A busca de filmes está indisponível agora. Você pode escrever o filme à mão.",
+    );
+    await database.query({
+      text: `INSERT INTO app_rate_limits (key, window_started_at, count)
+             VALUES ($1, now(), 30)
+             ON CONFLICT (key) DO UPDATE SET window_started_at = now(), count = 30`,
+      values: [`films:${ana.id}`],
+    });
+    await expect(
+      searchFilms(ana, "limite", { tmdb: jest.fn() }),
+    ).rejects.toBeInstanceOf(RateLimitError);
+  });
+
+  test("works older than five months are refreshed, the oldest first", async () => {
+    await searchFilms(bia, "antigos", {
+      tmdb: jest.fn().mockResolvedValue([film(7), film(8)]),
+    });
+    await database.query(
+      `UPDATE taste_items SET fetched_at = now() - interval '200 days'
+       WHERE external_id = 'movie:7'`,
+    );
+    const fetchItem = jest
+      .fn()
+      .mockResolvedValue(film(7, { title: "Filme 7 atualizado" }));
+    expect(await refreshStaleTmdbItems(new Date(), { fetchItem })).toBe(1);
+    expect(fetchItem).toHaveBeenCalledWith("movie:7");
+    const row = await database.query(
+      `SELECT title, fetched_at > now() - interval '1 minute' AS fresh
+       FROM taste_items WHERE external_id = 'movie:7'`,
+    );
+    expect(row.rows[0]).toEqual({ title: "Filme 7 atualizado", fresh: true });
+  });
+
+  test("without a key the refresh stops quietly and changes nothing", async () => {
+    await database.query(
+      `UPDATE taste_items SET fetched_at = now() - interval '200 days'
+       WHERE provider = 'tmdb'`,
+    );
+    const fetchItem = jest.fn().mockRejectedValue(new ServiceError());
+    expect(await refreshStaleTmdbItems(new Date(), { fetchItem })).toBe(0);
+    expect(fetchItem).toHaveBeenCalledTimes(2);
+  });
 });

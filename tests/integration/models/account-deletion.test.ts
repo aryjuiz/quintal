@@ -49,6 +49,21 @@ async function askMagicLink(email: string, ip: string): Promise<number> {
   return response.status;
 }
 
+const handWrittenBook = {
+  kind: "thought" as const,
+  body: "Lendo o caderno.",
+  taste: {
+    manual: {
+      kind: "book" as const,
+      title: "Caderno da avó",
+      creator: null,
+      year: null,
+    },
+    status: "doing" as const,
+    rating: null,
+  },
+};
+
 beforeEach(async () => {
   await orchestrator.waitForAllServices();
   await orchestrator.clearDatabase();
@@ -142,7 +157,9 @@ test("no row anywhere keeps the deleted person's id or email", async () => {
   const ana = await orchestrator.createUser({ email: "ana@quintal.local" });
   await orchestrator.grantAllConsents(ana.id);
   await createMoment(ana, { kind: "thought", body: "Some." }, NOW);
+  await createMoment(ana, { ...handWrittenBook, body: "Com livro." }, NOW);
   await consumeRateLimit(`music:${ana.id}`, { windowSeconds: 60, max: 30 });
+  await consumeRateLimit(`books:${ana.id}`, { windowSeconds: 60, max: 30 });
   await orchestrator.createPasskey(ana.id, { name: "iPhone" });
   await requestDeletion(ana, NOW);
   const { cookie } = await orchestrator.signInAs("ana@quintal.local");
@@ -164,6 +181,7 @@ test("no row anywhere keeps the deleted person's id or email", async () => {
       "sessions.user_id",
       "app_rate_limits.key",
       "deletion_requests.user_id",
+      "taste_items.owner_id",
       "passkeys.user_id",
       "verifications.value",
     ]),
@@ -206,6 +224,22 @@ test("deleted moments are purged after 30 days", async () => {
     moment.id,
   ]);
   expect(await purgeDeletedMoments(NOW)).toBe(1);
+});
+
+test("a purged moment takes its hand-written book along; books still in use stay", async () => {
+  const ana = await orchestrator.createUser({ email: "ana@quintal.local" });
+  const gone = await createMoment(ana, handWrittenBook, NOW);
+  const kept = await createMoment(ana, handWrittenBook, NOW);
+  await deleteMoment(ana, gone.id);
+  await deleteMoment(ana, kept.id);
+  await database.query("UPDATE moments SET deleted_at = $1 WHERE id = $2", [
+    new Date("2026-11-01T00:00:00Z"),
+    gone.id,
+  ]);
+  expect(await purgeDeletedMoments(NOW)).toBe(1);
+  // O apagado há pouco ainda pode voltar: o livro dele fica.
+  const books = await database.query("SELECT id FROM taste_items");
+  expect(books.rows).toEqual([{ id: kept.taste?.item.id }]);
 });
 
 test("recent deletions and live moments are kept", async () => {

@@ -47,6 +47,7 @@ export default async function EditMomentPage({
             precision: moment.occurredPrecision,
             tz: moment.occurredTz,
             song: moment.song,
+            taste: moment.taste,
           }}
         />
       </Notebook>

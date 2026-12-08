@@ -10,14 +10,27 @@ const SIZES = {
   disco: { width: 104, height: 104, sizes: "(max-width: 759px) 88px, 104px" },
 } as const;
 
-/** Cinco estrelas pequenas na cor do cômodo; meia estrela por gradiente. */
-function Stars({ rating }: { rating: number }) {
+/**
+ * Cinco estrelas pequenas na cor do cômodo; meia estrela por gradiente.
+ * `decorative` some para o leitor de tela (quando outro campo já diz a nota).
+ */
+export function Stars({
+  rating,
+  decorative = false,
+}: {
+  rating: number;
+  decorative?: boolean;
+}) {
   const value = Math.min(5, Math.max(0, Math.round(rating * 2) / 2));
   return (
     <span
       className={styles.stars}
-      role="img"
-      aria-label={`Nota ${value.toLocaleString("pt-BR")} de 5`}
+      {...(decorative
+        ? { "aria-hidden": true }
+        : {
+            role: "img",
+            "aria-label": `Nota ${value.toLocaleString("pt-BR")} de 5`,
+          })}
     >
       {[1, 2, 3, 4, 5].map((n) => (
         <span
@@ -78,9 +91,11 @@ export function WorkAttachment({
       </span>
       <div className={styles.card}>
         <p className={styles.title}>{work.title}</p>
-        <p className={styles.by}>
-          {work.year ? `${work.by}, ${work.year}` : work.by}
-        </p>
+        {(work.by || work.year) && (
+          <p className={styles.by}>
+            {[work.by, work.year].filter(Boolean).join(", ")}
+          </p>
+        )}
         {work.rating !== undefined && <Stars rating={work.rating} />}
         {destination && <Destination text={destination} href={work.href} />}
       </div>

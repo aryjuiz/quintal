@@ -4,6 +4,7 @@ import { logger } from "infra/logger";
 import { DEFAULT_TZ } from "lib/dates";
 import { recordAuditEvent } from "models/audit";
 import type { Viewer } from "models/session";
+import { deleteOrphanManualItems } from "models/taste";
 
 export const GRACE_DAYS = 7;
 /** Momentos excluídos ficam restauráveis por este tempo, depois somem. */
@@ -156,13 +157,19 @@ export async function runDueDeletions(now: Date = new Date()): Promise<number> {
   });
 }
 
-/** Apaga de vez os momentos excluídos há mais de PURGE_AFTER_DAYS. */
+/**
+ * Apaga de vez os momentos excluídos há mais de PURGE_AFTER_DAYS e os livros
+ * escritos à mão que só eles usavam.
+ */
 export async function purgeDeletedMoments(
   now: Date = new Date(),
 ): Promise<number> {
-  const result = await database.query({
-    text: "DELETE FROM moments WHERE deleted_at IS NOT NULL AND deleted_at <= $1",
-    values: [new Date(now.getTime() - PURGE_AFTER_DAYS * DAY_MS)],
+  return database.withTransaction(async (client) => {
+    const result = await client.query({
+      text: "DELETE FROM moments WHERE deleted_at IS NOT NULL AND deleted_at <= $1",
+      values: [new Date(now.getTime() - PURGE_AFTER_DAYS * DAY_MS)],
+    });
+    await deleteOrphanManualItems(client, null);
+    return result.rowCount ?? 0;
   });
-  return result.rowCount ?? 0;
 }

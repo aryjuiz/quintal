@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { SongLine } from "components/moment/SongLine";
 import { COMODOS, comodoHref, type Comodo } from "lib/comodo";
 import { formatTime } from "lib/dates";
+import { shelfName, tasteComodo } from "lib/taste";
 import type { Moment, SongSnapshot } from "models/moment-data";
 import { EntryActions } from "./EntryActions";
 import { AuthorMark, EntryMeta } from "./EntryMeta";
@@ -13,7 +14,8 @@ import styles from "./entry.module.css";
 export type Work = {
   comodo: Exclude<Comodo, "foto">;
   title: string;
-  by: string;
+  /** Autor ou artista; um livro escrito à mão pode não ter. */
+  by?: string;
   year?: number;
   coverUrl: string | null;
   rating?: number;
@@ -117,9 +119,10 @@ export function Entry({ entry, menu }: { entry: EntryData; menu?: ReactNode }) {
 }
 
 /**
- * Um momento do diário como registro. Na M1 todo momento é "Só eu". A música
- * com capa vira disco ligado; sem capa, fica na linha da música, mas a margem
- * fica anil do mesmo jeito.
+ * Um momento do diário como registro. Na M1 todo momento é "Só eu". O livro
+ * ligado é o objeto do registro (com ou sem capa), e a música vai para a
+ * linha da música. Sem livro, a música com capa vira disco ligado; sem capa,
+ * fica na linha da música, mas a margem fica anil do mesmo jeito.
  */
 export function entryFromMoment(moment: Moment): EntryData {
   const entry: EntryData = {
@@ -137,7 +140,21 @@ export function entryFromMoment(moment: Moment): EntryData {
     body: moment.body,
   };
   const song = moment.song;
-  if (song?.artworkUrl) {
+  const taste = moment.taste;
+  if (taste) {
+    const comodo = tasteComodo(taste.item.kind);
+    entry.work = {
+      comodo,
+      title: taste.item.title,
+      by: taste.item.creator ?? undefined,
+      year: taste.item.year ?? undefined,
+      coverUrl: taste.item.coverUrl,
+      rating: taste.rating ?? undefined,
+      shelf: shelfName(taste.item.kind, taste.status),
+      href: comodoHref(comodo),
+    };
+    if (song) entry.song = song;
+  } else if (song?.artworkUrl) {
     entry.work = {
       comodo: "disco",
       title: song.title,

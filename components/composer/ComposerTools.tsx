@@ -31,13 +31,14 @@ export function ComposerTools({
   available,
   expanded,
   onChoose,
-  discRef,
+  refs = {},
 }: {
   available: Comodo[];
   /** O tipo cujo painel está aberto, se houver. */
   expanded?: Comodo | null;
   onChoose?: (comodo: Comodo) => void;
-  discRef?: Ref<HTMLButtonElement>;
+  /** O botão de cada tipo, para o painel devolver o foco a ele. */
+  refs?: Partial<Record<Comodo, Ref<HTMLButtonElement>>>;
 }) {
   return (
     <>
@@ -46,7 +47,7 @@ export function ComposerTools({
         return (
           <button
             key={comodo}
-            ref={comodo === "disco" ? discRef : undefined}
+            ref={refs[comodo]}
             className={styles.tool}
             style={{ color: COMODOS[comodo].color }}
             type="button"

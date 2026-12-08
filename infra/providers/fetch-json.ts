@@ -4,9 +4,20 @@ import { logger } from "infra/logger";
 export type Provider = "itunes" | "deezer" | "openlibrary" | "tmdb";
 
 const TIMEOUT_MS = 4000;
-// O Open Library pede um User-Agent com o nome do app. Sem e-mail de contato:
-// quem decide pôr um é a pessoa dona do projeto.
-const USER_AGENT = "Quintal/0.1 (diario pessoal)";
+const APP = "Quintal/0.1";
+
+/**
+ * O User-Agent de cada pedido. O Open Library pede o nome do app e um contato
+ * (e dá limites maiores a quem se identifica): vai o PRIVACY_CONTACT_EMAIL, lido
+ * só no servidor, e sem ele o pedido segue sem contato. Os outros provedores
+ * não recebem o e-mail; no TMDB, a chave já identifica o Quintal.
+ */
+function userAgent(provider: Provider): string {
+  const contact = process.env.PRIVACY_CONTACT_EMAIL?.trim();
+  return provider === "openlibrary" && contact
+    ? `${APP} (diario pessoal; ${contact})`
+    : `${APP} (diario pessoal)`;
+}
 
 type Reason = "timeout" | "network" | "status" | "body" | "shape" | "config";
 
@@ -44,7 +55,7 @@ export async function fetchProviderJson(
       cache: "no-store",
       headers: {
         accept: "application/json",
-        "user-agent": USER_AGENT,
+        "user-agent": userAgent(provider),
         ...headers,
       },
       signal: AbortSignal.timeout(TIMEOUT_MS),

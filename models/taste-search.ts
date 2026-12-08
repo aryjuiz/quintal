@@ -39,9 +39,10 @@ const CACHE_MS = 10 * 60_000;
 const CACHE_MAX = 500;
 
 /**
- * Resultados recentes por pessoa e termo, só na memória desta instância. Por
- * pessoa: um cache comum deixaria alguém descobrir, pela pressa da resposta,
- * o que outra pessoa buscou.
+ * Resultados recentes por tipo e termo, comuns a todos, só na memória desta
+ * instância. Risco aceito pela pessoa dona em 08/12/2026, para rever antes da
+ * M3 (círculo): uma resposta instantânea pode revelar que alguém buscou o
+ * mesmo termo há pouco. O resultado em si não leva nada de quem buscou.
  */
 const cache = new Map<string, { at: number; items: TasteItem[] }>();
 
@@ -138,7 +139,7 @@ async function searchTaste(
   await consumeRateLimit(`${rules.rateKey}:${viewer.id}`, SEARCH_LIMIT);
   ready();
 
-  const key = `${viewer.id}:${group}:${term.toLocaleLowerCase("pt-BR")}`;
+  const key = `${group}:${term.toLocaleLowerCase("pt-BR")}`;
   const hit = cached(key, now);
   if (hit) return hit;
 

@@ -149,8 +149,7 @@
 
 .backNote {
   display: -webkit-box;
-  flex: 1;
-  align-self: stretch;
+  margin-bottom: auto;
   overflow: hidden;
   font-family: var(--font-read);
   font-size: 14px;
@@ -244,5 +243,10 @@
 
   .captionTitle {
     font-size: 14px;
+  }
+
+  /* Fita estreita: o dia fica na ficha, e a nota ganha o espaço */
+  .backDate {
+    display: none;
   }
 }

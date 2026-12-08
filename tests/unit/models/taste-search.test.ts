@@ -17,7 +17,7 @@ afterEach(() => {
   else process.env.TMDB_API_KEY = saved;
 });
 
-test("without TMDB_API_KEY the film search says it is not set up, before any request or limit", async () => {
+test("without TMDB_API_KEY the film search says it is not set up, without calling the TMDB", async () => {
   delete process.env.TMDB_API_KEY;
   const fetchSpy = jest.spyOn(global, "fetch");
   const error = await searchFilms(viewer, "central do brasil").catch(
@@ -28,7 +28,11 @@ test("without TMDB_API_KEY the film search says it is not set up, before any req
     "A busca de filmes ainda não foi configurada. Você pode escrever o filme à mão.",
   );
   expect(fetchSpy).not.toHaveBeenCalled();
-  expect(consumeRateLimit).not.toHaveBeenCalled();
+  // O termo e o limite vêm antes, como em toda busca (400 e 429 primeiro).
+  expect(consumeRateLimit).toHaveBeenCalledWith("films:u1", {
+    windowSeconds: 60,
+    max: 30,
+  });
   fetchSpy.mockRestore();
 });
 
@@ -36,5 +40,12 @@ test("an empty key counts as missing", async () => {
   process.env.TMDB_API_KEY = "   ";
   await expect(searchFilms(viewer, "x")).rejects.toThrow(
     "A busca de filmes ainda não foi configurada.",
+  );
+});
+
+test("an empty term is still a ValidationError, key or no key", async () => {
+  delete process.env.TMDB_API_KEY;
+  await expect(searchFilms(viewer, " ")).rejects.toThrow(
+    "Escreva o título de um filme ou de uma série.",
   );
 });

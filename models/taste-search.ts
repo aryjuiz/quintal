@@ -126,6 +126,8 @@ async function searchTaste(
   q: string,
   search: Search,
   now: number,
+  /** Confere, depois do termo e do limite, se o provedor está configurado. */
+  ready: () => void = () => {},
 ): Promise<TasteItem[]> {
   const rules = GROUPS[group];
   const term = typeof q === "string" ? q.trim() : "";
@@ -134,6 +136,7 @@ async function searchTaste(
     throw new ValidationError({ message: "A busca passou de 100 caracteres." });
   }
   await consumeRateLimit(`${rules.rateKey}:${viewer.id}`, SEARCH_LIMIT);
+  ready();
 
   const key = `${viewer.id}:${group}:${term.toLocaleLowerCase("pt-BR")}`;
   const hit = cached(key, now);
@@ -172,23 +175,26 @@ const NOT_CONFIGURED =
   "A busca de filmes ainda não foi configurada. Você pode escrever o filme à mão.";
 
 /**
- * Filmes e séries no TMDB. Sem `TMDB_API_KEY`, um 503 que diz isso, antes de
- * gastar o limite ou chamar o TMDB; o resto do composer segue funcionando.
+ * Filmes e séries no TMDB. Sem `TMDB_API_KEY`, depois de conferir o termo e o
+ * limite, um 503 que diz isso, sem chamar o TMDB; o resto do composer segue
+ * funcionando.
  */
-export async function searchFilms(
+export function searchFilms(
   viewer: Viewer,
   q: string,
   deps: { tmdb?: Search; now?: number } = {},
 ): Promise<TasteItem[]> {
-  if (!deps.tmdb && !tmdbApiKey()) {
-    throw new ServiceError({ message: NOT_CONFIGURED });
-  }
   return searchTaste(
     viewer,
     "film",
     q,
     deps.tmdb ?? ((term) => searchTmdb(term)),
     deps.now ?? Date.now(),
+    () => {
+      if (!deps.tmdb && !tmdbApiKey()) {
+        throw new ServiceError({ message: NOT_CONFIGURED });
+      }
+    },
   );
 }
 

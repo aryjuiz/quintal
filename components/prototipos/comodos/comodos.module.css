@@ -1,0 +1,279 @@
+/*
+ * A entrada dos Cômodos (protótipo): quatro portas em linhas, sem cartões,
+ * cada uma com o trecho de margem na cor do cômodo (--cor) e miniaturas do
+ * conteúdo real na proporção de cada objeto.
+ */
+
+.top {
+  padding: 18px var(--space-5) 14px;
+  border-bottom: 1px solid var(--pauta);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-read);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: var(--read-tracking);
+  line-height: 1.15;
+}
+
+.phrase {
+  margin: 4px 0 0;
+  color: var(--tinta-3);
+  font-size: var(--text-sm);
+}
+
+.doors {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.doors li + li {
+  border-top: 1px solid var(--pauta);
+}
+
+.door {
+  position: relative;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: center;
+  min-height: 132px;
+  padding: var(--space-4) var(--space-5);
+  color: var(--tinta);
+  text-decoration: none;
+}
+
+/* O trecho de margem na cor do cômodo, como no registro do caderno */
+.door::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 3px;
+  background: var(--cor);
+}
+
+.doorText {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+
+.doorName {
+  font-family: var(--font-read);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.doorMeta {
+  color: var(--tinta-2);
+  font-family: var(--font-read);
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .door:hover {
+    background: var(--bilhete);
+  }
+}
+
+/* ---------- As miniaturas de cada porta ---------- */
+
+.art {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  height: 96px;
+}
+
+.art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Livros de pé numa tábua */
+.artBooks {
+  gap: 6px;
+  padding: 0 4px;
+}
+
+.artBooks::after,
+.artFilms::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -4px;
+  left: 0;
+  height: 4px;
+  background: var(--margem);
+}
+
+.miniBook,
+.miniTape {
+  width: 52px;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: 1px 2px 2px 1px;
+  box-shadow: var(--sombra-objeto);
+}
+
+.miniBook:nth-child(2n) {
+  width: 48px;
+}
+
+.artFilms {
+  gap: 8px;
+  padding: 0 4px;
+}
+
+.miniTape {
+  width: 56px;
+  border-radius: 2px;
+}
+
+/* O disco com o vinil espiando */
+.artMusic {
+  /* O vinil é preto em qualquer modo: é a cor do objeto. */
+  --vinil: #121110;
+  --vinil-sulco: #252321;
+}
+
+.miniSleeve {
+  position: relative;
+  z-index: 1;
+  width: 96px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 3px;
+  box-shadow: var(--sombra-objeto);
+}
+
+.miniVinyl {
+  position: absolute;
+  bottom: 3px;
+  left: 34px;
+  width: 90px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--cor) 0 14%, transparent 15%),
+    repeating-radial-gradient(
+      circle,
+      var(--vinil-sulco) 0 1px,
+      var(--vinil) 1px 3px
+    );
+}
+
+/* Três polaroids numa corda */
+.artLine {
+  --papel-foto: #fbfaf6;
+
+  gap: 8px;
+  align-items: flex-start;
+  padding-top: 10px;
+  border-top: 1.5px solid var(--tinta-3);
+}
+
+.miniPolaroid {
+  width: 56px;
+  padding: 4px 4px 12px;
+  border-radius: 1px;
+  background: var(--papel-foto);
+  box-shadow: var(--sombra-objeto);
+}
+
+.miniPolaroid img {
+  aspect-ratio: 1;
+  height: auto;
+}
+
+/* ---------- Seu ano nas estantes ---------- */
+
+.year {
+  padding: var(--space-5) var(--space-5) 0;
+  border-top: 1px solid var(--pauta);
+}
+
+.yearTitle {
+  margin: 0;
+  font-family: var(--font-read);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.yearText {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: center;
+  margin: 4px 0 var(--space-4);
+  color: var(--tinta-2);
+  font-size: var(--text-sm);
+}
+
+.months {
+  display: flex;
+  gap: 14px;
+  align-items: flex-end;
+  margin: 0;
+  padding: 0 0 4px;
+  overflow-x: auto;
+  list-style: none;
+}
+
+.months li {
+  display: grid;
+  flex: none;
+  gap: 6px;
+  justify-items: center;
+}
+
+.monthCover {
+  width: 56px;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: 2px;
+  box-shadow: var(--sombra-objeto);
+}
+
+.monthCover.square {
+  width: 72px;
+  aspect-ratio: 1;
+}
+
+.monthCover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.monthName {
+  color: var(--tinta-3);
+  font-size: 13px;
+}
+
+@media (max-width: 759px) {
+  .top,
+  .year {
+    padding-inline: var(--space-4);
+  }
+
+  .door {
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+    padding: var(--space-4);
+  }
+
+  .title {
+    font-size: 22px;
+  }
+}

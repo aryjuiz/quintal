@@ -46,9 +46,10 @@ function isoWithOffset(date: Date, tz: string): string {
 const songLabel = (moment: Moment): string | null =>
   moment.song ? `${moment.song.title} — ${moment.song.artist}` : null;
 
-const bookLabel = (moment: Moment): string | null => {
+/** "Título — autor" do livro (ou do filme, com `film`), ou null. */
+const workLabel = (moment: Moment, film: boolean): string | null => {
   const item = moment.taste?.item;
-  if (!item) return null;
+  if (!item || (item.kind !== "book") !== film) return null;
   return item.creator ? `${item.title} — ${item.creator}` : item.title;
 };
 
@@ -66,16 +67,19 @@ export function momentToMarkdown(moment: Moment): string {
     `precisao: ${JSON.stringify(PRECISION_LABEL[moment.occurredPrecision])}`,
     `fuso: ${JSON.stringify(moment.occurredTz)}`,
     `musica: ${JSON.stringify(songLabel(moment))}`,
-    `livro: ${JSON.stringify(bookLabel(moment))}`,
+    `livro: ${JSON.stringify(workLabel(moment, false))}`,
+    `filme: ${JSON.stringify(workLabel(moment, true))}`,
     `status: ${JSON.stringify(tasteStatus(moment))}`,
     `nota: ${JSON.stringify(moment.taste?.rating ?? null)}`,
   ];
   return `---\n${lines.join("\n")}\n---\n\n${moment.body}\n`;
 }
 
-/** Um momento no quintal.json, com o livro inteiro (ou null). */
+/** Um momento no quintal.json, com o livro ou o filme inteiro (ou null). */
 export function momentToJson(moment: Moment) {
   const taste = moment.taste;
+  const book = taste?.item.kind === "book" ? taste : null;
+  const film = taste && taste.item.kind !== "book" ? taste : null;
   return {
     id: moment.id,
     tipo: KIND_LABEL[moment.kind],
@@ -84,14 +88,25 @@ export function momentToJson(moment: Moment) {
     precisao: PRECISION_LABEL[moment.occurredPrecision],
     fuso: moment.occurredTz,
     musica: moment.song,
-    livro: taste
+    livro: book
       ? {
-          titulo: taste.item.title,
-          autor: taste.item.creator,
-          ano: taste.item.year,
-          fonte: taste.item.provider,
+          titulo: book.item.title,
+          autor: book.item.creator,
+          ano: book.item.year,
+          fonte: book.item.provider,
           status: tasteStatus(moment),
-          nota: taste.rating,
+          nota: book.rating,
+        }
+      : null,
+    filme: film
+      ? {
+          tipo: film.item.kind === "series" ? "série" : "filme",
+          titulo: film.item.title,
+          direcao: film.item.creator,
+          ano: film.item.year,
+          fonte: film.item.provider,
+          status: tasteStatus(moment),
+          nota: film.rating,
         }
       : null,
     criado_em: moment.createdAt.toISOString(),
@@ -128,8 +143,9 @@ momentos/AAAA/MM/AAAA-MM-DD-HHmm-<início do id>.md
   id, tipo (pensamento ou ideia), quando (data e hora com o deslocamento do
   fuso em que você registrou), precisao (minuto, dia, mês ou ano), fuso e
   musica ("título — artista", ou null), livro ("título — autor", ou null),
-  status (quero ler, lendo, li ou reli) e nota (de 0,5 a 5 estrelas, ou
-  null). Depois do bloco vem o texto, do jeito que você escreveu. Os valores
+  filme (filme ou série, "título — direção", ou null), status (quero ler,
+  lendo, li, reli, quero ver, vendo, vi ou revi) e nota (de 0,5 a 5
+  estrelas, ou null). Depois do bloco vem o texto, do jeito que você escreveu. Os valores
   do bloco estão em JSON.
 
 Datas e horas ficam no fuso de cada momento. Só entram momentos seus que não

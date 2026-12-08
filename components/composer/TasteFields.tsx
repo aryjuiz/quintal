@@ -3,12 +3,12 @@
 import { useId } from "react";
 import { Stars } from "components/entry/WorkAttachment";
 import {
+  ratingLater,
   statusLabel,
   TASTE_STATUSES,
   type TasteKind,
   type TasteStatus,
 } from "lib/taste";
-import type { TasteCopy } from "./taste-copy";
 import composer from "./composer.module.css";
 import styles from "./taste.module.css";
 
@@ -18,19 +18,17 @@ const ratingText = (rating: number | null) =>
     : `${rating.toLocaleString("pt-BR")} ${rating === 1 ? "estrela" : "estrelas"}`;
 
 /**
- * O status (quero ler, lendo, li, reli) e a nota, de ½ a 5 estrelas. A nota
+ * O status (quero ler, lendo, li, reli; quero ver, vendo, vi, revi) e a nota, de ½ a 5 estrelas. A nota
  * é um controle deslizante (setas mudam de meia em meia; 0 é sem nota) com as
  * estrelas desenhadas ao lado. "Quero" não tem nota.
  */
 export function TasteFields({
   kind,
-  copy,
   status,
   rating,
   onChange,
 }: {
   kind: TasteKind;
-  copy: TasteCopy;
   status: TasteStatus;
   rating: number | null;
   onChange: (next: { status: TasteStatus; rating: number | null }) => void;
@@ -56,7 +54,7 @@ export function TasteFields({
         ))}
       </fieldset>
       {wanted ? (
-        <p className={styles.ratingLater}>{copy.ratingAfter}</p>
+        <p className={styles.ratingLater}>{ratingLater(kind)}</p>
       ) : (
         <div className={styles.rating}>
           <label className={styles.label} htmlFor={ratingId}>

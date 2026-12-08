@@ -8,7 +8,7 @@ import {
   type MomentInput,
 } from "models/moment";
 import type { TasteInput } from "models/moment-data";
-import { searchBooks } from "models/taste";
+import { searchBooks, searchFilms } from "models/taste-search";
 import type { Viewer } from "models/session";
 import orchestrator from "tests/orchestrator";
 
@@ -113,7 +113,7 @@ test("a book written by hand belongs to whoever wrote it", async () => {
   // Outra pessoa não reaproveita o livro escrito à mão de alguém.
   await expect(
     write(bia, { itemId: moment.taste!.item.id, status: "done", rating: null }),
-  ).rejects.toThrow("Livro inválido.");
+  ).rejects.toThrow("Obra inválida.");
 });
 
 test("unknown items, statuses and ratings are refused", async () => {
@@ -129,7 +129,7 @@ test("unknown items, statuses and ratings are refused", async () => {
     { itemId: bookId, status: "want", rating: 3 },
     { ...manual(""), status: "done", rating: null },
     {
-      manual: { kind: "film", title: "X", creator: null, year: null },
+      manual: { kind: "podcast", title: "X", creator: null, year: null },
       status: "done",
       rating: null,
     },
@@ -244,5 +244,86 @@ describe("someone who cannot see the moment", () => {
     expect((await findMomentForViewer(ana, moment.id)).taste?.status).toBe(
       "done",
     );
+  });
+});
+
+describe("films and series", () => {
+  async function work(kind: "film" | "series", externalId: string) {
+    const [item] = await searchFilms(ana, `obra ${Math.random()}`, {
+      tmdb: jest.fn().mockResolvedValue([
+        {
+          kind,
+          provider: "tmdb",
+          externalId,
+          title: kind === "film" ? "Central do Brasil" : "Cidade dos Homens",
+          creator: null,
+          year: 1998,
+          coverUrl: null,
+          snapshot: {},
+        },
+      ]),
+    });
+    return item.id;
+  }
+
+  test("a film is seen or seen again, never in progress; a series can be", async () => {
+    const filmId = await work("film", "movie:666");
+    const seriesId = await work("series", "tv:666");
+    const seen = await write(ana, {
+      itemId: filmId,
+      status: "again",
+      rating: 5,
+    });
+    expect(seen.taste).toMatchObject({
+      item: { kind: "film", provider: "tmdb", title: "Central do Brasil" },
+      status: "again",
+      rating: 5,
+    });
+    await expect(
+      write(ana, { itemId: filmId, status: "doing", rating: null }),
+    ).rejects.toThrow("Obra inválida.");
+    const watching = await write(ana, {
+      itemId: seriesId,
+      status: "doing",
+      rating: null,
+    });
+    expect(watching.taste?.item.kind).toBe("series");
+  });
+
+  test("a film written by hand, and wanting a film has no rating yet", async () => {
+    const manualFilm = await write(ana, {
+      manual: {
+        kind: "film",
+        title: "Curta da escola",
+        creator: "Ana",
+        year: 2004,
+      },
+      status: "done",
+      rating: 3,
+    });
+    expect(manualFilm.taste?.item).toMatchObject({
+      kind: "film",
+      provider: "manual",
+      creator: "Ana",
+    });
+    await expect(
+      write(ana, {
+        itemId: await work("film", "movie:667"),
+        status: "want",
+        rating: 2,
+      }),
+    ).rejects.toThrow("A nota fica para depois de ver.");
+  });
+
+  test("someone who cannot see the moment never sees the film", async () => {
+    const moment = await write(ana, {
+      itemId: await work("film", "movie:668"),
+      status: "done",
+      rating: 4,
+    });
+    await expect(findMomentForViewer(bia, moment.id)).rejects.toBeInstanceOf(
+      NotFoundError,
+    );
+    expect((await listDiary(bia)).items).toEqual([]);
   });
 });

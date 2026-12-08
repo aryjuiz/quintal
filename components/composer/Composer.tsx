@@ -13,7 +13,11 @@ import type { MomentKind, MomentTaste, SongSnapshot } from "models/moment-data";
 import { DateChip, useDateChoice } from "./DateChip";
 import { ComposerTools } from "./ComposerTools";
 import { MusicPicker } from "./MusicPicker";
-import { choiceFromTaste, type TasteChoice } from "./taste-choice";
+import {
+  choiceFromTaste,
+  tasteFieldValue,
+  type TasteChoice,
+} from "./taste-choice";
 import { TastePicker } from "./TastePicker";
 import styles from "./composer.module.css";
 
@@ -55,9 +59,10 @@ export function Composer({
   const [taste, setTaste] = useState<TasteChoice | null>(
     choiceFromTaste(moment?.taste ?? null),
   );
-  const [bookOpen, setBookOpen] = useState(false);
+  const [tasteOpen, setTasteOpen] = useState<"book" | "film" | null>(null);
   const discButton = useRef<HTMLButtonElement>(null);
   const bookButton = useRef<HTMLButtonElement>(null);
+  const filmButton = useRef<HTMLButtonElement>(null);
   // Novo momento: o fuso do aparelho. Editar: o fuso em que ele foi escrito.
   const deviceTz = useSyncExternalStore(
     noSubscribe,
@@ -122,12 +127,23 @@ export function Composer({
 
       <div className={styles.tools}>
         <ComposerTools
-          available={["livro", "disco"]}
-          refs={{ livro: bookButton, disco: discButton }}
-          expanded={musicOpen ? "disco" : bookOpen ? "livro" : null}
+          available={["livro", "filme", "disco"]}
+          refs={{ livro: bookButton, filme: filmButton, disco: discButton }}
+          expanded={
+            musicOpen
+              ? "disco"
+              : tasteOpen === "book"
+                ? "livro"
+                : tasteOpen === "film"
+                  ? "filme"
+                  : null
+          }
           onChoose={(comodo) => {
             if (comodo === "disco") setMusicOpen(!musicOpen);
-            if (comodo === "livro") setBookOpen(!bookOpen);
+            const group = comodo === "livro" ? "book" : "film";
+            if (comodo === "livro" || comodo === "filme") {
+              setTasteOpen(tasteOpen === group ? null : group);
+            }
           }}
         />
         <label className={styles.idea}>
@@ -150,14 +166,23 @@ export function Composer({
           onOpenChange={setMusicOpen}
           trigger={discButton}
         />
-        <TastePicker
-          kind="book"
-          choice={taste}
-          onChange={setTaste}
-          open={bookOpen}
-          onOpenChange={setBookOpen}
-          trigger={bookButton}
-        />
+        {(["book", "film"] as const).map((group) => (
+          <TastePicker
+            key={group}
+            group={group}
+            choice={taste}
+            onChange={setTaste}
+            open={tasteOpen === group}
+            onOpenChange={(open) =>
+              setTasteOpen((current) =>
+                open ? group : current === group ? null : current,
+              )
+            }
+            trigger={group === "book" ? bookButton : filmButton}
+          />
+        ))}
+        {/* Um momento tem uma obra só: livro, filme ou série. */}
+        <input type="hidden" name="taste" value={tasteFieldValue(taste)} />
         <span className={styles.audience}>
           <LockIcon size={15} aria-hidden="true" />
           Só eu

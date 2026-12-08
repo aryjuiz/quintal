@@ -6,6 +6,8 @@ import {
   shelfName,
   statusLabel,
   TASTE_STATUSES,
+  tasteComodo,
+  ratingLater,
 } from "lib/taste";
 
 test("a book can be wanted, in progress, read and reread", () => {
@@ -77,5 +79,51 @@ describe("a book written by hand", () => {
     expect(
       manualTaste({ title: "x".repeat(201), creator: "", year: "" }),
     ).toEqual({ error: "Use até 200 caracteres no título e no autor." });
+  });
+});
+
+describe("films and series", () => {
+  test("a film is wanted, seen or seen again; a series can also be in progress", () => {
+    expect(TASTE_STATUSES.film).toEqual(["want", "done", "again"]);
+    expect(TASTE_STATUSES.series).toEqual(["want", "doing", "done", "again"]);
+    expect(TASTE_STATUSES.film.map((s) => statusLabel("film", s))).toEqual([
+      "Quero ver",
+      "Vi",
+      "Revi",
+    ]);
+    expect(statusLabel("series", "doing")).toBe("Vendo");
+  });
+
+  test("both live in the Locadora, on the same shelves", () => {
+    expect(tasteComodo("film")).toBe("filme");
+    expect(tasteComodo("series")).toBe("filme");
+    expect(shelfName("film", "again")).toBe("Vistos");
+    expect(shelfName("series", "doing")).toBe("Vendo");
+    expect(shelfName("film", "want")).toBe("Quero ver");
+  });
+
+  test("posters only from the TMDB image CDN, at w342, without a query string", () => {
+    expect(isSafeCoverUrl("https://image.tmdb.org/t/p/w342/abc123.jpg")).toBe(
+      true,
+    );
+    for (const bad of [
+      "https://image.tmdb.org/t/p/original/abc123.jpg",
+      "https://image.tmdb.org/t/p/w342/abc123.jpg?x=1",
+      "https://image.tmdb.org/t/p/w342/../x.jpg",
+      "http://image.tmdb.org/t/p/w342/abc123.jpg",
+    ]) {
+      expect(isSafeCoverUrl(bad)).toBe(false);
+    }
+  });
+
+  test("a film written by hand asks for the film's title", () => {
+    expect(manualTaste({ title: "", creator: "", year: "" }, "film")).toEqual({
+      error: "Escreva o título do filme ou da série.",
+    });
+  });
+
+  test("wanting is rated after reading or after watching", () => {
+    expect(ratingLater("book")).toBe("A nota fica para depois de ler.");
+    expect(ratingLater("series")).toBe("A nota fica para depois de ver.");
   });
 });

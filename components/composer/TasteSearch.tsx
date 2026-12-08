@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import type { TasteItem } from "models/moment-data";
 import type { TasteCopy } from "./taste-copy";
@@ -130,7 +131,11 @@ export function TasteSearch({
                 type="button"
                 onClick={() => onChoose(item)}
               >
-                <TasteCover coverUrl={item.coverUrl} width={32} />
+                <TasteCover
+                  coverUrl={item.coverUrl}
+                  width={32}
+                  film={item.kind !== "book"}
+                />
                 <span className={music.resultText}>
                   <span className={music.resultTitle}>{item.title}</span>
                   {(item.creator || item.year) && (
@@ -143,6 +148,20 @@ export function TasteSearch({
             </li>
           ))}
         </ul>
+      )}
+      {copy.attribution && (
+        <p className={styles.attribution}>
+          {copy.attributionLogo && (
+            <Image
+              className={styles.attributionLogo}
+              src={copy.attributionLogo.src}
+              alt={copy.attributionLogo.alt}
+              width={copy.attributionLogo.width}
+              height={copy.attributionLogo.height}
+            />
+          )}
+          {copy.attribution}
+        </p>
       )}
     </div>
   );

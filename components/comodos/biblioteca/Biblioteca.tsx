@@ -4,9 +4,10 @@ import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import { useState } from "react";
 import { agrupar } from "../agrupar";
 import { Capa } from "../Capa";
+import { CapaTipografica } from "../CapaTipografica";
 import { Ficha } from "../Ficha";
 import { spring } from "../motion";
-import type { ShelfObject } from "../tipos";
+import { nomeDoObjeto, type ShelfObject } from "../tipos";
 import styles from "./biblioteca.module.css";
 
 /** Um livro de pé: ao passar o mouse ou focar, sai um pouco da prateleira. */
@@ -25,22 +26,26 @@ function Livro({
         type="button"
         layoutId={`livro-${book.id}`}
         className={styles.book}
-        aria-label={`${book.title}, ${book.by}. Abrir a ficha`}
+        aria-label={`${nomeDoObjeto(book)}. Abrir a ficha`}
         onClick={() => onOpen(book)}
         whileHover={{ y: -8, rotateY: -14 }}
         whileFocus={{ y: -8, rotateY: -14 }}
         whileTap={{ scale: 0.97 }}
         transition={spring}
       >
-        <Capa
-          className={styles.cover}
-          src={book.coverUrl}
-          alt={`Capa de ${book.title}`}
-          width={240}
-          height={360}
-          sizes="(max-width: 759px) 28vw, 104px"
-          priority={priority}
-        />
+        {book.coverUrl ? (
+          <Capa
+            className={styles.cover}
+            src={book.coverUrl}
+            alt={`Capa de ${book.title}`}
+            width={240}
+            height={360}
+            sizes="(max-width: 759px) 28vw, 104px"
+            priority={priority}
+          />
+        ) : (
+          <CapaTipografica title={book.title} by={book.by} />
+        )}
       </motion.button>
     </li>
   );
@@ -95,13 +100,17 @@ export function Biblioteca({ books }: { books: ShelfObject[] }) {
                 className={styles.fichaCover}
                 transition={spring}
               >
-                <Capa
-                  src={open.coverUrl}
-                  alt={`Capa de ${open.title}`}
-                  width={240}
-                  height={360}
-                  sizes="104px"
-                />
+                {open.coverUrl ? (
+                  <Capa
+                    src={open.coverUrl}
+                    alt={`Capa de ${open.title}`}
+                    width={240}
+                    height={360}
+                    sizes="104px"
+                  />
+                ) : (
+                  <CapaTipografica title={open.title} by={open.by} />
+                )}
               </motion.span>
             }
           />

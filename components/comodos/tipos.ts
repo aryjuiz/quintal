@@ -7,8 +7,8 @@
 export type ShelfObject = {
   id: string;
   title: string;
-  /** Artista, autoria ou direção. */
-  by: string;
+  /** Artista, autoria ou direção; null quando não se sabe. */
+  by: string | null;
   year?: number | null;
   coverUrl: string | null;
   /** "4 de dezembro de 2026": quando entrou na estante. */
@@ -24,6 +24,10 @@ export type ShelfObject = {
   credit?: string;
 };
 
-/** "Milton Nascimento, 1972" ou só o nome, sem ponto do meio. */
+/** "Milton Nascimento, 1972", só um dos dois, ou nada. Sem ponto do meio. */
 export const byLine = (item: ShelfObject) =>
-  item.year ? `${item.by}, ${item.year}` : item.by;
+  [item.by, item.year].filter(Boolean).join(", ");
+
+/** "Torto Arado, Itamar Vieira Junior" ou só o título: o nome do objeto. */
+export const nomeDoObjeto = (item: ShelfObject) =>
+  item.by ? `${item.title}, ${item.by}` : item.title;

@@ -4,6 +4,7 @@ import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import { useState } from "react";
 import { agrupar } from "../agrupar";
 import { Capa } from "../Capa";
+import { CapaTipografica } from "../CapaTipografica";
 import { Ficha } from "../Ficha";
 import { spring } from "../motion";
 import type { ShelfObject } from "../tipos";
@@ -65,13 +66,17 @@ export function Locadora({ films }: { films: ShelfObject[] }) {
                 className={styles.fichaPoster}
                 transition={spring}
               >
-                <Capa
-                  src={open.coverUrl}
-                  alt={`Pôster de ${open.title}`}
-                  width={300}
-                  height={450}
-                  sizes="104px"
-                />
+                {open.coverUrl ? (
+                  <Capa
+                    src={open.coverUrl}
+                    alt={`Pôster de ${open.title}`}
+                    width={300}
+                    height={450}
+                    sizes="104px"
+                  />
+                ) : (
+                  <CapaTipografica title={open.title} by={open.by} />
+                )}
               </motion.span>
             }
           />

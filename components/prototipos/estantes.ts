@@ -42,13 +42,17 @@ const PRATELEIRA: Record<ShelfStatus, string> = {
 };
 const ORDEM: ShelfStatus[] = ["lendo", "li", "quero"];
 
+// A edição do Open Library vem em espanhol (obstáculo 5): no protótipo, ela
+// mostra a capa tipográfica de quem chega sem imagem.
+const SEM_CAPA = new Set(["cem-anos"]);
+
 export const livros: ShelfObject[] = [...books]
   .sort((a, b) => ORDEM.indexOf(a.status) - ORDEM.indexOf(b.status))
   .map((book) => ({
     id: book.id,
     title: book.title,
     by: book.author,
-    coverUrl: coverUrl(book.coverId),
+    coverUrl: SEM_CAPA.has(book.id) ? null : coverUrl(book.coverId),
     addedLabel: book.readOn,
     rating: book.rating,
     note: book.note,

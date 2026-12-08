@@ -84,6 +84,45 @@ describe("Biblioteca", () => {
   });
 });
 
+describe("a book or film without a cover", () => {
+  test("gets a typographic cover with its title and author", () => {
+    const html = renderToString(
+      createElement(Biblioteca, {
+        books: [
+          item(1, {
+            title: "Quarto de Despejo",
+            by: "Carolina Maria de Jesus",
+            coverUrl: null,
+          }),
+        ],
+      }),
+    );
+    expect(html).toContain('data-capa="tipografica"');
+    expect(text(html)).toContain("Quarto de Despejo");
+    expect(text(html)).toContain("Carolina Maria de Jesus");
+    expect(html).not.toContain("<img");
+  });
+
+  test("without an author, the label says only the title", () => {
+    const html = renderToString(
+      createElement(Biblioteca, {
+        books: [item(1, { title: "Sem Nome", by: null, coverUrl: null })],
+      }),
+    );
+    expect(html).toContain('aria-label="Sem Nome. Abrir a ficha"');
+  });
+
+  test("a film gets a typographic poster", () => {
+    const html = renderToString(
+      createElement(Locadora, {
+        films: [item(1, { title: "Bacurau", coverUrl: null })],
+      }),
+    );
+    expect(html).toContain('data-capa="tipografica"');
+    expect(html).not.toContain("<img");
+  });
+});
+
 describe("Convite", () => {
   test.each([
     ["livro", "Seus livros aparecem aqui quando você escrever sobre um."],

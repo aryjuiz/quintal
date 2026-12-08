@@ -4,6 +4,7 @@ import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import { useRef } from "react";
 import { Capa } from "../Capa";
+import { CapaTipografica } from "../CapaTipografica";
 import { formatRating, starsText } from "../formato";
 import { spring, springSoft } from "../motion";
 import { byLine, type ShelfObject } from "../tipos";
@@ -62,15 +63,19 @@ export function Fita({
             inert={flipped}
             aria-label={`${film.title}. Virar a fita`}
           >
-            <Capa
-              className={styles.poster}
-              src={film.coverUrl}
-              alt={`Pôster de ${film.title}`}
-              width={300}
-              height={450}
-              sizes="(max-width: 759px) 30vw, 140px"
-              priority={priority}
-            />
+            {film.coverUrl ? (
+              <Capa
+                className={styles.poster}
+                src={film.coverUrl}
+                alt={`Pôster de ${film.title}`}
+                width={300}
+                height={450}
+                sizes="(max-width: 759px) 30vw, 140px"
+                priority={priority}
+              />
+            ) : (
+              <CapaTipografica title={film.title} by={film.by} />
+            )}
             <span className={styles.sheen} aria-hidden="true" />
           </motion.button>
 

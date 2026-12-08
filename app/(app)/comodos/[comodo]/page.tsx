@@ -2,21 +2,23 @@ import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { notFound } from "next/navigation";
 import { ComodoLinks } from "components/comodo/ComodoLinks";
-import { WorkAttachment } from "components/entry/WorkAttachment";
-import styles from "components/comodo/comodo.module.css";
+import { Cabecalho, Fim } from "components/comodos/Cabecalho";
+import { Convite } from "components/comodos/Convite";
+import { Discoteca } from "components/comodos/discoteca/Discoteca";
+import { discoDoModelo } from "components/comodos/doModelo";
+import styles from "components/comodos/comodos.module.css";
 import { COMODOS, comodoFromSlug, type Comodo } from "lib/comodo";
 import { requireConsentedViewer } from "models/session";
 import { listShelfDiscs } from "models/shelf";
 
 type Params = Promise<{ comodo: string }>;
 
-/** O convite de cada Cômodo enquanto ele não tem nada. */
-const INVITES: Record<Comodo, string> = {
-  livro: "Seus livros aparecem aqui quando você escrever sobre um.",
-  filme: "Seus filmes aparecem aqui quando você escrever sobre um.",
-  disco:
-    "Seus discos aparecem aqui quando você ligar uma música a um registro.",
-  foto: "Suas fotos aparecem aqui quando você guardar uma.",
+/** A frase curta de cada Cômodo, embaixo do nome. */
+const PHRASES: Record<Comodo, string> = {
+  livro: "Os livros dos seus registros, de pé na prateleira.",
+  filme: "Os filmes dos seus registros, por corredor.",
+  disco: "Os discos dos seus registros. Toque num para pôr na vitrola.",
+  foto: "As fotos dos seus registros, penduradas no varal.",
 };
 
 const DISCOTECA_LIMIT = 60;
@@ -31,8 +33,9 @@ export async function generateMetadata({
 }
 
 /**
- * A página simples de um Cômodo. A Discoteca lista os discos dos registros
- * que a própria pessoa escreveu; as outras convidam a escrever o primeiro.
+ * Um Cômodo: só o que a própria pessoa escreveu, pelo predicado de
+ * visibilidade do modelo. A Discoteca já tem os discos; Biblioteca e
+ * Locadora chegam com a M2, e o Varal com as fotos (M4). Até lá, o convite.
  */
 export default async function ComodoPage({ params }: { params: Params }) {
   const viewer = await requireConsentedViewer();
@@ -41,7 +44,9 @@ export default async function ComodoPage({ params }: { params: Params }) {
 
   const discs =
     comodo === "disco"
-      ? await listShelfDiscs(viewer, { limit: DISCOTECA_LIMIT })
+      ? (await listShelfDiscs(viewer, { limit: DISCOTECA_LIMIT })).map(
+          discoDoModelo,
+        )
       : [];
   const info = COMODOS[comodo];
 
@@ -50,27 +55,16 @@ export default async function ComodoPage({ params }: { params: Params }) {
       className={styles.page}
       style={{ "--cor": info.color } as CSSProperties}
     >
-      <header className={styles.bar}>
-        <h1 className={styles.title}>{info.room}</h1>
-      </header>
-      <ComodoLinks current={comodo} />
+      <Cabecalho title={info.room} phrase={PHRASES[comodo]}>
+        <ComodoLinks current={comodo} />
+      </Cabecalho>
       {discs.length > 0 ? (
-        <ul className={styles.discs}>
-          {discs.map((disc) => (
-            <li key={disc.momentId}>
-              <WorkAttachment
-                work={{
-                  comodo: "disco",
-                  title: disc.title,
-                  by: disc.artist,
-                  coverUrl: disc.artworkUrl,
-                }}
-              />
-            </li>
-          ))}
-        </ul>
+        <>
+          <Discoteca discs={discs} />
+          <Fim>Fim da Discoteca. Escolha outro lado.</Fim>
+        </>
       ) : (
-        <p className={styles.invite}>{INVITES[comodo]}</p>
+        <Convite comodo={comodo} />
       )}
     </main>
   );

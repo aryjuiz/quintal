@@ -54,12 +54,26 @@ test("the Biblioteca invites to write about a book", async () => {
   );
 });
 
+test("the Locadora invites to write about a film", async () => {
+  const response = await get("/comodos/locadora", anaCookie);
+  expect(response.status).toBe(200);
+  expect(await response.text()).toContain(
+    "Seus filmes aparecem aqui quando você escrever sobre um.",
+  );
+});
+
 test("the Discoteca shows your discs and never someone else's", async () => {
   const own = await get("/comodos/discoteca", anaCookie);
   expect(own.status).toBe(200);
-  expect(await own.text()).toContain("Disco da Ana");
+  const html = await own.text();
+  expect(html).toContain("Disco da Ana");
+  expect(html).toContain("Disco da Ana, Artista. Pôr na vitrola");
 
   const other = await get("/comodos/discoteca", biaCookie);
   expect(other.status).toBe(200);
-  expect(await other.text()).not.toContain("Disco da Ana");
+  const otherHtml = await other.text();
+  expect(otherHtml).not.toContain("Disco da Ana");
+  expect(otherHtml).toContain(
+    "Seus discos aparecem aqui quando você ligar uma música a um registro.",
+  );
 });

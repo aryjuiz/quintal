@@ -1,0 +1,144 @@
+/*
+ * O que todo Cômodo divide: o topo da folha, o fim da lista e o convite do
+ * Cômodo vazio. A cor do cômodo chega em --cor e só diz onde a pessoa está.
+ */
+
+.page {
+  min-width: 0;
+}
+
+.top {
+  padding: 18px var(--space-5) 0;
+  border-bottom: 1px solid var(--pauta);
+}
+
+/* A cor do cômodo numa barra de 3 px */
+.title {
+  margin: 0;
+  padding-left: 12px;
+  border-left: 3px solid var(--cor);
+  color: var(--tinta);
+  font-family: var(--font-read);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: var(--read-tracking);
+  line-height: 1.15;
+}
+
+.phrase {
+  margin: 4px 0 2px 15px;
+  color: var(--tinta-3);
+  font-size: var(--text-sm);
+}
+
+.end {
+  margin: 0;
+  padding: var(--space-6) var(--space-5) var(--space-7);
+  color: var(--tinta-2);
+  font-family: var(--font-read);
+  font-size: 16px;
+}
+
+/* ---------- O Cômodo vazio ---------- */
+
+.invite {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  padding: var(--space-6) var(--space-5) var(--space-7);
+}
+
+/* Os lugares da prateleira, desenhados de leve sobre uma tábua */
+.ghostShelf {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  align-items: flex-end;
+  width: min(100%, 360px);
+  padding: 0 10px;
+}
+
+.ghostShelf::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -5px;
+  left: 0;
+  height: 5px;
+  background: var(--margem);
+}
+
+.ghost {
+  flex: 1;
+  border: 1px solid color-mix(in srgb, var(--cor) 28%, var(--pauta));
+  border-radius: var(--raio-objeto);
+  background: color-mix(in srgb, var(--cor) 6%, var(--folha));
+}
+
+.ghostBook,
+.ghostFilm {
+  aspect-ratio: 2 / 3;
+}
+
+/* Livros de alturas diferentes, como numa estante de verdade */
+.ghostBook:nth-child(2) {
+  flex: 0.8;
+}
+
+.ghostBook:nth-child(3) {
+  flex: 1.1;
+}
+
+.ghostDisc,
+.ghostPhoto {
+  aspect-ratio: 1;
+}
+
+.ghostPhoto {
+  border-radius: 1px;
+}
+
+.invitePhrase {
+  max-width: 34em;
+  margin: var(--space-3) 0 0;
+  color: var(--tinta-2);
+  font-family: var(--font-read);
+  font-size: 17px;
+  line-height: var(--leading-read);
+}
+
+/* Escrever é uma das três pílulas do caderno */
+.write {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: var(--target-min);
+  padding: 0 20px;
+  border-radius: var(--radius-pill);
+  background: var(--tinta);
+  color: var(--papel);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .write:hover {
+    background: color-mix(in srgb, var(--tinta) 86%, var(--papel));
+  }
+}
+
+@media (max-width: 759px) {
+  .top {
+    padding: 4px var(--space-4) 0;
+  }
+
+  .title {
+    font-size: 22px;
+  }
+
+  .invite,
+  .end {
+    padding-inline: var(--space-4);
+  }
+}

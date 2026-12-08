@@ -1,0 +1,293 @@
+/*
+ * A Discoteca: discos num caixote, capas quadradas com cantos de 3 px e o
+ * vinil espiando pela borda. O vinil tem a cor do próprio objeto, igual nos
+ * dois modos; a cor do cômodo fica no título e no foco.
+ */
+
+.crate {
+  /* O vinil é preto em qualquer modo: é a cor do objeto, não do tema. */
+  --vinil: #121110;
+  --vinil-sulco: #252321;
+
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-7) 28px;
+  margin: 0;
+  /* Em cima, o espaço para o vinil subir da capa sem cobrir o título */
+  padding: 72px calc(var(--space-5) + 18px) 0 var(--space-5);
+  list-style: none;
+}
+
+.slot {
+  position: relative;
+  min-width: 0;
+}
+
+.slot[data-playing] {
+  z-index: 2;
+}
+
+.record {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sleeve {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--cor) 14%, var(--folha));
+  box-shadow: var(--sombra-objeto);
+}
+
+.sleeve img,
+.fichaCover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+
+/* A capa de papelão: um brilho de luz rasante e a borda gasta. */
+.sleeve::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    125deg,
+    rgb(255 255 255 / 0.14),
+    transparent 32%,
+    transparent 72%,
+    rgb(0 0 0 / 0.12)
+  );
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06);
+  pointer-events: none;
+}
+
+.vinylSlot {
+  position: absolute;
+  inset: 3%;
+  z-index: 1;
+  display: block;
+}
+
+.vinyl {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  box-shadow: 0 6px 16px -4px rgb(0 0 0 / 0.5);
+}
+
+.grooves {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle,
+      transparent 0 31%,
+      var(--vinil) 31.5% 33%,
+      transparent 33.5%
+    ),
+    repeating-radial-gradient(
+      circle,
+      var(--vinil-sulco) 0 1px,
+      var(--vinil) 1px 3px
+    );
+}
+
+.label {
+  width: 31%;
+  height: 31%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.spinning {
+  animation: spin 1.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* Reflexo parado: os sulcos giram por baixo dele, e é isso que se vê girar. */
+.shine {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 30deg,
+    transparent 0 8%,
+    rgb(255 255 255 / 0.16) 12%,
+    transparent 18% 50%,
+    rgb(255 255 255 / 0.1) 62%,
+    transparent 68%
+  );
+  pointer-events: none;
+}
+
+.caption {
+  display: grid;
+  gap: 2px;
+  margin: 14px 0 0;
+}
+
+.recordTitle {
+  overflow: hidden;
+  color: var(--tinta);
+  font-family: var(--font-read);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recordBy {
+  overflow: hidden;
+  color: var(--tinta-2);
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Na vitrola ---------- */
+
+.nowPlaying {
+  position: sticky;
+  bottom: var(--space-4);
+  z-index: 30;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 14px;
+  align-items: center;
+  margin: var(--space-5) var(--space-4) 0;
+  padding: 10px 12px 10px 10px;
+  border: 1px solid var(--pauta);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--folha) 94%, transparent);
+  box-shadow: var(--shadow-hover);
+  backdrop-filter: blur(10px);
+}
+
+.npDisc {
+  width: 52px;
+  height: 52px;
+}
+
+.npText {
+  display: grid;
+  min-width: 0;
+}
+
+.npState {
+  color: var(--tinta-3);
+  font-size: 13px;
+}
+
+.npTitle,
+.npBy {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.npTitle {
+  font-family: var(--font-read);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.npBy {
+  color: var(--tinta-2);
+  font-size: 14px;
+}
+
+.npIcon,
+.npMore {
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  border: 0;
+  background: none;
+  color: var(--tinta);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.npIcon {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.npMore {
+  padding: 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--margem);
+  text-underline-offset: 4px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .npIcon:hover {
+    background: var(--pauta);
+  }
+}
+
+/* ---------- Ficha ---------- */
+
+.fichaCover {
+  display: block;
+  width: 132px;
+  aspect-ratio: 1;
+  margin-top: -52px;
+  overflow: hidden;
+  border-radius: 3px;
+  box-shadow: var(--sombra-objeto);
+}
+
+@media (max-width: 759px) {
+  .crate {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-6) 22px;
+    padding: 64px calc(var(--space-4) + 14px) 0 var(--space-4);
+  }
+
+  .nowPlaying {
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    margin-inline: var(--space-3);
+  }
+
+  .fichaCover {
+    width: 112px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinning {
+    animation: none;
+  }
+}

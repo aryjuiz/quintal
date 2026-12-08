@@ -62,6 +62,11 @@ describe("Locadora", () => {
     expect(html).toContain('alt="Pôster de Central do Brasil"');
   });
 
+  test("the back of the tape says since when, true for any status", () => {
+    expect(text(html)).toContain("Desde 4 de dezembro de 2026");
+    expect(text(html)).not.toContain("Vi em");
+  });
+
   test("the back of the tape is inert until it is turned", () => {
     expect(html).toMatch(
       /aria-label="Verso de Central do Brasil"[^>]*inert|inert[^>]*aria-label="Verso de Central do Brasil"/,
@@ -124,13 +129,18 @@ describe("a book or film without a cover", () => {
     expect(html).toContain('aria-label="Sem Nome. Abrir a ficha"');
   });
 
-  test("a film gets a typographic poster", () => {
+  test("a film gets a typographic poster with its year under the title", () => {
     const html = renderToString(
       createElement(Locadora, {
-        films: [item(1, { title: "Bacurau", coverUrl: null })],
+        films: [
+          item(1, { title: "Bacurau", by: null, year: 2019, coverUrl: null }),
+        ],
       }),
     );
     expect(html).toContain('data-capa="tipografica"');
+    const cover = html.match(/data-capa="tipografica"[^]*?<\/span><\/span>/);
+    expect(text(cover?.[0] ?? "")).toContain("Bacurau");
+    expect(text(cover?.[0] ?? "")).toContain("2019");
     expect(html).not.toContain("<img");
   });
 });

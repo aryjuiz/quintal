@@ -1,5 +1,9 @@
-import { discoDoModelo, livrosDoModelo } from "components/comodos/doModelo";
-import type { ShelfBook } from "models/shelf";
+import {
+  discoDoModelo,
+  filmesDoModelo,
+  livrosDoModelo,
+} from "components/comodos/doModelo";
+import type { ShelfBook, ShelfFilm } from "models/shelf";
 
 test("a disc from the model keeps its moment, says when it came in and points to that day", () => {
   const object = discoDoModelo({
@@ -72,4 +76,54 @@ test("each book says its status in words, and rereading is a status of its own",
     ["Livro 4", "Reli"],
     ["Livro 1", "Quero ler"],
   ]);
+});
+
+const film = (
+  n: number,
+  status: ShelfFilm["status"],
+  kind: ShelfFilm["kind"] = "film",
+): ShelfFilm => ({
+  momentId: `0000000${n}-1111-4111-8111-111111111111`,
+  itemId: `0000000${n}-3333-4333-8333-333333333333`,
+  kind,
+  title: `Filme ${n}`,
+  year: n === 1 ? null : 1998,
+  posterUrl: n === 1 ? null : `https://image.tmdb.org/t/p/w342/p${n}.jpg`,
+  status,
+  rating: n === 2 ? 4 : null,
+  addedAt: new Date("2026-12-05T01:14:00.000Z"),
+});
+
+test("films go to the aisles Vendo, Vistos and Quero ver, in that order", () => {
+  const objects = filmesDoModelo([
+    film(1, "want"),
+    film(2, "done"),
+    film(3, "doing", "series"),
+    film(4, "again"),
+  ]);
+  expect(objects.map((o) => [o.title, o.group, o.status])).toEqual([
+    ["Filme 3", "Vendo", "Vendo"],
+    ["Filme 2", "Vistos", "Vi"],
+    ["Filme 4", "Vistos", "Revi"],
+    ["Filme 1", "Quero ver", "Quero ver"],
+  ]);
+});
+
+test("a film keeps its item, poster, rating and day; a series says it is one", () => {
+  const [seen, series, wanted] = filmesDoModelo([
+    film(1, "want"),
+    film(2, "done"),
+    film(3, "done", "series"),
+  ]);
+  expect(seen).toMatchObject({
+    id: "00000002-3333-4333-8333-333333333333",
+    by: null,
+    year: 1998,
+    coverUrl: "https://image.tmdb.org/t/p/w342/p2.jpg",
+    rating: 4,
+    addedLabel: "4 de dezembro de 2026",
+    dayHref: "/diario?dia=2026-12-04",
+  });
+  expect(series).toMatchObject({ by: "Série", year: 1998 });
+  expect(wanted).toMatchObject({ coverUrl: null, year: null });
 });

@@ -1,3 +1,4 @@
+import type { PoolClient } from "pg";
 import database from "infra/database";
 import { NotFoundError } from "infra/errors";
 import {
@@ -13,9 +14,16 @@ import {
   type MomentInput,
   type MomentRow,
   type SongSnapshot,
+  type TasteInput,
 } from "models/moment-data";
 import { parseSongSnapshot } from "models/music";
 import type { Viewer } from "models/session";
+import {
+  deleteOrphanManualItems,
+  parseTasteInput,
+  resolveTaste,
+  type ResolvedTaste,
+} from "models/taste";
 
 export {
   BODY_MAX,
@@ -23,7 +31,10 @@ export {
   type Moment,
   type MomentInput,
   type MomentKind,
+  type MomentTaste,
   type SongSnapshot,
+  type TasteInput,
+  type TasteItem,
 } from "models/moment-data";
 export { listDiary, listMomentDays, type DiaryPage } from "models/moment-list";
 
@@ -38,32 +49,44 @@ function songValue(song: SongSnapshot | null): string | null {
   return song === null ? null : JSON.stringify(song);
 }
 
+/** As três colunas do gosto, na ordem do SQL: item, status e nota. */
+function tasteValues(taste: ResolvedTaste | null) {
+  return [taste?.itemId ?? null, taste?.status ?? null, taste?.halves ?? null];
+}
+
 export async function createMoment(
   viewer: Viewer,
   input: MomentInput,
   now: Date = new Date(),
 ): Promise<Moment> {
-  // A música é conferida aqui também, não só no formulário.
+  // A música e o livro são conferidos aqui também, não só no formulário.
   const valid = validateMomentInput(
     { ...input, song: parseSongSnapshot(input.song) },
     now,
   );
-  const result = await database.query<MomentRow>({
-    text: `INSERT INTO moments AS m (author_id, kind, body, occurred_at,
-             occurred_tz, occurred_precision, context_song)
-           VALUES ($1, $2, $3, $4, $5, $6, $7)
-           RETURNING ${COLUMNS}`,
-    values: [
-      viewer.id,
-      valid.kind,
-      valid.body,
-      valid.occurredAt,
-      valid.occurredTz,
-      valid.occurredPrecision,
-      songValue(valid.song),
-    ],
+  const tasteInput = parseTasteInput(input.taste);
+  return database.withTransaction(async (client) => {
+    const taste =
+      tasteInput && (await resolveTaste(client, viewer, tasteInput));
+    const result = await client.query<MomentRow>({
+      text: `INSERT INTO moments AS m (author_id, kind, body, occurred_at,
+               occurred_tz, occurred_precision, context_song, taste_item_id,
+               taste_status, rating)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+             RETURNING ${COLUMNS}`,
+      values: [
+        viewer.id,
+        valid.kind,
+        valid.body,
+        valid.occurredAt,
+        valid.occurredTz,
+        valid.occurredPrecision,
+        songValue(valid.song),
+        ...tasteValues(taste),
+      ],
+    });
+    return toMoment(result.rows[0]);
   });
-  return toMoment(result.rows[0]);
 }
 
 /** Um momento que quem olha pode ler. Qualquer outro caso é 404. */
@@ -96,8 +119,9 @@ export async function findOwnMoment(
 }
 
 /**
- * Edita um momento do autor. Data, precisão, fuso e música ausentes ficam
- * como estavam (a data é arredondada de novo se a precisão mudar).
+ * Edita um momento do autor. Data, precisão, fuso, música e livro ausentes
+ * ficam como estavam (a data é arredondada de novo se a precisão mudar). Um
+ * livro escrito à mão que sai do momento e não serve a nenhum outro é apagado.
  */
 export async function updateMoment(
   viewer: Viewer,
@@ -106,12 +130,24 @@ export async function updateMoment(
   now: Date = new Date(),
 ): Promise<Moment> {
   checkId(id);
-  const current = await database.query<MomentRow>({
-    text: `SELECT ${COLUMNS} FROM moments m WHERE m.id = $2 AND ${LIVE_AUTHORED}`,
-    values: [viewer.id, id],
+  return database.withTransaction(async (client) => {
+    const current = await client.query<MomentRow>({
+      text: `SELECT ${COLUMNS} FROM moments m
+             WHERE m.id = $2 AND ${LIVE_AUTHORED} FOR UPDATE`,
+      values: [viewer.id, id],
+    });
+    if (current.rowCount === 0) throw new NotFoundError();
+    return updateLocked(client, viewer, toMoment(current.rows[0]), input, now);
   });
-  if (current.rowCount === 0) throw new NotFoundError();
-  const before = toMoment(current.rows[0]);
+}
+
+async function updateLocked(
+  client: PoolClient,
+  viewer: Viewer,
+  before: Moment,
+  input: MomentInput,
+  now: Date,
+): Promise<Moment> {
   const valid = validateMomentInput(
     {
       ...input,
@@ -123,25 +159,51 @@ export async function updateMoment(
     },
     now,
   );
-  const result = await database.query<MomentRow>({
+  const taste =
+    input.taste === undefined
+      ? keptTaste(before)
+      : await resolveOptional(client, viewer, parseTasteInput(input.taste));
+  const result = await client.query<MomentRow>({
     text: `UPDATE moments AS m
            SET kind = $3, body = $4, occurred_at = $5, occurred_tz = $6,
-               occurred_precision = $7, context_song = $8, updated_at = now()
+               occurred_precision = $7, context_song = $8, taste_item_id = $9,
+               taste_status = $10, rating = $11, updated_at = now()
            WHERE m.id = $2 AND ${LIVE_AUTHORED}
            RETURNING ${COLUMNS}`,
     values: [
       viewer.id,
-      id,
+      before.id,
       valid.kind,
       valid.body,
       valid.occurredAt,
       valid.occurredTz,
       valid.occurredPrecision,
       songValue(valid.song),
+      ...tasteValues(taste),
     ],
   });
-  if (result.rowCount === 0) throw new NotFoundError();
+  if (before.taste?.item.provider === "manual") {
+    await deleteOrphanManualItems(client, viewer.id);
+  }
   return toMoment(result.rows[0]);
+}
+
+function keptTaste(moment: Moment): ResolvedTaste | null {
+  if (!moment.taste) return null;
+  const { item, status, rating } = moment.taste;
+  return {
+    itemId: item.id,
+    status,
+    halves: rating === null ? null : rating * 2,
+  };
+}
+
+async function resolveOptional(
+  client: PoolClient,
+  viewer: Viewer,
+  input: TasteInput | null,
+): Promise<ResolvedTaste | null> {
+  return input === null ? null : resolveTaste(client, viewer, input);
 }
 
 /** Marca como apagado: some de toda leitura; `restoreMoment` traz de volta. */

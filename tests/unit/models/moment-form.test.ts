@@ -168,3 +168,51 @@ describe("the song field", () => {
     }
   });
 });
+
+describe("the hidden taste field", () => {
+  const ITEM = "11111111-1111-4111-8111-111111111111";
+
+  test("absent keeps the book when editing; empty takes it off", () => {
+    expect(momentInputFromForm(formWith({})).taste).toBeUndefined();
+    expect(momentInputFromForm(formWith({ taste: "" })).taste).toBeNull();
+  });
+
+  test("a catalog item or a book written by hand, with status and rating", () => {
+    expect(
+      momentInputFromForm(
+        formWith({
+          taste: JSON.stringify({ itemId: ITEM, status: "done", rating: 4.5 }),
+        }),
+      ).taste,
+    ).toEqual({ itemId: ITEM, status: "done", rating: 4.5 });
+    expect(
+      momentInputFromForm(
+        formWith({
+          taste: JSON.stringify({
+            manual: {
+              kind: "book",
+              title: " Caderno ",
+              creator: null,
+              year: null,
+            },
+            status: "want",
+            rating: null,
+            extra: "fica de fora",
+          }),
+        }),
+      ).taste,
+    ).toEqual({
+      manual: { kind: "book", title: "Caderno", creator: null, year: null },
+      status: "want",
+      rating: null,
+    });
+  });
+
+  test("anything else is Livro inválido", () => {
+    for (const taste of ["{", "null", "42", '"livro"', '{"itemId":"x"}']) {
+      expect(() => momentInputFromForm(formWith({ taste }))).toThrow(
+        "Livro inválido.",
+      );
+    }
+  });
+});

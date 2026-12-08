@@ -1,4 +1,5 @@
 import database from "infra/database";
+import { ratingFromHalves, type TasteStatus } from "lib/taste";
 import { visibleMomentSql } from "models/authorization/moments";
 import type { Viewer } from "models/session";
 
@@ -71,6 +72,76 @@ export async function listShelfDiscs(
     title: row.title,
     artist: row.artist,
     artworkUrl: row.artwork_url,
+    addedAt: row.added_at,
+  }));
+}
+
+/**
+ * Um livro da estante: a obra ligada a um registro seu, com o status e a nota
+ * do registro mais recente. Sem capa (`coverUrl` null) também entra: livro
+ * escrito à mão ou obra sem capa no Open Library.
+ */
+export type ShelfBook = {
+  momentId: string;
+  itemId: string;
+  title: string;
+  author: string | null;
+  year: number | null;
+  coverUrl: string | null;
+  status: TasteStatus;
+  /** De ½ a 5 estrelas, ou null. */
+  rating: number | null;
+  addedAt: Date;
+};
+
+type ShelfBookRow = {
+  moment_id: string;
+  item_id: string;
+  title: string;
+  author: string | null;
+  year: number | null;
+  cover_url: string | null;
+  status: TasteStatus;
+  rating: number | null;
+  added_at: Date;
+};
+
+/**
+ * Os livros dos registros que quem olha escreveu, do mais novo para o mais
+ * antigo. Um livro ligado a vários registros vale pelo mais recente (o status
+ * e a nota de agora).
+ */
+export async function listShelfBooks(
+  viewer: Viewer,
+  options: { limit?: number } = {},
+): Promise<ShelfBook[]> {
+  const result = await database.query<ShelfBookRow>({
+    text: `SELECT * FROM (
+             SELECT DISTINCT ON (t.id)
+               m.id AS moment_id, t.id AS item_id, t.title,
+               t.creator AS author, t.year, t.cover_url,
+               m.taste_status AS status, m.rating, m.created_at AS added_at
+             FROM moments m
+             JOIN taste_items t ON t.id = m.taste_item_id
+             WHERE ${visibleMomentSql("m", "$1")}
+               -- A estante é sua: concessões de leitura da M3 não trazem livros dos outros.
+               AND m.author_id = $1
+               AND t.kind = 'book'
+             ORDER BY t.id, m.created_at DESC, m.id DESC
+           ) books
+           ORDER BY added_at DESC, moment_id DESC
+           LIMIT $2`,
+    values: [viewer.id, clampLimit(options.limit)],
+  });
+  return result.rows.map((row) => ({
+    momentId: row.moment_id,
+    itemId: row.item_id,
+    title: row.title,
+    author: row.author,
+    year: row.year,
+    coverUrl: row.cover_url,
+    status: row.status,
+    rating: ratingFromHalves(row.rating),
     addedAt: row.added_at,
   }));
 }

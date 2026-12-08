@@ -1,5 +1,9 @@
 import type { SongSnapshot } from "models/moment-data";
-import { fetchProviderJson, providerFailure, text } from "./fetch-json";
+import {
+  fetchProviderJson,
+  providerFailure,
+  text,
+} from "infra/providers/fetch-json";
 
 type DeezerTrack = {
   id?: unknown;

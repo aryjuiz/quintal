@@ -3,8 +3,14 @@ import { DEFAULT_TZ, isValidTimeZone, zonedInputToDate } from "lib/dates";
 import type { Precision } from "lib/dates";
 import { parseLocalInput } from "lib/local-input";
 import { KINDS, PRECISIONS } from "models/moment-data";
-import type { MomentInput, MomentKind, SongSnapshot } from "models/moment-data";
+import type {
+  MomentInput,
+  MomentKind,
+  SongSnapshot,
+  TasteInput,
+} from "models/moment-data";
 import { parseSongSnapshot } from "models/music";
+import { parseTasteInput } from "models/taste";
 
 // A borda do composer: lê o formulário e devolve um MomentInput. O texto não
 // é conferido aqui (validateMomentInput faz isso no model) nem vai para log.
@@ -40,11 +46,31 @@ function songFromForm(formData: FormData): SongSnapshot | null | undefined {
 }
 
 /**
- * Lê `body`, `kind`, `occurred_local`, `occurred_precision`, `occurred_tz` e
- * `song`. Data vazia fica de fora (o model usa agora); data impossível, tipo
- * ou precisão desconhecidos viram ValidationError. O fuso vem do aparelho,
- * não da pessoa: um que o servidor não conhece vira São Paulo em vez de
- * travar o momento.
+ * O campo oculto `taste` (JSON do seletor de livro), com as mesmas regras do
+ * `song`: ausente mantém, vazio tira, o resto passa por parseTasteInput.
+ */
+function tasteFromForm(formData: FormData): TasteInput | null | undefined {
+  const value = formData.get("taste");
+  if (value === null) return undefined;
+  const invalid = () => new ValidationError({ message: "Livro inválido." });
+  if (typeof value !== "string") throw invalid();
+  if (value === "") return null;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(value);
+  } catch {
+    throw invalid();
+  }
+  if (parsed === null || typeof parsed !== "object") throw invalid();
+  return parseTasteInput(parsed);
+}
+
+/**
+ * Lê `body`, `kind`, `occurred_local`, `occurred_precision`, `occurred_tz`,
+ * `song` e `taste`. Data vazia fica de fora (o model usa agora); data
+ * impossível, tipo ou precisão desconhecidos viram ValidationError. O fuso vem
+ * do aparelho, não da pessoa: um que o servidor não conhece vira São Paulo em
+ * vez de travar o momento.
  */
 export function momentInputFromForm(formData: FormData): MomentInput {
   const kind = field(formData, "kind") || "thought";
@@ -67,6 +93,8 @@ export function momentInputFromForm(formData: FormData): MomentInput {
   if (tz !== "") input.occurredTz = tz;
   const song = songFromForm(formData);
   if (song !== undefined) input.song = song;
+  const taste = tasteFromForm(formData);
+  if (taste !== undefined) input.taste = taste;
 
   const local = field(formData, "occurred_local");
   if (local !== "") {

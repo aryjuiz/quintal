@@ -1,4 +1,6 @@
 import { ValidationError } from "infra/errors";
+import { ratingFromHalves, type ManualTaste } from "lib/taste";
+import type { TasteKind, TasteStatus } from "lib/taste";
 import {
   DEFAULT_TZ,
   dayKey,
@@ -22,6 +24,32 @@ export type SongSnapshot = {
   url: string | null;
 };
 
+/** Uma obra do catálogo (de um provedor ou escrita à mão). */
+export type TasteItem = {
+  id: string;
+  kind: TasteKind;
+  provider: "openlibrary" | "manual";
+  title: string;
+  creator: string | null;
+  year: number | null;
+  coverUrl: string | null;
+};
+
+/** O gosto ligado ao momento: a obra, o status e a nota (½ a 5, ou null). */
+export type MomentTaste = {
+  item: TasteItem;
+  status: TasteStatus;
+  rating: number | null;
+};
+
+/**
+ * O gosto como chega do formulário: um item do catálogo pelo id, ou um item
+ * escrito à mão. A nota vem em estrelas (½ a 5).
+ */
+export type TasteInput = (
+  { itemId: string } | { manual: ManualTaste & { kind: TasteKind } }
+) & { status: TasteStatus; rating: number | null };
+
 export type Moment = {
   id: string;
   authorId: string;
@@ -31,6 +59,7 @@ export type Moment = {
   occurredTz: string;
   occurredPrecision: Precision;
   song: SongSnapshot | null;
+  taste: MomentTaste | null;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -42,6 +71,7 @@ export type MomentInput = {
   occurredPrecision?: Precision;
   occurredTz?: string;
   song?: SongSnapshot | null;
+  taste?: TasteInput | null;
 };
 
 export const BODY_MAX = 10000;
@@ -71,7 +101,7 @@ export function checkTimeZone(tz: string): void {
 export function validateMomentInput(
   input: MomentInput,
   now: Date,
-): Required<MomentInput> {
+): Required<Omit<MomentInput, "taste">> {
   const body = typeof input.body === "string" ? input.body.trim() : "";
   if (body === "") throw invalid("Escreva alguma coisa antes de guardar.");
   if (Array.from(body).length > BODY_MAX) {
@@ -112,9 +142,17 @@ export function validateMomentInput(
   };
 }
 
+export const TASTE_ITEM_JSON = (alias: string) =>
+  `json_build_object('id', ${alias}.id, 'kind', ${alias}.kind,
+     'provider', ${alias}.provider, 'title', ${alias}.title,
+     'creator', ${alias}.creator, 'year', ${alias}.year,
+     'coverUrl', ${alias}.cover_url)`;
+
 export const COLUMNS = `m.id, m.author_id, m.kind, m.body, m.occurred_at,
   m.occurred_tz, m.occurred_precision, m.context_song, m.created_at,
-  m.updated_at`;
+  m.updated_at, m.taste_status, m.rating,
+  (SELECT ${TASTE_ITEM_JSON("t")} FROM taste_items t
+    WHERE t.id = m.taste_item_id) AS taste_item`;
 
 export type MomentRow = {
   id: string;
@@ -127,6 +165,9 @@ export type MomentRow = {
   context_song: SongSnapshot | null;
   created_at: Date;
   updated_at: Date;
+  taste_status: TasteStatus | null;
+  rating: number | null;
+  taste_item: TasteItem | null;
 };
 
 export function toMoment(row: MomentRow): Moment {
@@ -139,6 +180,14 @@ export function toMoment(row: MomentRow): Moment {
     occurredTz: row.occurred_tz,
     occurredPrecision: row.occurred_precision,
     song: row.context_song,
+    taste:
+      row.taste_item && row.taste_status
+        ? {
+            item: row.taste_item,
+            status: row.taste_status,
+            rating: ratingFromHalves(row.rating),
+          }
+        : null,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };

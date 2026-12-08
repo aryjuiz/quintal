@@ -1,0 +1,32 @@
+{
+  "numFound": 4,
+  "start": 0,
+  "docs": [
+    {
+      "author_name": ["João Guimarães Rosa"],
+      "cover_i": 13909068,
+      "first_publish_year": 1956,
+      "key": "/works/OL1756937W",
+      "title": "Grande sertão"
+    },
+    {
+      "author_name": ["João Guimarães Rosa", "Outra Pessoa"],
+      "first_publish_year": 1963,
+      "key": "/works/OL8997211W",
+      "title": "The devil to pay in the backlands"
+    },
+    {
+      "key": "/works/OL1W",
+      "title": "   "
+    },
+    {
+      "key": "/books/OL2M",
+      "title": "Uma edição, não uma obra"
+    },
+    {
+      "key": "/works/OL3W",
+      "title": "Sem autor nem ano",
+      "cover_i": "não é número"
+    }
+  ]
+}

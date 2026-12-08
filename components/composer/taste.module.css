@@ -1,0 +1,98 @@
+/* Seletor de livro: o que não vem do seletor de música (capa 2:3, status e nota). */
+
+.panel {
+  --cor: var(--comodo-livro);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.label {
+  color: var(--tinta-2);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.year {
+  max-width: 8ch;
+  font-variant-numeric: tabular-nums;
+}
+
+.cover,
+.coverEmpty {
+  flex: none;
+  border-radius: 2px;
+  box-shadow: var(--sombra-objeto);
+}
+
+.cover {
+  height: auto;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+}
+
+.coverEmpty {
+  display: grid;
+  place-content: center;
+  background: color-mix(in srgb, var(--comodo-livro) 16%, var(--folha));
+  color: var(--comodo-livro);
+}
+
+.chip:has(.cover, .coverEmpty) {
+  padding-left: var(--space-2);
+}
+
+.chipStatus {
+  flex: none;
+  color: var(--tinta-3);
+}
+
+.rating {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.ratingRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+/* As estrelas de WorkAttachment, sem a margem de baixo do registro. */
+.ratingRow > span:first-of-type {
+  margin-bottom: 0;
+}
+
+.range {
+  width: min(220px, 100%);
+  min-height: var(--target-min);
+  margin: 0;
+  accent-color: var(--comodo-livro);
+}
+
+.range:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.ratingValue {
+  color: var(--tinta-2);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.ratingLater {
+  margin: 0;
+  color: var(--tinta-2);
+  font-size: var(--text-sm);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: center;
+}

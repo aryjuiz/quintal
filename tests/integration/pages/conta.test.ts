@@ -62,3 +62,37 @@ test("the sign-in page confirms a scheduled deletion calmly", async () => {
   expect(html).toContain("Pedido recebido.");
   expect(html).toContain("é só entrar de novo e tocar em Cancelar exclusão");
 });
+
+test("lists my passkeys by name and date in Portuguese, never someone else's", async () => {
+  const ana = await orchestrator.createUser({ email: "ana@quintal.local" });
+  const bia = await orchestrator.createUser({ email: "bia@quintal.local" });
+  const mine = await orchestrator.createPasskey(ana.id, {
+    name: "iPhone da Ana",
+    createdAt: new Date("2026-12-04T15:30:00Z"),
+  });
+  await orchestrator.createPasskey(bia.id, { name: "Mac da Bia" });
+  const { cookie } = await orchestrator.signInAs("ana@quintal.local");
+
+  const html = await (await get("/conta", cookie)).text();
+  expect(html).toContain("Passkeys");
+  expect(html).toContain("iPhone da Ana");
+  expect(html).toContain("4 de dezembro de 2026");
+  expect(html).toContain("Criar passkey");
+  expect(html).not.toContain("Mac da Bia");
+  expect(html).not.toContain(mine.publicKey);
+});
+
+test("without passkeys, the account page says so and still offers one", async () => {
+  await orchestrator.createUser({ email: "ana@quintal.local" });
+  const { cookie } = await orchestrator.signInAs("ana@quintal.local");
+  const html = await (await get("/conta", cookie)).text();
+  expect(html).toContain("Nenhuma passkey ainda.");
+  expect(html).toContain("Criar passkey");
+});
+
+test("the sign-in page offers the passkey above the email", async () => {
+  const html = await (await get("/entrar")).text();
+  const passkey = html.indexOf("Entrar com passkey");
+  expect(passkey).toBeGreaterThan(-1);
+  expect(passkey).toBeLessThan(html.indexOf('name="email"'));
+});

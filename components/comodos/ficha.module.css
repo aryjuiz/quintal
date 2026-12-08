@@ -1,0 +1,155 @@
+/* A ficha que sobe de baixo: folha, tinta e a cor do cômodo em --cor. */
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: color-mix(in srgb, var(--papel) 72%, transparent);
+  backdrop-filter: blur(2px);
+}
+
+.sheet {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 41;
+  max-width: 560px;
+  max-height: 88dvh;
+  margin: 0 auto;
+  padding: 10px 24px calc(24px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--pauta);
+  border-bottom: 0;
+  border-radius: 12px 12px 0 0;
+  background: var(--folha);
+  color: var(--tinta);
+  box-shadow: var(--shadow-sheet);
+  touch-action: pan-x;
+}
+
+.handle {
+  display: block;
+  width: 40px;
+  height: 4px;
+  margin: 0 auto 10px;
+  border-radius: 2px;
+  background: var(--margem);
+}
+
+.close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-content: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--tinta-2);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.head {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 18px;
+  align-items: end;
+  padding-right: 44px;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-read);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: var(--read-tracking);
+  line-height: 1.15;
+}
+
+.subtitle {
+  margin: 4px 0 8px;
+  color: var(--tinta-2);
+  font-size: 14px;
+}
+
+.statusLine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: center;
+}
+
+.status {
+  color: var(--tinta-2);
+  font-size: 14px;
+}
+
+.stars {
+  color: var(--cor, var(--tinta-2));
+  font-size: 15px;
+  letter-spacing: 2px;
+}
+
+/* O que a pessoa escreveu, com o trecho de margem na cor do cômodo */
+.note {
+  margin: 22px 0 0;
+  padding-left: 16px;
+  border-left: 2px solid var(--cor, var(--margem));
+  font-family: var(--font-read);
+  font-size: 17px;
+  line-height: var(--leading-read);
+}
+
+.fact {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--tinta-2);
+  font-size: 14px;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 18px;
+  padding-top: 6px;
+  border-top: 1px solid var(--pauta);
+}
+
+.link {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  color: var(--tinta);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--margem);
+  text-underline-offset: 4px;
+}
+
+.credit {
+  margin: 10px 0 0;
+  color: var(--tinta-3);
+  font-size: var(--text-xs);
+}
+
+.credit a {
+  color: inherit;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .close:hover {
+    background: var(--pauta);
+    color: var(--tinta);
+  }
+}

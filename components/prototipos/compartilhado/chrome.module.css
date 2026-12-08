@@ -1,0 +1,28 @@
+/* O pé dos protótipos: o fim da lista e de onde vêm as imagens. */
+
+.foot {
+  padding: var(--space-5) var(--space-5) var(--space-7);
+}
+
+.end {
+  margin: 0 0 var(--space-5);
+  color: var(--tinta-2);
+  font-family: var(--font-read);
+  font-size: 16px;
+}
+
+.credit {
+  margin: 0;
+  color: var(--tinta-3);
+  font-size: var(--text-xs);
+}
+
+.credit a {
+  color: inherit;
+}
+
+@media (max-width: 759px) {
+  .foot {
+    padding-inline: var(--space-4);
+  }
+}

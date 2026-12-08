@@ -1,5 +1,6 @@
 import { dayKey, DEFAULT_TZ } from "lib/dates";
-import type { ShelfDisc } from "models/shelf";
+import { shelfName, statusLabel } from "lib/taste";
+import type { ShelfBook, ShelfDisc } from "models/shelf";
 import type { ShelfObject } from "./tipos";
 
 const LONG = new Intl.DateTimeFormat("pt-BR", {
@@ -9,38 +10,16 @@ const LONG = new Intl.DateTimeFormat("pt-BR", {
   timeZone: DEFAULT_TZ,
 });
 
-/**
- * Um livro como `listShelfBooks` devolve (PR #8 da M2). Quando o tipo
- * entrar na main, este passa a ser o `ShelfBook` de models/shelf.
- */
-export type LivroDoModelo = {
-  momentId: string;
-  itemId: string;
-  title: string;
-  author: string | null;
-  year: number | null;
-  coverUrl: string | null;
-  status: "want" | "doing" | "done" | "again";
-  rating: number | null;
-  addedAt: Date;
-};
+/** A ordem das prateleiras na Biblioteca: o que está aberto, o lido, o desejado. */
+const ORDEM = ["Lendo", "Lidos", "Quero ler"];
 
-/** A prateleira de cada estado, na ordem da estante (o shelfName da M2). */
-const PRATELEIRAS = [
-  { name: "Lendo", status: ["doing"] },
-  { name: "Lidos", status: ["done", "again"] },
-  { name: "Quero ler", status: ["want"] },
-] as const;
-
-const prateleira = (status: LivroDoModelo["status"]) =>
-  PRATELEIRAS.findIndex((shelf) =>
-    (shelf.status as readonly string[]).includes(status),
-  );
+const prateleira = (book: ShelfBook) =>
+  ORDEM.indexOf(shelfName("book", book.status));
 
 /** Os livros do modelo nas prateleiras Lendo, Lidos e Quero ler. */
-export function livrosDoModelo(books: LivroDoModelo[]): ShelfObject[] {
+export function livrosDoModelo(books: ShelfBook[]): ShelfObject[] {
   return [...books]
-    .sort((a, b) => prateleira(a.status) - prateleira(b.status))
+    .sort((a, b) => prateleira(a) - prateleira(b))
     .map((book) => ({
       id: book.itemId,
       title: book.title,
@@ -50,7 +29,8 @@ export function livrosDoModelo(books: LivroDoModelo[]): ShelfObject[] {
       rating: book.rating,
       addedLabel: LONG.format(book.addedAt),
       dayHref: `/diario?dia=${dayKey(book.addedAt, DEFAULT_TZ)}`,
-      group: PRATELEIRAS[prateleira(book.status)].name,
+      group: shelfName("book", book.status),
+      status: statusLabel("book", book.status),
     }));
 }
 

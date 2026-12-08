@@ -74,15 +74,20 @@ export function Ficha({
               {item.title}
             </h2>
             <p className={styles.subtitle}>{byLine(item)}</p>
-            {item.rating ? (
-              <span
-                className={styles.stars}
-                role="img"
-                aria-label={`Nota: ${formatRating(item.rating)}`}
-              >
-                {starsText(item.rating)}
-              </span>
-            ) : null}
+            <span className={styles.statusLine}>
+              {item.status ? (
+                <span className={styles.status}>{item.status}</span>
+              ) : null}
+              {item.rating ? (
+                <span
+                  className={styles.stars}
+                  role="img"
+                  aria-label={`Nota: ${formatRating(item.rating)}`}
+                >
+                  {starsText(item.rating)}
+                </span>
+              ) : null}
+            </span>
           </div>
         </div>
         {item.note ? <p className={styles.note}>{item.note}</p> : null}

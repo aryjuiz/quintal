@@ -77,6 +77,18 @@
   font-size: 14px;
 }
 
+.statusLine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: center;
+}
+
+.status {
+  color: var(--tinta-2);
+  font-size: 14px;
+}
+
 .stars {
   color: var(--cor, var(--tinta-2));
   font-size: 15px;

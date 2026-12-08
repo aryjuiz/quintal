@@ -1,3 +1,4 @@
+import database from "infra/database";
 import { createMoment } from "models/moment";
 import orchestrator from "tests/orchestrator";
 
@@ -20,6 +21,16 @@ beforeAll(async () => {
   await orchestrator.grantAllConsents(bia.id);
   ({ cookie: anaCookie } = await orchestrator.signInAs("ana@quintal.local"));
   ({ cookie: biaCookie } = await orchestrator.signInAs("bia@quintal.local"));
+  const book = await database.query<{ id: string }>({
+    text: `INSERT INTO taste_items (kind, provider, external_id, title, creator, year, cover_url)
+           VALUES ('book', 'openlibrary', 'OL1W', 'Livro da Ana', 'Autora da Ana', 2019, NULL)
+           RETURNING id`,
+  });
+  await createMoment(ana, {
+    kind: "thought",
+    body: "Lendo.",
+    taste: { itemId: book.rows[0].id, status: "doing", rating: null },
+  });
   await createMoment(ana, {
     kind: "thought",
     body: "Ouvindo.",
@@ -46,10 +57,18 @@ test("an unknown room is a 404", async () => {
   expect((await get("/comodos/cozinha", anaCookie)).status).toBe(404);
 });
 
-test("the Biblioteca invites to write about a book", async () => {
-  const response = await get("/comodos/biblioteca", anaCookie);
-  expect(response.status).toBe(200);
-  expect(await response.text()).toContain(
+test("the Biblioteca shows your books and never someone else's", async () => {
+  const own = await get("/comodos/biblioteca", anaCookie);
+  expect(own.status).toBe(200);
+  const html = await own.text();
+  expect(html).toContain("Livro da Ana, Autora da Ana. Abrir a ficha");
+  expect(html).toMatch(/<h2[^>]*>Lendo<\/h2>/);
+
+  const other = await get("/comodos/biblioteca", biaCookie);
+  expect(other.status).toBe(200);
+  const otherHtml = await other.text();
+  expect(otherHtml).not.toContain("Livro da Ana");
+  expect(otherHtml).toContain(
     "Seus livros aparecem aqui quando você escrever sobre um.",
   );
 });

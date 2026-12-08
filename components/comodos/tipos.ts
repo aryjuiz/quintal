@@ -16,6 +16,8 @@ export type ShelfObject = {
   /** O dia do registro no diário. */
   dayHref?: string;
   rating?: number | null;
+  /** "Lendo", "Li", "Reli": o estado em palavras. */
+  status?: string;
   /** O começo do que a pessoa escreveu. */
   note?: string | null;
   /** O corredor da Locadora ou a prateleira da Biblioteca. */

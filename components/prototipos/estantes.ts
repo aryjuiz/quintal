@@ -41,6 +41,11 @@ const PRATELEIRA: Record<ShelfStatus, string> = {
   quero: "Quero ler",
 };
 const ORDEM: ShelfStatus[] = ["lendo", "li", "quero"];
+const ESTADO: Record<ShelfStatus, string> = {
+  lendo: "Lendo",
+  li: "Li",
+  quero: "Quero ler",
+};
 
 // A edição do Open Library vem em espanhol (obstáculo 5): no protótipo, ela
 // mostra a capa tipográfica de quem chega sem imagem.
@@ -57,5 +62,6 @@ export const livros: ShelfObject[] = [...books]
     rating: book.rating,
     note: book.note,
     group: PRATELEIRA[book.status],
+    status: ESTADO[book.status],
     credit: "Capa: Open Library.",
   }));

@@ -4,12 +4,13 @@ import { notFound } from "next/navigation";
 import { ComodoLinks } from "components/comodo/ComodoLinks";
 import { Cabecalho, Fim } from "components/comodos/Cabecalho";
 import { Convite } from "components/comodos/Convite";
+import { Biblioteca } from "components/comodos/biblioteca/Biblioteca";
 import { Discoteca } from "components/comodos/discoteca/Discoteca";
-import { discoDoModelo } from "components/comodos/doModelo";
+import { discoDoModelo, livrosDoModelo } from "components/comodos/doModelo";
 import styles from "components/comodos/comodos.module.css";
 import { COMODOS, comodoFromSlug, type Comodo } from "lib/comodo";
 import { requireConsentedViewer } from "models/session";
-import { listShelfDiscs } from "models/shelf";
+import { listShelfBooks, listShelfDiscs } from "models/shelf";
 
 type Params = Promise<{ comodo: string }>;
 
@@ -21,7 +22,7 @@ const PHRASES: Record<Comodo, string> = {
   foto: "As fotos dos seus registros, penduradas no varal.",
 };
 
-const DISCOTECA_LIMIT = 60;
+const SHELF_LIMIT = 60;
 
 export async function generateMetadata({
   params,
@@ -34,20 +35,23 @@ export async function generateMetadata({
 
 /**
  * Um Cômodo: só o que a própria pessoa escreveu, pelo predicado de
- * visibilidade do modelo. A Discoteca já tem os discos; Biblioteca e
- * Locadora chegam com a M2, e o Varal com as fotos (M4). Até lá, o convite.
+ * visibilidade do modelo. Discoteca e Biblioteca já têm os dados; a
+ * Locadora chega com os filmes da M2, e o Varal com as fotos (M4). Até lá,
+ * o convite.
  */
 export default async function ComodoPage({ params }: { params: Params }) {
   const viewer = await requireConsentedViewer();
   const comodo = comodoFromSlug((await params).comodo);
   if (!comodo) notFound();
 
-  const discs =
+  const [discs, books] = await Promise.all([
     comodo === "disco"
-      ? (await listShelfDiscs(viewer, { limit: DISCOTECA_LIMIT })).map(
-          discoDoModelo,
-        )
-      : [];
+      ? listShelfDiscs(viewer, { limit: SHELF_LIMIT })
+      : Promise.resolve([]),
+    comodo === "livro"
+      ? listShelfBooks(viewer, { limit: SHELF_LIMIT })
+      : Promise.resolve([]),
+  ]);
   const info = COMODOS[comodo];
 
   return (
@@ -60,8 +64,13 @@ export default async function ComodoPage({ params }: { params: Params }) {
       </Cabecalho>
       {discs.length > 0 ? (
         <>
-          <Discoteca discs={discs} />
+          <Discoteca discs={discs.map(discoDoModelo)} />
           <Fim>Fim da Discoteca. Escolha outro lado.</Fim>
+        </>
+      ) : books.length > 0 ? (
+        <>
+          <Biblioteca books={livrosDoModelo(books)} />
+          <Fim>Fim da estante.</Fim>
         </>
       ) : (
         <Convite comodo={comodo} />

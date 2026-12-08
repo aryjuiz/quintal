@@ -1,8 +1,5 @@
-import {
-  discoDoModelo,
-  livrosDoModelo,
-  type LivroDoModelo,
-} from "components/comodos/doModelo";
+import { discoDoModelo, livrosDoModelo } from "components/comodos/doModelo";
+import type { ShelfBook } from "models/shelf";
 
 test("a disc from the model keeps its moment, says when it came in and points to that day", () => {
   const object = discoDoModelo({
@@ -23,7 +20,7 @@ test("a disc from the model keeps its moment, says when it came in and points to
   });
 });
 
-const book = (n: number, status: LivroDoModelo["status"]): LivroDoModelo => ({
+const book = (n: number, status: ShelfBook["status"]): ShelfBook => ({
   momentId: `0000000${n}-1111-4111-8111-111111111111`,
   itemId: `0000000${n}-2222-4222-8222-222222222222`,
   title: `Livro ${n}`,
@@ -60,4 +57,19 @@ test("a book keeps its item, rating and year, and an unknown author stays empty"
     dayHref: "/diario?dia=2026-12-04",
   });
   expect(known).toMatchObject({ by: "Autoria 2", year: 2019, rating: 4.5 });
+});
+
+test("each book says its status in words, and rereading is a status of its own", () => {
+  const objects = livrosDoModelo([
+    book(1, "want"),
+    book(2, "doing"),
+    book(3, "done"),
+    book(4, "again"),
+  ]);
+  expect(objects.map((o) => [o.title, o.status])).toEqual([
+    ["Livro 2", "Lendo"],
+    ["Livro 3", "Li"],
+    ["Livro 4", "Reli"],
+    ["Livro 1", "Quero ler"],
+  ]);
 });

@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { Biblioteca } from "components/comodos/biblioteca/Biblioteca";
 import { Convite } from "components/comodos/Convite";
+import { Ficha } from "components/comodos/Ficha";
 import { Discoteca } from "components/comodos/discoteca/Discoteca";
 import { Locadora } from "components/comodos/locadora/Locadora";
 import type { ShelfObject } from "components/comodos/tipos";
@@ -74,6 +75,17 @@ describe("Biblioteca", () => {
       books: [item(1, { title: "Torto Arado", by: "Itamar Vieira Junior" })],
     }),
   );
+
+  test("the card says the book's status next to the rating", () => {
+    const card = renderToString(
+      createElement(Ficha, {
+        item: item(1, { title: "Torto Arado", status: "Reli", rating: 5 }),
+        art: null,
+        onClose: () => {},
+      }),
+    );
+    expect(text(card)).toContain("Reli");
+  });
 
   test("books stand on the shelf and open their card", () => {
     expect(html).toContain('data-shelf="prateleira"');

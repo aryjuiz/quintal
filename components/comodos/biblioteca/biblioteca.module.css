@@ -92,7 +92,7 @@
   display: block;
   width: 104px;
   aspect-ratio: 2 / 3;
-  margin-top: -56px;
+  margin-top: 4px;
   overflow: hidden;
   border-radius: 1px 3px 3px 1px;
   box-shadow: var(--sombra-objeto);

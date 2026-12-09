@@ -129,6 +129,25 @@ describe("processPhoto", () => {
     expect(result.placeholder.length).toBeLessThan(2000);
   });
 
+  test("a prévia sai sem perfil de cor e o original o mantém", async () => {
+    const input = await sharp(await photoWithGps())
+      .withIccProfile("p3")
+      .jpeg()
+      .toBuffer();
+    expect((await sharp(input).metadata()).icc).toBeDefined();
+
+    const result = await processPhoto(input);
+
+    const base64 = result.placeholder.split(",")[1];
+    const preview = await sharp(Buffer.from(base64, "base64")).metadata();
+    expect(preview.icc).toBeUndefined();
+    expect(result.placeholder.length).toBeLessThan(2000);
+    const original = await sharp(
+      Buffer.from(file(result, "original").bytes),
+    ).metadata();
+    expect(original.icc).toBeDefined();
+  });
+
   test("recusa bytes que não são imagem", async () => {
     const error = await processPhoto(Buffer.from("isto não é uma foto")).then(
       () => null,

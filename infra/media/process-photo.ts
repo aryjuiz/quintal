@@ -74,8 +74,11 @@ export async function processPhoto(input: Uint8Array): Promise<ProcessedPhoto> {
       });
     }
 
-    const tiny = await base
-      .clone()
+    // Sem keepIccProfile: o sharp converte para sRGB e não embute perfil, para
+    // o data URL caber no limite mesmo com um perfil de câmera grande.
+    let preview = open().rotate();
+    if (meta.hasAlpha) preview = preview.flatten({ background: "#fff" });
+    const tiny = await preview
       .resize({
         width: PLACEHOLDER_SIZE,
         height: PLACEHOLDER_SIZE,

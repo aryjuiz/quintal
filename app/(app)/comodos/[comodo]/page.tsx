@@ -1,17 +1,21 @@
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
+import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { ComodoLinks } from "components/comodo/ComodoLinks";
 import { Cabecalho, Fim } from "components/comodos/Cabecalho";
 import { Convite } from "components/comodos/Convite";
-import { Biblioteca } from "components/comodos/biblioteca/Biblioteca";
-import { Discoteca } from "components/comodos/discoteca/Discoteca";
 import {
   discoDoModelo,
   filmesDoModelo,
   livrosDoModelo,
 } from "components/comodos/doModelo";
-import { Locadora } from "components/comodos/locadora/Locadora";
+import {
+  BibliotecaViva,
+  DiscotecaViva,
+  LocadoraViva,
+} from "components/comodos/luz/Estantes";
+import { cookieDaLuz, lerCookieDaLuz } from "components/comodos/luz/luzes";
 import styles from "components/comodos/comodos.module.css";
 import { COMODOS, comodoFromSlug, type Comodo } from "lib/comodo";
 import { requireConsentedViewer } from "models/session";
@@ -61,6 +65,14 @@ export default async function ComodoPage({ params }: { params: Params }) {
       : Promise.resolve([]),
   ]);
   const info = COMODOS[comodo];
+  // A luz escolhida fica no cookie do aparelho: a sala já chega acesa.
+  const luz =
+    comodo === "foto"
+      ? {}
+      : (lerCookieDaLuz(
+          comodo,
+          (await cookies()).get(cookieDaLuz(comodo))?.value,
+        ) ?? {});
 
   return (
     <main
@@ -72,17 +84,17 @@ export default async function ComodoPage({ params }: { params: Params }) {
       </Cabecalho>
       {discs.length > 0 ? (
         <>
-          <Discoteca discs={discs.map(discoDoModelo)} />
+          <DiscotecaViva discs={discs.map(discoDoModelo)} {...luz} />
           <Fim>Fim da Discoteca. Escolha outro lado.</Fim>
         </>
       ) : books.length > 0 ? (
         <>
-          <Biblioteca books={livrosDoModelo(books)} />
+          <BibliotecaViva books={livrosDoModelo(books)} {...luz} />
           <Fim>Fim da estante.</Fim>
         </>
       ) : films.length > 0 ? (
         <>
-          <Locadora films={filmesDoModelo(films)} />
+          <LocadoraViva films={filmesDoModelo(films)} {...luz} />
           <Fim>Fim dos corredores.</Fim>
         </>
       ) : (

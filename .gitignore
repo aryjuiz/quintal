@@ -11,3 +11,6 @@ next-env.d.ts
 # Prints de referência ficam só na máquina (direito de imagem e dados de terceiros)
 design/referencias/*
 !design/referencias/README.md
+
+# Mídia do driver local de armazenamento
+.storage

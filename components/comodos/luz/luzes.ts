@@ -62,5 +62,6 @@ export function gravarCookieDaLuz(
   comodo: ComodoComLuz,
   escolha: { luz: Luz; nivel: number },
 ): void {
-  document.cookie = `${cookieDaLuz(comodo)}=${escolha.luz}:${escolha.nivel}; path=/; max-age=31536000; samesite=lax`;
+  const seguro = location.protocol === "https:" ? "; secure" : "";
+  document.cookie = `${cookieDaLuz(comodo)}=${escolha.luz}:${escolha.nivel}; path=/; max-age=31536000; samesite=lax${seguro}`;
 }

@@ -20,6 +20,10 @@ test("the diary asks for sign in, then for consents, then opens", async () => {
     "/boas-vindas",
   );
   await orchestrator.grantAllConsents(userId);
+  expect((await get("/diario", cookie)).headers.get("location")).toContain(
+    "/boas-vindas/usuario",
+  );
+  await orchestrator.giveUsername(userId);
   expect((await get("/diario", cookie)).status).toBe(200);
 });
 

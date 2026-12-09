@@ -22,6 +22,7 @@ beforeAll(async () => {
 test("the profile page offers a sign-out button", async () => {
   const { cookie, userId } = await orchestrator.signInAs("admin@quintal.local");
   await orchestrator.grantAllConsents(userId);
+  await orchestrator.giveUsername(userId);
   const html = await (await get("/eu", cookie)).text();
   expect(html).toContain(">Sair<");
 });

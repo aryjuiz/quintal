@@ -33,7 +33,13 @@ const DONE = {
  * Sem senha, cria a primeira; com senha, troca pedindo a atual. Trocar
  * sempre encerra as outras sessões (o servidor garante).
  */
-export function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
+export function PasswordForm({
+  email,
+  hasPassword,
+}: {
+  email: string;
+  hasPassword: boolean;
+}) {
   const router = useRouter();
   const mode = hasPassword ? "change" : "create";
   const [saving, setSaving] = useState(false);
@@ -77,6 +83,15 @@ export function PasswordForm({ hasPassword }: { hasPassword: boolean }) {
 
   return (
     <form className={form.form} onSubmit={handleSubmit}>
+      {/* Para o gerenciador de senhas guardar a senha com o e-mail certo. */}
+      <input
+        type="email"
+        name="username"
+        autoComplete="username"
+        value={email}
+        readOnly
+        hidden
+      />
       {mode === "change" && (
         <div className={form.field}>
           <label className={form.label} htmlFor="currentPassword">

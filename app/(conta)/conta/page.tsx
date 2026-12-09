@@ -77,7 +77,7 @@ export default async function AccountPage() {
               ? "Para trocar, digite a senha atual e a nova. Os outros aparelhos saem da conta."
               : "Entre com e-mail e senha quando quiser. O link por e-mail e a passkey continuam valendo."}
           </p>
-          <PasswordForm hasPassword={withPassword} />
+          <PasswordForm email={viewer.email} hasPassword={withPassword} />
         </div>
       </section>
 

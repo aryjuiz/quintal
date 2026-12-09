@@ -53,7 +53,7 @@ export function ForgotPassword({ email, onEmailChange, onBack }: Props) {
   return (
     <form className={styles.form} onSubmit={handleSubmit}>
       <p className={styles.notice}>
-        Mandamos um link para você escolher uma senha nova.
+        Receba um link para escolher uma senha nova.
       </p>
       <div className={styles.field}>
         <label className={styles.label} htmlFor="email">

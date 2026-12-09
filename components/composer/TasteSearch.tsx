@@ -134,7 +134,7 @@ export function TasteSearch({
                 <TasteCover
                   coverUrl={item.coverUrl}
                   width={32}
-                  film={item.kind !== "book"}
+                  title={item.title}
                 />
                 <span className={music.resultText}>
                   <span className={music.resultTitle}>{item.title}</span>

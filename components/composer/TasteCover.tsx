@@ -1,26 +1,29 @@
-import { BookOpenIcon, FilmSlateIcon } from "@phosphor-icons/react/ssr";
 import Image from "next/image";
+import { CapaTipografica } from "components/comodos/CapaTipografica";
 import styles from "./taste.module.css";
 
 /**
  * A capa em 2:3 pelo `next/image` (o navegador não fala com o Open Library nem com o TMDB),
- * ou a capa vazia na cor do cômodo (`--cor`) quando não há capa.
+ * ou, sem capa, a inicial do título na cor do cômodo (`--cor`), como a capa
+ * tipográfica dos Cômodos.
  */
 export function TasteCover({
   coverUrl,
   width,
-  film = false,
+  title,
 }: {
   coverUrl: string | null;
   width: number;
-  film?: boolean;
+  title: string;
 }) {
-  const Icon = film ? FilmSlateIcon : BookOpenIcon;
   const height = Math.round(width * 1.5);
   if (!coverUrl) {
     return (
-      <span className={styles.coverEmpty} style={{ width, height }}>
-        <Icon size={Math.round(width * 0.6)} aria-hidden="true" />
+      <span
+        className={styles.coverEmpty}
+        style={{ width, height, fontSize: width }}
+      >
+        <CapaTipografica title={title} by={null} tamanho="miniatura" />
       </span>
     );
   }

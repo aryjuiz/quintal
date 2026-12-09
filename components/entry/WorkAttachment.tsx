@@ -1,6 +1,7 @@
 import { BooksIcon } from "@phosphor-icons/react/ssr";
 import Image from "next/image";
 import Link from "next/link";
+import { CapaTipografica } from "components/comodos/CapaTipografica";
 import type { Work } from "./Entry";
 import styles from "./attachment.module.css";
 
@@ -78,7 +79,7 @@ export function WorkAttachment({
   return (
     <div className={styles.work}>
       <span className={`${styles.cover} ${styles[work.comodo]}`}>
-        {work.coverUrl && (
+        {work.coverUrl ? (
           <Image
             className={styles.coverImage}
             src={work.coverUrl}
@@ -87,7 +88,13 @@ export function WorkAttachment({
             height={size.height}
             sizes={size.sizes}
           />
-        )}
+        ) : work.comodo !== "disco" ? (
+          <CapaTipografica
+            title={work.title}
+            by={work.year ? String(work.year) : null}
+            tamanho="registro"
+          />
+        ) : null}
       </span>
       <div className={styles.card}>
         <p className={styles.title}>{work.title}</p>

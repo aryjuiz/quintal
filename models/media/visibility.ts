@@ -35,15 +35,18 @@ export function visibleProfileMediaSql(
 export function visibleMediaSql(alias: string, viewerParam: string): string {
   check(alias, viewerParam);
   if (RESERVED.has(alias)) throw new Error("Alias de tabela reservado.");
+  // A foto só vale pelo momento ou perfil de quem é dona dela (`owner_id`):
+  // um vínculo feito por engano com foto alheia nunca a abre para quem ligou.
+  // Nenhum ramo compara com o viewer; isso fica com os predicados de acesso.
   return `(${alias}.status = 'ready' AND (
     EXISTS (
       SELECT 1 FROM moment_media mm JOIN moments m ON m.id = mm.moment_id
-      WHERE mm.media_id = ${alias}.id AND ${visibleMomentSql("m", viewerParam)}
+      WHERE mm.media_id = ${alias}.id AND m.author_id = ${alias}.owner_id AND ${visibleMomentSql("m", viewerParam)}
     )
     OR EXISTS (
       SELECT 1 FROM users u
       WHERE (u.avatar_media_id = ${alias}.id OR u.cover_media_id = ${alias}.id)
-        AND ${visibleProfileMediaSql("u", viewerParam)}
+        AND u.id = ${alias}.owner_id AND ${visibleProfileMediaSql("u", viewerParam)}
     )
     OR (
       ${alias}.owner_id = ${viewerParam} AND ${alias}.purpose = 'moment'

@@ -162,3 +162,24 @@ test("the owner without active consents gets 404", async () => {
   );
   await expectNotFound(await get(id, "sm", dora.cookie));
 });
+
+test("a photo linked to someone else's avatar is a 404 for the linker", async () => {
+  const id = await uploadPhoto(ana.cookie, photo, "avatar");
+  await database.query("UPDATE users SET avatar_media_id = $2 WHERE id = $1", [
+    bia.id,
+    id,
+  ]);
+  await expectNotFound(await get(id, "sm", bia.cookie));
+  await expectNotFound(await get(id, "sm", ana.cookie));
+});
+
+test("a photo linked to someone else's moment is a 404 for both", async () => {
+  const id = await uploadPhoto(ana.cookie, photo);
+  const moment = await createMoment(bia, { kind: "thought", body: "De Bia." });
+  await database.query(
+    "INSERT INTO moment_media (moment_id, media_id, position) VALUES ($1, $2, 0)",
+    [moment.id, id],
+  );
+  await expectNotFound(await get(id, "sm", bia.cookie));
+  await expectNotFound(await get(id, "sm", ana.cookie));
+});

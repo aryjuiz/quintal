@@ -55,7 +55,6 @@ export function TastePicker({
   const copy = TASTE_COPY[group];
   const choice =
     anyChoice && groupOf(anyChoice.item.kind) === group ? anyChoice : null;
-  const film = group === "film";
   const [view, setView] = useState<View>(choice ? "details" : "search");
   const root = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -128,7 +127,7 @@ export function TastePicker({
             <TasteCover
               coverUrl={choice.item.coverUrl}
               width={20}
-              film={film}
+              title={choice.item.title}
             />
             <span className={music.srOnly}>{copy.chipLabel}</span>
             <span className={music.chipText}>{choice.item.title}</span>

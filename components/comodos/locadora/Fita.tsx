@@ -74,7 +74,7 @@ export function Fita({
                 priority={priority}
               />
             ) : (
-              <CapaTipografica title={film.title} by={film.by} />
+              <CapaTipografica title={film.title} by={byLine(film) || null} />
             )}
             <span className={styles.sheen} aria-hidden="true" />
           </motion.button>
@@ -108,7 +108,7 @@ export function Fita({
               </button>
             </span>
             {film.addedLabel ? (
-              <span className={styles.backDate}>Vi em {film.addedLabel}</span>
+              <span className={styles.backDate}>Desde {film.addedLabel}</span>
             ) : null}
             {film.note ? (
               <span className={styles.backNote}>{film.note}</span>

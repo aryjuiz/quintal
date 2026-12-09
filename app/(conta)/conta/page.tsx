@@ -2,12 +2,15 @@ import { ArrowLeftIcon, DownloadSimpleIcon } from "@phosphor-icons/react/ssr";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DeleteAccountForm } from "components/account/DeleteAccountForm";
+import { InviteList } from "components/account/InviteList";
+import { NewInvite } from "components/account/NewInvite";
 import { NewPasskeyForm } from "components/account/NewPasskeyForm";
 import { PasskeyList } from "components/account/PasskeyList";
 import { PasswordForm } from "components/account/PasswordForm";
 import styles from "components/profile/profile.module.css";
 import { DEFAULT_TZ } from "lib/dates";
 import { getPendingDeletion } from "models/account-deletion";
+import { canInvite, listInvites } from "models/invite";
 import { listPasskeys } from "models/passkey";
 import { hasPassword } from "models/password";
 import { requireViewer } from "models/session";
@@ -34,10 +37,12 @@ export const metadata: Metadata = {
 
 export default async function AccountPage() {
   const viewer = await requireViewer();
-  const [pending, passkeys, withPassword] = await Promise.all([
+  const inviting = canInvite(viewer);
+  const [pending, passkeys, withPassword, invites] = await Promise.all([
     getPendingDeletion(viewer.id),
     listPasskeys(viewer),
     hasPassword(viewer),
+    inviting ? listInvites(viewer) : null,
   ]);
   return (
     <main className={styles.page}>
@@ -80,6 +85,33 @@ export default async function AccountPage() {
           <PasswordForm email={viewer.email} hasPassword={withPassword} />
         </div>
       </section>
+
+      {invites && (
+        <section className={styles.section} aria-labelledby="convites">
+          <h2 className={styles.sectionTitle} id="convites">
+            Convites
+          </h2>
+          <div className={styles.card}>
+            <p className={styles.cardText}>
+              Cada convite é um link de uso único, válido por 7 dias. Mande por
+              onde quiser: quem abre cria a conta com e-mail e senha.
+            </p>
+            <InviteList
+              pending={invites.pending.map((invite) => ({
+                id: invite.id,
+                created: formatFullDay(invite.createdAt),
+                expires: formatFullDay(invite.expiresAt),
+              }))}
+              used={invites.used.map((invite) => ({
+                id: invite.id,
+                name: invite.name,
+                used: formatFullDay(invite.usedAt),
+              }))}
+            />
+            <NewInvite />
+          </div>
+        </section>
+      )}
 
       <section className={styles.section} aria-labelledby="exportar">
         <h2 className={styles.sectionTitle} id="exportar">

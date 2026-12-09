@@ -7,7 +7,7 @@ import { Capa } from "../Capa";
 import { CapaTipografica } from "../CapaTipografica";
 import { Ficha } from "../Ficha";
 import { spring } from "../motion";
-import { nomeDoObjeto, type ShelfObject } from "../tipos";
+import { byLine, nomeDoObjeto, type ShelfObject } from "../tipos";
 import styles from "./biblioteca.module.css";
 
 /** Um livro de pé: ao passar o mouse ou focar, sai um pouco da prateleira. */
@@ -44,7 +44,7 @@ function Livro({
             priority={priority}
           />
         ) : (
-          <CapaTipografica title={book.title} by={book.by} />
+          <CapaTipografica title={book.title} by={byLine(book) || null} />
         )}
       </motion.button>
     </li>
@@ -109,7 +109,10 @@ export function Biblioteca({ books }: { books: ShelfObject[] }) {
                     sizes="104px"
                   />
                 ) : (
-                  <CapaTipografica title={open.title} by={open.by} />
+                  <CapaTipografica
+                    title={open.title}
+                    by={byLine(open) || null}
+                  />
                 )}
               </motion.span>
             }

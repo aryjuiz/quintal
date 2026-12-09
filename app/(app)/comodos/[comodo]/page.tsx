@@ -6,11 +6,16 @@ import { Cabecalho, Fim } from "components/comodos/Cabecalho";
 import { Convite } from "components/comodos/Convite";
 import { Biblioteca } from "components/comodos/biblioteca/Biblioteca";
 import { Discoteca } from "components/comodos/discoteca/Discoteca";
-import { discoDoModelo, livrosDoModelo } from "components/comodos/doModelo";
+import {
+  discoDoModelo,
+  filmesDoModelo,
+  livrosDoModelo,
+} from "components/comodos/doModelo";
+import { Locadora } from "components/comodos/locadora/Locadora";
 import styles from "components/comodos/comodos.module.css";
 import { COMODOS, comodoFromSlug, type Comodo } from "lib/comodo";
 import { requireConsentedViewer } from "models/session";
-import { listShelfBooks, listShelfDiscs } from "models/shelf";
+import { listShelfBooks, listShelfDiscs, listShelfFilms } from "models/shelf";
 
 type Params = Promise<{ comodo: string }>;
 
@@ -35,21 +40,24 @@ export async function generateMetadata({
 
 /**
  * Um Cômodo: só o que a própria pessoa escreveu, pelo predicado de
- * visibilidade do modelo. Discoteca e Biblioteca já têm os dados; a
- * Locadora chega com os filmes da M2, e o Varal com as fotos (M4). Até lá,
- * o convite.
+ * visibilidade do modelo. Discoteca, Biblioteca e Locadora já têm os
+ * dados; o Varal chega com as fotos (M4). Até lá, e em cômodo vazio, o
+ * convite.
  */
 export default async function ComodoPage({ params }: { params: Params }) {
   const viewer = await requireConsentedViewer();
   const comodo = comodoFromSlug((await params).comodo);
   if (!comodo) notFound();
 
-  const [discs, books] = await Promise.all([
+  const [discs, books, films] = await Promise.all([
     comodo === "disco"
       ? listShelfDiscs(viewer, { limit: SHELF_LIMIT })
       : Promise.resolve([]),
     comodo === "livro"
       ? listShelfBooks(viewer, { limit: SHELF_LIMIT })
+      : Promise.resolve([]),
+    comodo === "filme"
+      ? listShelfFilms(viewer, { limit: SHELF_LIMIT })
       : Promise.resolve([]),
   ]);
   const info = COMODOS[comodo];
@@ -71,6 +79,11 @@ export default async function ComodoPage({ params }: { params: Params }) {
         <>
           <Biblioteca books={livrosDoModelo(books)} />
           <Fim>Fim da estante.</Fim>
+        </>
+      ) : films.length > 0 ? (
+        <>
+          <Locadora films={filmesDoModelo(films)} />
+          <Fim>Fim dos corredores.</Fim>
         </>
       ) : (
         <Convite comodo={comodo} />

@@ -1,13 +1,12 @@
 /**
  * Um objeto de estante, do jeito que os Cômodos desenham: disco, livro ou
- * filme. A página monta a partir do modelo (ShelfDisc e, na M2, ShelfBook e
- * ShelfFilm); o protótipo, a partir de dados fixos. Datas já vêm escritas,
+ * filme. A página monta a partir do modelo (ShelfDisc, ShelfBook e ShelfFilm); o protótipo, a partir de dados fixos. Datas já vêm escritas,
  * para o servidor e o navegador mostrarem o mesmo texto.
  */
 export type ShelfObject = {
   id: string;
   title: string;
-  /** Artista, autoria ou direção; null quando não se sabe. */
+  /** Artista, autoria, direção ou "Série"; null quando não se sabe. */
   by: string | null;
   year?: number | null;
   coverUrl: string | null;

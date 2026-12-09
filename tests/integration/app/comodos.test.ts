@@ -31,6 +31,16 @@ beforeAll(async () => {
     body: "Lendo.",
     taste: { itemId: book.rows[0].id, status: "doing", rating: null },
   });
+  const film = await database.query<{ id: string }>({
+    text: `INSERT INTO taste_items (kind, provider, external_id, title, year, cover_url)
+           VALUES ('film', 'tmdb', 'movie:1', 'Filme da Ana', 1998, NULL)
+           RETURNING id`,
+  });
+  await createMoment(ana, {
+    kind: "thought",
+    body: "Vi.",
+    taste: { itemId: film.rows[0].id, status: "done", rating: 4 },
+  });
   await createMoment(ana, {
     kind: "thought",
     body: "Ouvindo.",
@@ -73,10 +83,18 @@ test("the Biblioteca shows your books and never someone else's", async () => {
   );
 });
 
-test("the Locadora invites to write about a film", async () => {
-  const response = await get("/comodos/locadora", anaCookie);
-  expect(response.status).toBe(200);
-  expect(await response.text()).toContain(
+test("the Locadora shows your films and never someone else's", async () => {
+  const own = await get("/comodos/locadora", anaCookie);
+  expect(own.status).toBe(200);
+  const html = await own.text();
+  expect(html).toContain("Filme da Ana. Virar a fita");
+  expect(html).toMatch(/<h2[^>]*>Vistos<\/h2>/);
+
+  const other = await get("/comodos/locadora", biaCookie);
+  expect(other.status).toBe(200);
+  const otherHtml = await other.text();
+  expect(otherHtml).not.toContain("Filme da Ana");
+  expect(otherHtml).toContain(
     "Seus filmes aparecem aqui quando você escrever sobre um.",
   );
 });

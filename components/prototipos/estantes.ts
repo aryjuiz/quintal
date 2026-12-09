@@ -6,7 +6,10 @@ import {
   itunesArtworkUrl,
   wikipediaPtFileUrl,
 } from "components/comodos/formato";
+import { filmesDoModelo } from "components/comodos/doModelo";
 import type { ShelfObject } from "components/comodos/tipos";
+import type { TasteStatus } from "lib/taste";
+import type { ShelfFilm } from "models/shelf";
 import { books, coverUrl, type ShelfStatus } from "./biblioteca/data";
 import { albums } from "./discoteca/data";
 import { films } from "./locadora/data";
@@ -22,17 +25,53 @@ export const discos: ShelfObject[] = albums.map((album) => ({
   credit: "Capa: iTunes Search API (Apple).",
 }));
 
-export const filmes: ShelfObject[] = films.map((film) => ({
-  id: film.id,
-  title: film.title,
-  by: film.director,
-  year: film.year,
-  coverUrl: wikipediaPtFileUrl(film.poster),
-  addedLabel: formatWhen(film.watched),
-  rating: film.rating,
-  note: film.note,
-  group: film.genre,
-  credit: "Pôster: Wikipédia, uso restrito a este protótipo.",
+// O que cada fita diz no protótipo: a Locadora real separa por status, não
+// por gênero, e o modelo não tem direção nem trecho do registro.
+const STATUS_FILME: Record<string, TasteStatus> = {
+  "central-do-brasil": "again",
+  "auto-da-compadecida": "again",
+  "o-som-ao-redor": "want",
+  "eu-tu-eles": "want",
+};
+
+const filmesFixos: ShelfFilm[] = films.map((film) => {
+  const status = STATUS_FILME[film.id] ?? "done";
+  return {
+    momentId: film.id,
+    itemId: film.id,
+    kind: "film",
+    title: film.title,
+    year: film.year,
+    posterUrl: wikipediaPtFileUrl(film.poster),
+    status,
+    rating: status === "want" ? null : film.rating,
+    addedAt: new Date(`${film.watched.date}T15:00:00Z`),
+  };
+});
+
+// Uma série sem pôster, para a capa tipográfica e o corredor Vendo.
+const serieSemPoster: ShelfFilm = {
+  momentId: "cidade-dos-homens",
+  itemId: "cidade-dos-homens",
+  kind: "series",
+  title: "Cidade dos Homens",
+  year: 2002,
+  posterUrl: null,
+  status: "doing",
+  rating: null,
+  addedAt: new Date("2026-12-06T15:00:00Z"),
+};
+
+/** Pelo mesmo adaptador da página real, sem o link para o diário. */
+export const filmes: ShelfObject[] = filmesDoModelo([
+  serieSemPoster,
+  ...filmesFixos,
+]).map((film) => ({
+  ...film,
+  dayHref: undefined,
+  credit: film.coverUrl
+    ? "Pôster: Wikipédia, uso restrito a este protótipo."
+    : undefined,
 }));
 
 const PRATELEIRA: Record<ShelfStatus, string> = {

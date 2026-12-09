@@ -72,6 +72,8 @@ export type MomentInput = {
   occurredTz?: string;
   song?: SongSnapshot | null;
   taste?: TasteInput | null;
+  /** Quem lê: "private", "circle" ou "quintal". Conferido em `parseAudience`. */
+  audience?: unknown;
 };
 
 export const BODY_MAX = 10000;
@@ -101,7 +103,7 @@ export function checkTimeZone(tz: string): void {
 export function validateMomentInput(
   input: MomentInput,
   now: Date,
-): Required<Omit<MomentInput, "taste">> {
+): Required<Omit<MomentInput, "taste" | "audience">> {
   const body = typeof input.body === "string" ? input.body.trim() : "";
   if (body === "") throw invalid("Escreva alguma coisa antes de guardar.");
   if (Array.from(body).length > BODY_MAX) {

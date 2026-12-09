@@ -1,5 +1,7 @@
 import type { PoolClient } from "pg";
 import database from "infra/database";
+import { parseAudience } from "lib/audience";
+import { setAudience } from "models/audience";
 import { NotFoundError } from "infra/errors";
 import {
   authoredMomentSql,
@@ -65,6 +67,7 @@ export async function createMoment(
     now,
   );
   const tasteInput = parseTasteInput(input.taste);
+  const audience = parseAudience(input.audience);
   return database.withTransaction(async (client) => {
     const taste =
       tasteInput && (await resolveTaste(client, viewer, tasteInput));
@@ -85,7 +88,11 @@ export async function createMoment(
         ...tasteValues(taste),
       ],
     });
-    return toMoment(result.rows[0]);
+    const moment = toMoment(result.rows[0]);
+    if (audience !== "private") {
+      await setAudience(client, viewer, moment.id, audience);
+    }
+    return moment;
   });
 }
 
@@ -130,6 +137,8 @@ export async function updateMoment(
   now: Date = new Date(),
 ): Promise<Moment> {
   checkId(id);
+  const audience =
+    input.audience === undefined ? null : parseAudience(input.audience);
   return database.withTransaction(async (client) => {
     const current = await client.query<MomentRow>({
       text: `SELECT ${COLUMNS} FROM moments m
@@ -137,7 +146,15 @@ export async function updateMoment(
       values: [viewer.id, id],
     });
     if (current.rowCount === 0) throw new NotFoundError();
-    return updateLocked(client, viewer, toMoment(current.rows[0]), input, now);
+    const updated = await updateLocked(
+      client,
+      viewer,
+      toMoment(current.rows[0]),
+      input,
+      now,
+    );
+    if (audience !== null) await setAudience(client, viewer, id, audience);
+    return updated;
   });
 }
 

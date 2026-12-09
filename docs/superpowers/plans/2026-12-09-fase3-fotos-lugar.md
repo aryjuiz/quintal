@@ -2,21 +2,21 @@
 
 > **Para agentes:** SUB-SKILL OBRIGATÓRIA: use superpowers:subagent-driven-development (recomendado) ou superpowers:executing-plans para executar este plano tarefa por tarefa. Os passos usam caixas (`- [ ]`) para acompanhar.
 
-**Objetivo:** fotos (e, se aprovado, vídeos curtos) no momento, foto de perfil e capa guardadas no R2 privado sem EXIF nem GPS, e lugar escolhido à mão com a precisão que a pessoa define.
+**Objetivo:** fotos no momento, foto de perfil e capa guardadas no R2 privado sem EXIF nem GPS, e lugar escolhido à mão com a precisão que a pessoa define.
 
 **Arquitetura:** o navegador sobe o arquivo direto ao R2 por URL pré-assinada; o Quintal baixa, aplica `rotate()`, tira os metadados, grava as variantes e apaga o bruto. Toda foto é pedida por uma rota estável do Quintal (`/api/v1/media/<id>/<variante>`), que confere a regra de visibilidade a cada pedido e responde com um redirecionamento para uma URL assinada curta do R2. O lugar vem do Photon por um proxy no servidor, filtrado pela precisão escolhida antes da busca.
 
-**Stack:** Next.js 16 (route handlers), `pg` + SQL, `sharp` (processamento), `aws4fetch` (assinatura S3 v4 para o R2), `heic-to` (HEIC no navegador), Photon (`photon.komoot.io`), `ffmpeg-static` (só na tarefa de vídeo).
+**Stack:** Next.js 16 (route handlers), `pg` + SQL, `sharp` (processamento), `aws4fetch` (assinatura S3 v4 para o R2), `heic-to` (HEIC no navegador), Photon (`photon.komoot.io`).
 
 **Spec:** `docs/superpowers/specs/2026-12-03-quintal-design.md` (fotos, lugar, mídia privada) e o roteiro `docs/superpowers/plans/2026-12-09-roteiro-beta.md` (fase 3).
 
 ## Decisões da pessoa dona (09/12/2026)
 
 - **Qualidade primeiro.** A foto chega ao R2 na resolução da câmera (iPhone de 24 ou 48 MP); o Quintal guarda um original limpo nessa resolução, além das variantes de tela. A privacidade vai até a regra do produto (nada servido com EXIF ou GPS), sem reduzir a foto no navegador.
-- **Até 4 itens por momento** (fotos e vídeos somados).
+- **Até 4 fotos por momento.**
 - **Precisões de lugar:** cidade, bairro e ponto (um lugar com nome, nunca endereço com número). Padrão: cidade.
-- **Vídeos curtos** entram no escopo (Tarefa 13), com limites a confirmar.
-- **A confirmar no formulário de aprovação:** quanto tempo a URL assinada vale e os limites de vídeo.
+- **URL assinada do R2 vale 5 minutos.**
+- **Vídeos curtos ficam para depois do beta.** O plano não prepara nada para eles.
 
 ## Onde este plano se afasta da spec (e por quê)
 
@@ -31,7 +31,7 @@
 - Fotos aceitas: `image/jpeg`, `image/png`, `image/webp` e HEIC/HEIF convertido no navegador para JPEG (qualidade 0,95, resolução inteira). Arquivo de até **40 MB** (`PHOTO_MAX_BYTES`); até 50 megapixels decodificados (`limitInputPixels`).
 - Variantes (`MediaVariant`): `sm` 480 px, `md` 1280 px e `lg` 2560 px no maior lado, em WebP (qualidade 80, 82 e 85), nunca ampliando; `original` na resolução recebida, JPEG qualidade 92 (`mozjpeg`). Todas com o perfil de cor mantido (`keepIccProfile()`, o P3 do iPhone) e sem EXIF, XMP nem IPTC. PNG com transparência é achatado sobre branco.
 - Chaves no bucket: `raw/<ownerId>/<mediaId>` (bruto, apagado depois de processar) e `media/<ownerId>/<mediaId>/<variante>.<ext>`.
-- URL assinada do R2: `SIGNED_URL_SECONDS` (decisão pendente, recomendado 300) com `response-cache-control=private, no-store`. A rota do Quintal responde `302` com `Cache-Control: private, no-store`.
+- URL assinada do R2: `SIGNED_URL_SECONDS = 300` com `response-cache-control=private, no-store`. A rota do Quintal responde `302` com `Cache-Control: private, no-store`.
 - Leitura de mídia passa por `visibleMediaSql` (Tarefa 5), que usa `visibleMomentSql` para fotos de momento. Quem não pode ver recebe 404, nunca 403.
 - Precisões de lugar (`PlacePrecision`): `city`, `district`, `point`, rótulos "Cidade", "Bairro" e "Ponto". O lugar nunca vem do aparelho: a `Permissions-Policy` continua com `geolocation=()`.
 - Logs sem nome de arquivo, termo de busca, texto, e-mail ou id; só o evento e o motivo.
@@ -61,7 +61,6 @@
 | C   | `claude/fase3-perfil-varal` | 8       | A          |
 | D   | `claude/fase3-lugar`        | 9 e 10  | main       |
 | E   | `claude/fase3-export-fotos` | 11 e 12 | B, C e D   |
-| F   | `claude/fase3-videos`       | 13      | B          |
 
 Um PR que depende de outro ainda aberto nasce com a base no branch dele; o GitHub passa a base para a `main` quando o de baixo entra. Antes de cada merge, confira o carimbo das migrações (obstáculo 47).
 
@@ -118,7 +117,7 @@ Um PR que depende de outro ainda aberto nasce com a base no branch dele; o GitHu
 **Interfaces:**
 
 - Produz as tabelas:
-  - `media`: `id uuid PK`, `owner_id text NOT NULL REFERENCES users ON DELETE CASCADE`, `purpose text CHECK IN ('moment','avatar','cover')`, `kind text CHECK IN ('photo','video') DEFAULT 'photo'`, `status text CHECK IN ('pending','ready')`, `content_type text`, `size_bytes bigint CHECK (size_bytes > 0)`, `width int`, `height int`, `duration_ms int`, `placeholder text CHECK (char_length(placeholder) <= 2000)`, `alt text CHECK (char_length(alt) <= 500)`, `created_at`, `ready_at`. CHECK: `status = 'ready'` exige `width`, `height` e `placeholder`. Índice `(owner_id, status, created_at)`.
+  - `media`: `id uuid PK`, `owner_id text NOT NULL REFERENCES users ON DELETE CASCADE`, `purpose text CHECK IN ('moment','avatar','cover')`, `status text CHECK IN ('pending','ready')`, `content_type text`, `size_bytes bigint CHECK (size_bytes > 0)`, `width int`, `height int`, `placeholder text CHECK (char_length(placeholder) <= 2000)`, `alt text CHECK (char_length(alt) <= 500)`, `created_at`, `ready_at`. CHECK: `status = 'ready'` exige `width`, `height` e `placeholder`. Índice `(owner_id, status, created_at)`.
   - `moment_media`: `moment_id uuid REFERENCES moments ON DELETE CASCADE`, `media_id uuid UNIQUE REFERENCES media ON DELETE CASCADE`, `position smallint CHECK (position BETWEEN 0 AND 3)`, `PRIMARY KEY (moment_id, position)` como `DEFERRABLE INITIALLY DEFERRED` (reordenar numa transação).
   - `users.avatar_media_id` e `users.cover_media_id`: `uuid REFERENCES media ON DELETE SET NULL`.
 
@@ -188,7 +187,6 @@ Um PR que depende de outro ainda aberto nasce com a base no branch dele; o GitHu
   };
   export type ReadyMedia = {
     id: string;
-    kind: "photo" | "video";
     width: number;
     height: number;
     placeholder: string;
@@ -269,7 +267,6 @@ Um PR que depende de outro ainda aberto nasce com a base no branch dele; o GitHu
   ```ts
   export type MomentMedia = {
     id: string;
-    kind: "photo" | "video";
     width: number;
     height: number;
     placeholder: string;
@@ -301,7 +298,7 @@ Um PR que depende de outro ainda aberto nasce com a base no branch dele; o GitHu
 **Arquivos:**
 
 - Criar: `components/composer/PhotoPicker.tsx`, `components/composer/photo.module.css`, `lib/photo-upload.ts` (funções puras do cliente), `components/composer/upload-photo.ts` (fluxo com `fetch`)
-- Modificar: `components/composer/Composer.tsx` (o mínimo: `"foto"` em `available`, o `<PhotoPicker>` e o estado das fotos), `components/entry/Entry.tsx` (`entryFromMoment` leva `media` para `photos`), `components/entry/PhotoStrip.tsx` (`unoptimized`, `placeholder`, largura e altura), `lib/security-headers.ts` e `proxy.ts` (origem do armazenamento em `img-src`, `connect-src` e `media-src`; `'wasm-unsafe-eval'` em `script-src` para o `heic-to`), `package.json` (`heic-to`)
+- Modificar: `components/composer/Composer.tsx` (o mínimo: `"foto"` em `available`, o `<PhotoPicker>` e o estado das fotos), `components/entry/Entry.tsx` (`entryFromMoment` leva `media` para `photos`), `components/entry/PhotoStrip.tsx` (`unoptimized`, `placeholder`, largura e altura), `lib/security-headers.ts` e `proxy.ts` (origem do armazenamento em `img-src` e `connect-src`; `'wasm-unsafe-eval'` em `script-src` para o `heic-to`), `package.json` (`heic-to`)
 - Testes: `tests/unit/lib/photo-upload.test.ts`, `tests/unit/lib/security-headers.test.ts` (estender), capturas
 
 **Interfaces:**
@@ -319,10 +316,10 @@ Um PR que depende de outro ainda aberto nasce com a base no branch dele; o GitHu
   ): { ok: File[]; problem: PickedProblem | null };
   export const PICKED_MESSAGES: Record<PickedProblem, string>;
   ```
-- `buildContentSecurityPolicy(nonce, { isDev, storageOrigin })`: `storageOrigin` (de `getStorage().origin()`) entra em `img-src`, `connect-src` e `media-src` quando não é null.
+- `buildContentSecurityPolicy(nonce, { isDev, storageOrigin })`: `storageOrigin` (de `getStorage().origin()`) entra em `img-src` e `connect-src` quando não é null.
 - `Photo` do `Entry` ganha `width`, `height` e `placeholder`.
 
-- [ ] **Testes unitários:** `needsHeicConversion` para `image/heic`, `IMG_0001.HEIC` com `type` vazio e `image/jpeg` (falso); `checkPickedFiles` recusa GIF ("Use fotos em JPEG, PNG, WebP ou HEIC."), 41 MB ("Essa foto passou de 40 MB."), e a quinta ("Cabem até 4 fotos num momento."), aceitando as que cabem; a CSP com `storageOrigin` tem a origem nos três lugares e sem ela fica igual à de hoje.
+- [ ] **Testes unitários:** `needsHeicConversion` para `image/heic`, `IMG_0001.HEIC` com `type` vazio e `image/jpeg` (falso); `checkPickedFiles` recusa GIF ("Use fotos em JPEG, PNG, WebP ou HEIC."), 41 MB ("Essa foto passou de 40 MB."), e a quinta ("Cabem até 4 fotos num momento."), aceitando as que cabem; a CSP com `storageOrigin` tem a origem nos dois lugares e sem ela fica igual à de hoje.
 - [ ] Rodar e ver falhar; implementar.
 - [ ] **PhotoPicker:** botão "Fotos" (cor do cômodo foto) abre o seletor `accept="image/*,.heic,.heif"` com `multiple`; HEIC passa por `heic-to` (importação dinâmica, JPEG 0,95); cada foto sobe com o fluxo da Tarefa 4 e aparece em miniatura (`blob:` local) com estado "enviando" e, pronta, um campo "Descrição da foto" (alt, opcional, com o texto padrão "Foto" na leitura de tela) e um botão "Tirar" de 44 px; o campo oculto `media` leva o JSON; "Guardar" fica desabilitado enquanto alguma foto está subindo. Erro de rede: "A foto não subiu. Tente de novo.". Nada de arrastar para reordenar nesta fase: a ordem é a da escolha.
 - [ ] Rodar os unitários; `npm test` com a trava; Prettier, ESLint e typecheck.
@@ -379,7 +376,7 @@ Um PR que depende de outro ainda aberto nasce com a base no branch dele; o GitHu
   ```
 - Rotas: `PUT /api/v1/me/photo` e `PUT /api/v1/me/cover` com `{ mediaId: string | null }` → 204.
 
-- [ ] **Testes:** definir a foto de perfil com uma mídia `purpose = 'avatar'` do viewer funciona e `findProfilePhotos(viewer, viewer.id)` devolve; mídia de outra pessoa ou `purpose = 'moment'` → `ValidationError` "Foto inválida."; trocar a foto deixa a antiga solta (para a limpeza) e `null` tira; `findProfilePhotos` de outra pessoa → `NotFoundError`; `listShelfPhotos` traz só fotos (não vídeos) dos momentos vivos do viewer, nunca de outra pessoa, na ordem de `occurred_at DESC`, com o rótulo de lugar quando houver (depois da Tarefa 10; antes, `null`).
+- [ ] **Testes:** definir a foto de perfil com uma mídia `purpose = 'avatar'` do viewer funciona e `findProfilePhotos(viewer, viewer.id)` devolve; mídia de outra pessoa ou `purpose = 'moment'` → `ValidationError` "Foto inválida."; trocar a foto deixa a antiga solta (para a limpeza) e `null` tira; `findProfilePhotos` de outra pessoa → `NotFoundError`; `listShelfPhotos` traz só as fotos dos momentos vivos do viewer, nunca de outra pessoa, na ordem de `occurred_at DESC`, com o rótulo de lugar quando houver (depois da Tarefa 10; antes, `null`).
 - [ ] Rodar e ver falhar; implementar; rodar e ver passar.
 - [ ] Commit: `feat: foto de perfil, capa e fotos para o Varal`
 - [ ] **Avisar a sessão-mãe** com os nomes e tipos acima (a fase 4 desenha `/eu`, o perfil e o Varal com eles).
@@ -466,26 +463,6 @@ Um PR que depende de outro ainda aberto nasce com a base no branch dele; o GitHu
 - [ ] Commit: `feat: exclusão de conta e limpeza diária apagam as fotos`
 
 **Fim do PR E.** Atualizar a `/privacidade` (Cloudflare R2 guarda as fotos; o Photon e o OSM recebem o termo da busca de lugar, sem saber quem busca) é tarefa da fase 0: avisar a sessão-mãe.
-
-### Tarefa 13: vídeos curtos (depende da aprovação dos limites)
-
-**Arquivos:**
-
-- Criar: `infra/media/process-video.ts`
-- Modificar: `lib/media.ts` (`VIDEO_TYPES = ["video/mp4", "video/quicktime"]`, `VIDEO_MAX_BYTES`, `VIDEO_MAX_SECONDS`), `models/media.ts` (`createUpload` aceita `kind: "video"`), `next.config.ts` (`outputFileTracingIncludes` com o binário do `ffmpeg-static` na rota de conclusão), `components/composer/PhotoPicker.tsx` (aceita vídeo), `components/entry/PhotoStrip.tsx` (vídeo com pôster e `<video controls preload="none">`), `package.json` (`ffmpeg-static`)
-- Teste: `tests/unit/infra/process-video.test.ts`, `tests/fixtures/videos.ts` (gera um `.mov` de 2 s com `©xyz` e `com.apple.quicktime.location.ISO6709` pelo próprio `ffmpeg`)
-
-**Interfaces:**
-
-- `processVideo(path: string): Promise<{ width; height; durationMs; placeholder; files }>`: remuxa sem recodificar (`-map 0:v:0 -map 0:a:0? -c copy -map_metadata -1 -map_chapters -1 -movflags +faststart`, MP4), gera o pôster (um quadro em JPEG, passando pelo `processPhoto` para as variantes `sm`, `md` e `lg`) e recusa vídeo acima do limite de duração.
-- Variantes de vídeo: `video` (o MP4 limpo) e as três do pôster.
-
-- [ ] **Testes:** o MP4 servido não tem `location`, `©xyz` nem faixa de dados (`ffprobe -show_format -show_streams`); o pôster não tem EXIF; vídeo acima do limite → `ValidationError` "Use vídeos de até N segundos."; vídeo de 2 s passa e conta no limite de 4 itens.
-- [ ] Rodar e ver falhar; implementar; rodar e ver passar.
-- [ ] Capturas com um vídeo de iPhone (HEVC) no Safari e no Chrome; anotar no `CLAUDE.md` se algum navegador não tocar HEVC.
-- [ ] Commit: `feat: vídeos curtos no momento, sem metadados de lugar`
-
-**Fim do PR F.**
 
 ---
 

@@ -4,10 +4,12 @@ import Link from "next/link";
 import { DeleteAccountForm } from "components/account/DeleteAccountForm";
 import { NewPasskeyForm } from "components/account/NewPasskeyForm";
 import { PasskeyList } from "components/account/PasskeyList";
+import { PasswordForm } from "components/account/PasswordForm";
 import styles from "components/profile/profile.module.css";
 import { DEFAULT_TZ } from "lib/dates";
 import { getPendingDeletion } from "models/account-deletion";
 import { listPasskeys } from "models/passkey";
+import { hasPassword } from "models/password";
 import { requireViewer } from "models/session";
 
 const formatDay = (date: Date) =>
@@ -32,9 +34,10 @@ export const metadata: Metadata = {
 
 export default async function AccountPage() {
   const viewer = await requireViewer();
-  const [pending, passkeys] = await Promise.all([
+  const [pending, passkeys, withPassword] = await Promise.all([
     getPendingDeletion(viewer.id),
     listPasskeys(viewer),
+    hasPassword(viewer),
   ]);
   return (
     <main className={styles.page}>
@@ -61,6 +64,20 @@ export default async function AccountPage() {
             }))}
           />
           <NewPasskeyForm />
+        </div>
+      </section>
+
+      <section className={styles.section} aria-labelledby="senha">
+        <h2 className={styles.sectionTitle} id="senha">
+          Senha
+        </h2>
+        <div className={styles.card}>
+          <p className={styles.cardText}>
+            {withPassword
+              ? "Para trocar, digite a senha atual e a nova. Os outros aparelhos saem da conta."
+              : "Entre com e-mail e senha quando quiser. O link por e-mail e a passkey continuam valendo."}
+          </p>
+          <PasswordForm hasPassword={withPassword} />
         </div>
       </section>
 

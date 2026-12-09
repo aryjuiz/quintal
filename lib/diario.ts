@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { ValidationError } from "infra/errors";
 
 /**
  * A personalização do diário (M7 leve): a cor da tinta, a capa do caderno e
@@ -72,6 +73,24 @@ export function estiloDoDiario(estilo: EstiloDiario): CSSProperties {
   const cor = CORES[estilo.cor];
   return {
     "--cafe": `light-dark(${cor.light}, ${cor.dark})`,
-    "--font-read": `${LETRAS[estilo.letra].variavel}, Georgia, serif`,
+    "--font-escrita": `${LETRAS[estilo.letra].variavel}, Georgia, serif`,
   } as CSSProperties;
+}
+
+/** Confere a escolha de quem veio da borda: só valem as opções das listas. */
+export function estiloValido(input: {
+  cor: unknown;
+  capa: unknown;
+  letra: unknown;
+}): EstiloDiario {
+  const tem = (lista: object, valor: unknown) =>
+    typeof valor === "string" && Object.hasOwn(lista, valor);
+  if (
+    !tem(CORES, input.cor) ||
+    !tem(CAPAS, input.capa) ||
+    !tem(LETRAS, input.letra)
+  ) {
+    throw new ValidationError({ message: "Escolha uma das opções." });
+  }
+  return input as EstiloDiario;
 }

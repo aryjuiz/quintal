@@ -1,4 +1,5 @@
 import { requestDeletion } from "models/account-deletion";
+import { createPassword } from "tests/integration/api/auth/password-helpers";
 import orchestrator from "tests/orchestrator";
 
 const get = (path: string, cookie?: string) =>
@@ -95,4 +96,53 @@ test("the sign-in page offers the passkey above the email", async () => {
   const passkey = html.indexOf("Entrar com passkey");
   expect(passkey).toBeGreaterThan(-1);
   expect(passkey).toBeLessThan(html.indexOf('name="email"'));
+});
+
+test("without a password, the account page offers to create one", async () => {
+  const ana = await orchestrator.createUser({ email: "ana@quintal.local" });
+  await orchestrator.grantAllConsents(ana.id);
+  const { cookie } = await orchestrator.signInAs("ana@quintal.local");
+  const html = await (await get("/conta", cookie)).text();
+  expect(html).toContain("Senha");
+  expect(html).toContain("Criar senha");
+  expect(html).toContain('autoComplete="new-password"');
+  expect(html).not.toContain("Senha atual");
+});
+
+test("with a password, the account page offers to change it", async () => {
+  const ana = await orchestrator.createUser({ email: "ana@quintal.local" });
+  await orchestrator.grantAllConsents(ana.id);
+  const { cookie } = await orchestrator.signInAs("ana@quintal.local");
+  const created = await createPassword(cookie, "caderno com margem 42");
+  expect(created.response.status).toBe(200);
+  const html = await (await get("/conta", cookie)).text();
+  expect(html).toContain("Trocar senha");
+  expect(html).toContain("Senha atual");
+  expect(html).not.toContain("Criar senha");
+});
+
+test("the sign-in page offers the password next to the e-mail link", async () => {
+  const html = await (await get("/entrar")).text();
+  expect(html).toContain("Entrar com senha");
+  expect(html).toContain("Enviar link de entrada");
+});
+
+test("the new-password page asks for the password when there is a token", async () => {
+  const html = await (await get("/entrar/nova-senha?token=abc123")).text();
+  expect(html).toContain("Senha nova");
+  expect(html).toContain('name="newPassword"');
+  expect(html).toContain('autoComplete="new-password"');
+});
+
+test("the new-password page explains an invalid or missing link", async () => {
+  for (const path of [
+    "/entrar/nova-senha",
+    "/entrar/nova-senha?error=INVALID_TOKEN",
+  ]) {
+    const response = await get(path);
+    expect(response.status).toBe(200);
+    const html = await response.text();
+    expect(html).toContain("Este link venceu ou já foi usado.");
+    expect(html).not.toContain('name="newPassword"');
+  }
 });

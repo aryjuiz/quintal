@@ -57,6 +57,17 @@ async function consume(key: string, rule: Rule) {
 export const authRateLimitStorage: BetterAuthRateLimitStorage = { consume };
 
 /**
+ * O mesmo limite, para chaves que não são IP + rota (por exemplo, por conta).
+ * Vive em `auth_rate_limits` e some com a poda de 24 h.
+ */
+export async function consumeAuthRateLimit(
+  key: string,
+  rule: Rule,
+): Promise<boolean> {
+  return (await consume(key, rule)).allowed;
+}
+
+/**
  * Limite das rotas do próprio app (fora do Better Auth), em `app_rate_limits`.
  * Um comando atômico: a janela reinicia sozinha quando passa, e a contagem
  * segue subindo depois do máximo (quem insiste continua bloqueado até a

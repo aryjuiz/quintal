@@ -73,6 +73,28 @@ test("still works for someone who withdrew a consent (LGPD)", async () => {
   );
 });
 
+test("lists my passkeys by name and date, never the public key", async () => {
+  const dani = await orchestrator.createUser({ email: "dani@quintal.local" });
+  const eli = await orchestrator.createUser({ email: "eli@quintal.local" });
+  const mine = await orchestrator.createPasskey(dani.id, {
+    name: "iPhone",
+    createdAt: new Date("2026-12-04T15:30:00Z"),
+  });
+  const theirs = await orchestrator.createPasskey(eli.id, { name: "Do Eli" });
+  const { cookie } = await orchestrator.signInAs("dani@quintal.local");
+
+  const response = await fetch(URL, { headers: { cookie } });
+  const files = unzipSync(new Uint8Array(await response.arrayBuffer()));
+  const text = strFromU8(files["quintal.json"]);
+  expect(JSON.parse(text).passkeys).toEqual([
+    { nome: "iPhone", criada_em: "2026-12-04T15:30:00.000Z" },
+  ]);
+  expect(text).not.toContain(mine.publicKey);
+  expect(text).not.toContain("credencial-");
+  expect(text).not.toContain(theirs.publicKey);
+  expect(text).not.toContain("Do Eli");
+});
+
 test("requires a session", async () => {
   expect((await fetch(URL)).status).toBe(401);
 });

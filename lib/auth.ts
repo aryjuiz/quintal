@@ -1,15 +1,20 @@
+import { passkey } from "@better-auth/passkey";
 import { betterAuth } from "better-auth";
-import { createAuthMiddleware } from "better-auth/api";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { magicLink } from "better-auth/plugins/magic-link";
 import { after } from "next/server";
 import { getPool } from "infra/database";
 import { logger } from "infra/logger";
+import { passkeyOptions } from "lib/passkey";
+import { normalizePasskeyName, PASSKEY_NAME_MAX } from "lib/passkey-name";
 import { adminEmail, canReceiveMagicLink, normalizeEmail } from "models/access";
 import { deliverMagicLink } from "models/magic-link";
 import { authRateLimitStorage } from "models/rate-limit";
 
 const MAGIC_LINK_PATH = "/sign-in/magic-link";
+const PASSKEY_REGISTER_OPTIONS_PATH = "/passkey/generate-register-options";
+const PASSKEY_VERIFY_REGISTRATION_PATH = "/passkey/verify-registration";
 
 /** Tira e-mails e endereços das mensagens do Better Auth antes de registrar. */
 function sanitize(message: string): string {
@@ -23,8 +28,9 @@ export const auth = betterAuth({
   secret: process.env.BETTER_AUTH_SECRET,
   baseURL: process.env.BETTER_AUTH_URL,
   telemetry: { enabled: false },
-  // O perfil muda só por updateProfile, que valida nome, título e bio.
-  disabledPaths: ["/update-user"],
+  // O perfil muda só por updateProfile, que valida nome, título e bio. O nome
+  // da passkey é escolhido ao criar; trocar é apagar e criar de novo.
+  disabledPaths: ["/update-user", "/passkey/update-passkey"],
   logger: {
     log(level, message, ...args: unknown[]) {
       const fields = { source: "better-auth", detail: sanitize(message) };
@@ -86,7 +92,11 @@ export const auth = betterAuth({
     enabled: true,
     window: 60,
     max: 100,
-    customRules: { [MAGIC_LINK_PATH]: { window: 60, max: 3 } },
+    customRules: {
+      [MAGIC_LINK_PATH]: { window: 60, max: 3 },
+      // Por IP e por rota. Cabe o autofill de /entrar, o botão e o cadastro.
+      "/passkey/*": { window: 60, max: 10 },
+    },
     customStorage: authRateLimitStorage,
   },
   advanced: {
@@ -97,12 +107,32 @@ export const auth = betterAuth({
     // Normaliza o e-mail na borda, antes da validação do corpo e de gravar o
     // pedido: "Ana@Ex.com " e "ana@ex.com" são a mesma pessoa.
     before: createAuthMiddleware(async (ctx) => {
-      if (ctx.path !== MAGIC_LINK_PATH) return;
-      const email: unknown = ctx.body?.email;
-      if (typeof email !== "string") return;
-      return {
-        context: { body: { ...ctx.body, email: normalizeEmail(email) } },
-      };
+      if (ctx.path === MAGIC_LINK_PATH) {
+        const email: unknown = ctx.body?.email;
+        if (typeof email !== "string") return;
+        return {
+          context: { body: { ...ctx.body, email: normalizeEmail(email) } },
+        };
+      }
+      // O hook mescla o contexto sem apagar chaves (undefined não conta), e o
+      // plugin trata "" como ausente. Por isso os vazios abaixo.
+      //
+      // O `name` da URL viraria a conta que o aparelho mostra, no lugar do
+      // e-mail: sai daqui, e o nome da passkey vai só no corpo da verificação.
+      if (ctx.path === PASSKEY_REGISTER_OPTIONS_PATH && ctx.query?.name) {
+        return { context: { query: { ...ctx.query, name: "" } } };
+      }
+      if (ctx.path === PASSKEY_VERIFY_REGISTRATION_PATH) {
+        const result = normalizePasskeyName(ctx.body?.name);
+        if (!result.ok) {
+          throw new APIError("BAD_REQUEST", {
+            message: `O nome da passkey tem até ${PASSKEY_NAME_MAX} caracteres.`,
+          });
+        }
+        return {
+          context: { body: { ...ctx.body, name: result.name ?? "" } },
+        };
+      }
     }),
   },
   databaseHooks: {
@@ -137,6 +167,7 @@ export const auth = betterAuth({
         after(() => deliverMagicLink(email, url));
       },
     }),
+    passkey(passkeyOptions),
     nextCookies(),
   ],
 });

@@ -6,10 +6,13 @@ import { processPhoto } from "infra/media/process-photo";
 import { getStorage } from "infra/storage";
 import {
   PHOTO_MAX_BYTES,
+  SIGNED_URL_SECONDS,
+  VARIANTS,
   PHOTO_TYPES,
   type MediaPurpose,
   type MediaVariant,
 } from "lib/media";
+import { visibleMediaSql } from "models/media/visibility";
 import { UUID } from "models/moment-data";
 import { consumeRateLimit } from "models/rate-limit";
 import type { Viewer } from "models/session";
@@ -41,6 +44,8 @@ const VARIANT_EXT: Record<MediaVariant, "webp" | "jpg"> = {
   lg: "webp",
   original: "jpg",
 };
+
+const EXT_TYPE = { webp: "image/webp", jpg: "image/jpeg" } as const;
 
 export const rawKey = (ownerId: string, mediaId: string) =>
   `raw/${ownerId}/${mediaId}`;
@@ -219,4 +224,29 @@ async function processRaw(
       alt: row.alt,
     },
   };
+}
+
+/**
+ * URL assinada e curta de uma variante, só se o viewer pode ver a foto. Quem
+ * não pode (ou foto que não existe, `pending`, variante inválida) recebe o
+ * mesmo `NotFoundError`.
+ */
+export async function signedMediaUrl(
+  viewer: Viewer,
+  id: string,
+  variant: MediaVariant,
+): Promise<string> {
+  if (!UUID.test(id) || !VARIANTS.includes(variant)) throw new NotFoundError();
+  const found = await database.query<{ owner_id: string }>(
+    `SELECT media.owner_id FROM media
+     WHERE media.id = $2 AND ${visibleMediaSql("media", "$1")}`,
+    [viewer.id, id],
+  );
+  const row = found.rows[0];
+  if (!row) throw new NotFoundError();
+  const ext = VARIANT_EXT[variant];
+  return getStorage().presignGet(variantKey(row.owner_id, id, variant), {
+    expiresIn: SIGNED_URL_SECONDS,
+    contentType: EXT_TYPE[ext],
+  });
 }

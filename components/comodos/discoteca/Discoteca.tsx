@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
-import { useState } from "react";
+import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { Capa } from "../Capa";
 import { Ficha } from "../Ficha";
 import { spring } from "../motion";
@@ -15,11 +15,26 @@ import styles from "./discoteca.module.css";
  * tira o vinil da capa e ele gira; a barra "Na vitrola" pausa e abre a
  * ficha, para onde a capa viaja. Tocar de novo devolve o disco.
  */
-export function Discoteca({ discs }: { discs: ShelfObject[] }) {
+export function Discoteca({
+  discs,
+  entre,
+  aoTocar,
+}: {
+  discs: ShelfObject[];
+  /** O que fica no caixote depois do disco n (fone, caixa de som). */
+  entre?: (n: number, grupo: number, total: number) => ReactNode;
+  /** Avisa quando um disco começa a girar ou para (luz e som da cena). */
+  aoTocar?: (girando: boolean) => void;
+}) {
   const [playingId, setPlayingId] = useState<string | null>(null);
   const [paused, setPaused] = useState(false);
   const [open, setOpen] = useState(false);
   const playing = discs.find((disc) => disc.id === playingId) ?? null;
+  const girando = playing !== null && !paused;
+
+  useEffect(() => {
+    aoTocar?.(girando);
+  }, [aoTocar, girando]);
 
   const toggle = (id: string) => {
     setPaused(false);
@@ -29,16 +44,25 @@ export function Discoteca({ discs }: { discs: ShelfObject[] }) {
   return (
     <MotionConfig reducedMotion="user">
       <ol className={styles.crate} aria-label="Seus discos">
-        {discs.map((disc, index) => (
-          <Disco
-            key={disc.id}
-            disc={disc}
-            priority={index < 3}
-            playing={disc.id === playingId}
-            paused={paused}
-            onToggle={toggle}
-          />
-        ))}
+        {discs.map((disc, index) => {
+          const objeto = entre?.(index, 0, discs.length);
+          return (
+            <Fragment key={disc.id}>
+              <Disco
+                disc={disc}
+                priority={index < 3}
+                playing={disc.id === playingId}
+                paused={paused}
+                onToggle={toggle}
+              />
+              {objeto ? (
+                <li className={styles.objeto} aria-hidden="true">
+                  {objeto}
+                </li>
+              ) : null}
+            </Fragment>
+          );
+        })}
       </ol>
 
       <AnimatePresence>

@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
-import { useState } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import { agrupar } from "../agrupar";
 import { Capa } from "../Capa";
 import { CapaTipografica } from "../CapaTipografica";
@@ -15,7 +15,14 @@ import styles from "./locadora.module.css";
  * A Locadora: os filmes em corredores, fitas de pé numa tábua. Tocar vira a
  * fita; do verso, a ficha abre e o pôster viaja até ela.
  */
-export function Locadora({ films }: { films: ShelfObject[] }) {
+export function Locadora({
+  films,
+  entre,
+}: {
+  films: ShelfObject[];
+  /** O que fica de pé depois da fita n do corredor (pipoca, plaquinha). */
+  entre?: (n: number, corredor: number, total: number) => ReactNode;
+}) {
   const [flipped, setFlipped] = useState<string | null>(null);
   const [open, setOpen] = useState<ShelfObject | null>(null);
 
@@ -36,19 +43,28 @@ export function Locadora({ films }: { films: ShelfObject[] }) {
               </h2>
             ) : null}
             <ol className={styles.wall}>
-              {list.map((film, n) => (
-                <Fita
-                  key={film.id}
-                  film={film}
-                  priority={index === 0 && n < 4}
-                  flipped={flipped === film.id}
-                  onFlip={setFlipped}
-                  onOpen={(chosen) => {
-                    setFlipped(null);
-                    setOpen(chosen);
-                  }}
-                />
-              ))}
+              {list.map((film, n) => {
+                const objeto = entre?.(n, index, list.length);
+                return (
+                  <Fragment key={film.id}>
+                    <Fita
+                      film={film}
+                      priority={index === 0 && n < 4}
+                      flipped={flipped === film.id}
+                      onFlip={setFlipped}
+                      onOpen={(chosen) => {
+                        setFlipped(null);
+                        setOpen(chosen);
+                      }}
+                    />
+                    {objeto ? (
+                      <li className={styles.objeto} aria-hidden="true">
+                        <span className={styles.objetoPe}>{objeto}</span>
+                      </li>
+                    ) : null}
+                  </Fragment>
+                );
+              })}
             </ol>
           </section>
         );

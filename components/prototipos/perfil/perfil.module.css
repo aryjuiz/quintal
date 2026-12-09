@@ -1,0 +1,692 @@
+/*
+ * O perfil como a capa do caderno. A capa leva o padrão e a cor do diário
+ * (--cafe, que a pessoa escolhe), a etiqueta com o título e, embaixo, a
+ * margem de sempre: o rosto em cima da linha e "agora" no lugar do dia.
+ */
+
+.perfil {
+  position: relative;
+  padding-bottom: var(--space-7);
+}
+
+/* A linha da margem, da capa para baixo */
+.perfil::before {
+  content: "";
+  position: absolute;
+  top: var(--capa-h);
+  bottom: 0;
+  left: var(--margem-x);
+  width: 1px;
+  background: color-mix(in srgb, var(--cafe) 28%, var(--margem));
+  pointer-events: none;
+}
+
+.perfil {
+  --capa-h: 208px;
+  --rosto: 92px;
+}
+
+@media (max-width: 759px) {
+  .perfil {
+    --capa-h: 156px;
+    --rosto: 72px;
+  }
+}
+
+/* ---------- A capa ---------- */
+
+.topo {
+  position: relative;
+}
+
+.capa,
+.capaMini {
+  --risco: color-mix(in srgb, var(--cafe) 26%, transparent);
+
+  background-color: color-mix(in srgb, var(--cafe) 9%, var(--folha));
+}
+
+.capa {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--capa-h);
+  padding-left: calc(var(--margem-x) + 24px);
+  overflow: hidden;
+}
+
+/* Lisa: pano de encadernação na cor do diário */
+.capa[data-capa="lisa"],
+.capaMini[data-capa="lisa"] {
+  /* No escuro, o pano fica fundo: a tinta clara do modo escuro viraria um bege aceso */
+  background-color: light-dark(
+    var(--cafe),
+    color-mix(in oklab, var(--cafe) 38%, var(--folha))
+  );
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgb(255 255 255 / 0.05) 0 1px,
+      transparent 1px 3px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgb(0 0 0 / 0.06) 0 1px,
+      transparent 1px 4px
+    ),
+    linear-gradient(160deg, rgb(255 255 255 / 0.1), transparent 55%);
+}
+
+.capa[data-capa="pauta"],
+.capaMini[data-capa="pauta"] {
+  background-image:
+    linear-gradient(
+      90deg,
+      transparent calc(var(--margem-x) - 1px),
+      color-mix(in srgb, var(--cafe) 55%, transparent)
+        calc(var(--margem-x) - 1px) var(--margem-x),
+      transparent var(--margem-x)
+    ),
+    repeating-linear-gradient(
+      180deg,
+      transparent 0 25px,
+      var(--risco) 25px 26px
+    );
+}
+
+.capaMini[data-capa="pauta"] {
+  background-image:
+    linear-gradient(
+      90deg,
+      transparent 11px,
+      color-mix(in srgb, var(--cafe) 55%, transparent) 11px 12px,
+      transparent 12px
+    ),
+    repeating-linear-gradient(180deg, transparent 0 7px, var(--risco) 7px 8px);
+}
+
+.capa[data-capa="quadriculado"],
+.capaMini[data-capa="quadriculado"] {
+  background-image:
+    repeating-linear-gradient(90deg, var(--risco) 0 1px, transparent 1px 18px),
+    repeating-linear-gradient(180deg, var(--risco) 0 1px, transparent 1px 18px);
+}
+
+.capaMini[data-capa="quadriculado"] {
+  background-size: 6px 6px;
+  background-image:
+    linear-gradient(90deg, var(--risco) 1px, transparent 1px),
+    linear-gradient(180deg, var(--risco) 1px, transparent 1px);
+}
+
+.capa[data-capa="pontilhado"],
+.capaMini[data-capa="pontilhado"] {
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--cafe) 48%, transparent) 1.2px,
+    transparent 1.6px
+  );
+  background-size: 16px 16px;
+}
+
+.capaMini[data-capa="pontilhado"] {
+  background-size: 6px 6px;
+}
+
+/* A etiqueta do caderno, com o título do diário */
+.etiqueta {
+  max-width: min(80%, 22rem);
+  margin: 0;
+  padding: 10px 18px 11px;
+  border-radius: 3px;
+  background: var(--folha);
+  box-shadow:
+    inset 0 0 0 4px var(--folha),
+    inset 0 0 0 5px color-mix(in srgb, var(--cafe) 45%, var(--folha)),
+    0 1px 2px rgb(36 32 29 / 0.18);
+  color: var(--cafe);
+  font-family: var(--font-read);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: var(--read-tracking);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+/* Trocar a capa: um botão pequeno de papel no canto */
+.trocarCapa,
+.editar {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-height: var(--target-min);
+  padding: 0 14px;
+  border: 1px solid var(--pauta);
+  border-radius: 6px;
+  background: var(--folha);
+  color: var(--tinta);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.trocarCapa {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  border-color: transparent;
+  box-shadow: 0 1px 3px rgb(36 32 29 / 0.25);
+}
+
+/* ---------- O rosto em cima da margem ---------- */
+
+.rostoLugar {
+  position: absolute;
+  top: calc(var(--capa-h) - var(--rosto) / 2);
+  left: calc(var(--margem-x) - var(--rosto) / 2);
+  z-index: 1;
+}
+
+.rosto {
+  display: block;
+  --avatar-size: var(--rosto);
+}
+
+.rosto > span {
+  --avatar-size: var(--rosto);
+  box-shadow: 0 0 0 4px var(--folha);
+}
+
+.trocarFoto {
+  position: absolute;
+  right: -10px;
+  bottom: -6px;
+  display: grid;
+  place-items: center;
+  width: var(--target-min);
+  height: var(--target-min);
+  padding: 0;
+  border: 3px solid var(--folha);
+  border-radius: 50%;
+  background: var(--tinta);
+  color: var(--folha);
+  cursor: pointer;
+}
+
+/* ---------- Nome, editar e bio ---------- */
+
+.quem {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px var(--space-4);
+  align-items: start;
+  padding: calc(var(--rosto) / 2 + 14px) 24px 22px calc(var(--margem-x) + 24px);
+}
+
+.editar {
+  grid-row: 1;
+  grid-column: 2;
+  align-self: start;
+  margin-top: calc(var(--rosto) / -2 - 8px);
+}
+
+.nome {
+  grid-row: 1;
+  grid-column: 1;
+  margin: 0;
+  color: var(--tinta);
+  font-family: var(--font-ui);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.bio {
+  grid-column: 1 / -1;
+  max-width: 34em;
+  margin: 0;
+  color: var(--tinta-2);
+  font-family: var(--font-read);
+  font-size: 17px;
+  letter-spacing: var(--read-tracking);
+  line-height: var(--leading-read);
+}
+
+/* ---------- Agora: no lugar do dia ---------- */
+
+.agora {
+  position: relative;
+  border-top: 1px solid var(--pauta);
+}
+
+.agoraMarca {
+  position: absolute;
+  top: 18px;
+  left: 0;
+  width: var(--margem-x);
+  margin: 0;
+  padding-right: 14px;
+  box-sizing: border-box;
+  color: var(--tinta);
+  font-family: var(--font-ui);
+  font-size: 24px;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  text-align: right;
+}
+
+.agoraLista {
+  margin: 0;
+  padding: 6px 0;
+  list-style: none;
+}
+
+.agoraLinha {
+  position: relative;
+}
+
+/* O trecho da margem na cor do cômodo, como num registro */
+.agoraLinha::before {
+  content: "";
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: calc(var(--margem-x) - 1px);
+  width: 3px;
+  background: var(--cor);
+}
+
+.agoraLink {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  min-height: 84px;
+  padding: 10px 24px 10px calc(var(--margem-x) + 24px);
+  color: inherit;
+  text-decoration: none;
+}
+
+.agoraObjeto {
+  position: relative;
+  display: block;
+  width: 44px;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: 1px 2px 2px 1px;
+  background: color-mix(in srgb, var(--cor) 14%, var(--folha));
+  box-shadow: var(--sombra-objeto);
+}
+
+.agoraObjeto.quadrado {
+  aspect-ratio: 1;
+  border-radius: 2px;
+}
+
+.agoraObjeto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.agoraTexto {
+  display: grid;
+  min-width: 0;
+}
+
+.verbo {
+  color: var(--cor);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.obra {
+  overflow: hidden;
+  color: var(--tinta);
+  font-family: var(--font-read);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: var(--read-tracking);
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.autoria {
+  overflow: hidden;
+  color: var(--tinta-2);
+  font-size: 14px;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .agoraLink:hover .obra {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+
+  .trocarCapa:hover,
+  .editar:hover {
+    border-color: var(--tinta-3);
+  }
+}
+
+@media (max-width: 759px) {
+  .agoraMarca {
+    top: 22px;
+    padding-right: 8px;
+    font-size: 15px;
+  }
+
+  .quem {
+    padding-right: 16px;
+  }
+
+  .agoraLink {
+    padding-right: 16px;
+  }
+
+  .etiqueta {
+    font-size: 17px;
+  }
+
+  .trocarCapa {
+    top: 10px;
+    right: 10px;
+    justify-content: center;
+    width: var(--target-min);
+    padding: 0;
+  }
+
+  /* No celular, o botão fica só com o ícone e o nome vai para o leitor */
+  .rotuloCapa {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .etiqueta {
+    max-width: calc(100% - 72px);
+  }
+}
+
+/* ---------- Seu diário ---------- */
+
+.personalizar {
+  position: relative;
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-6) 24px 0 calc(var(--margem-x) + 24px);
+  border-top: 1px solid var(--pauta);
+}
+
+.secao {
+  margin: 0;
+  color: var(--tinta);
+  font-family: var(--font-ui);
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.secaoFrase {
+  margin: calc(var(--space-5) * -1 + 4px) 0 0;
+  color: var(--tinta-2);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.campo,
+.grupo {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.rotulo {
+  padding: 0;
+  color: var(--tinta);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.entrada {
+  min-height: var(--target-min);
+  padding: 0 12px;
+  border: 1px solid var(--margem);
+  border-radius: 6px;
+  background: var(--folha);
+  color: var(--cafe);
+  font-family: var(--font-read);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* As opções: o rádio fica escondido, o rótulo inteiro é o alvo */
+.cor input,
+.capaOpcao input,
+.letra input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cores,
+.capas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cor,
+.capaOpcao {
+  position: relative;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: var(--target-min);
+  padding: 6px 12px 6px 8px;
+  border: 1px solid var(--pauta);
+  border-radius: 6px;
+  color: var(--tinta-2);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.pingo {
+  width: 24px;
+  height: 24px;
+  border-radius: 3px;
+  background: var(--amostra);
+}
+
+.capaOpcao {
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+}
+
+.capaMini {
+  width: 56px;
+  height: 36px;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px var(--pauta);
+}
+
+.capaFoto {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.capaFoto .capaMini {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--pauta) 0 4px,
+    transparent 4px 8px
+  );
+}
+
+.letras {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 8px;
+}
+
+.letra {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  min-height: var(--target-min);
+  padding: 10px 14px;
+  border: 1px solid var(--pauta);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.letraAmostra {
+  color: var(--tinta);
+  font-family: var(--letra), serif;
+  font-size: 19px;
+  line-height: 1.4;
+}
+
+.letraNome {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  color: var(--tinta-2);
+  font-size: 13.5px;
+}
+
+.letraNome strong {
+  color: var(--tinta);
+  font-weight: 600;
+}
+
+.cor:has(input:checked),
+.capaOpcao:has(input:checked),
+.letra:has(input:checked) {
+  border-color: var(--tinta);
+  box-shadow: inset 0 0 0 1px var(--tinta);
+  background: var(--bilhete);
+  color: var(--tinta);
+}
+
+.cor:has(input:focus-visible),
+.capaOpcao:has(input:focus-visible),
+.letra:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.guardar {
+  justify-self: start;
+  min-height: var(--target-min);
+  padding: 0 26px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--tinta);
+  color: var(--papel);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (max-width: 759px) {
+  .personalizar {
+    padding-right: 16px;
+  }
+}
+
+/* ---------- Agora na mesa: os três objetos de pé, lado a lado ---------- */
+
+.agoraMesa {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin: 0;
+  padding: 22px 24px 26px calc(var(--margem-x) + 24px);
+  list-style: none;
+}
+
+.agoraMesa .agoraLinha::before {
+  display: none;
+}
+
+.agoraMesa .agoraLink {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 128px auto;
+  gap: 12px;
+  align-items: end;
+  min-height: 0;
+  padding: 0;
+}
+
+/* Os objetos na proporção verdadeira, todos apoiados na mesma linha */
+.agoraMesa .agoraObjeto {
+  width: auto;
+  height: 128px;
+  justify-self: start;
+}
+
+.agoraMesa .agoraObjeto.quadrado {
+  height: 128px;
+}
+
+.agoraMesa .agoraTexto {
+  align-self: start;
+  padding-top: 10px;
+  border-top: 3px solid var(--cor);
+}
+
+.agoraMesa .obra {
+  display: -webkit-box;
+  font-size: 16.5px;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.agoraMesa .autoria {
+  font-size: 13.5px;
+}
+
+@media (max-width: 759px) {
+  .agoraMesa {
+    gap: 12px;
+    padding: 18px 16px 22px calc(var(--margem-x) + 14px);
+  }
+
+  .agoraMesa .agoraLink {
+    grid-template-rows: 92px auto;
+  }
+
+  .agoraMesa .agoraObjeto,
+  .agoraMesa .agoraObjeto.quadrado {
+    height: 92px;
+  }
+
+  .agoraMesa .obra {
+    font-size: 15px;
+  }
+
+  .agoraMesa .verbo,
+  .agoraMesa .autoria {
+    font-size: 12.5px;
+  }
+}

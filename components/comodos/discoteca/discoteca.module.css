@@ -23,6 +23,15 @@
   min-width: 0;
 }
 
+/* Um objeto no caixote: decorativo, do tamanho de uma capa */
+.objeto {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 0;
+  aspect-ratio: 1;
+}
+
 .slot[data-playing] {
   z-index: 2;
 }

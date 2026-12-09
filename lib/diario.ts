@@ -1,0 +1,77 @@
+import type { CSSProperties } from "react";
+
+/**
+ * A personalização do diário (M7 leve): a cor da tinta, a capa do caderno e
+ * a letra da escrita, sempre dentro dos tokens. Cada cor passa 7:1 sobre
+ * papel, folha e bilhete nos dois modos, e nenhuma repete uma cor de cômodo
+ * (verde, vinho, anil e ocre dizem de que cômodo algo é).
+ */
+
+export type CorDiario = "cafe" | "ameixa" | "grafite" | "oliva";
+export type CapaDiario = "lisa" | "pauta" | "quadriculado" | "pontilhado";
+export type LetraDiario = "livro" | "revista" | "legivel" | "maquina";
+
+export const CORES: Record<
+  CorDiario,
+  { nome: string; light: string; dark: string }
+> = {
+  cafe: { nome: "Café", light: "#7a4a2e", dark: "#dcae88" },
+  ameixa: { nome: "Ameixa", light: "#6e3a62", dark: "#dcaad0" },
+  grafite: { nome: "Grafite", light: "#454a52", dark: "#c3c8cf" },
+  oliva: { nome: "Oliva", light: "#56561c", dark: "#cfcf8a" },
+};
+
+export const CAPAS: Record<CapaDiario, string> = {
+  lisa: "Lisa",
+  pauta: "Pautada",
+  quadriculado: "Quadriculada",
+  pontilhado: "Pontilhada",
+};
+
+/** A letra da escrita; a interface continua em Figtree. */
+export const LETRAS: Record<
+  LetraDiario,
+  { nome: string; descricao: string; variavel: string }
+> = {
+  livro: {
+    nome: "Livro",
+    descricao: "Literata, a serifa de sempre",
+    variavel: "var(--font-literata)",
+  },
+  revista: {
+    nome: "Revista",
+    descricao: "Fraunces, serifa macia",
+    variavel: "var(--font-fraunces)",
+  },
+  legivel: {
+    nome: "Legível",
+    descricao: "Atkinson, feita para ler fácil",
+    variavel: "var(--font-atkinson)",
+  },
+  maquina: {
+    nome: "Máquina",
+    descricao: "Courier Prime, de máquina de escrever",
+    variavel: "var(--font-courier)",
+  },
+};
+
+export type EstiloDiario = {
+  cor: CorDiario;
+  capa: CapaDiario;
+  letra: LetraDiario;
+};
+
+export const ESTILO_PADRAO: EstiloDiario = {
+  cor: "cafe",
+  capa: "lisa",
+  letra: "livro",
+};
+
+/** As variáveis que o diário troca: a tinta da marca e a letra da escrita. */
+export function estiloDoDiario(estilo: EstiloDiario): CSSProperties {
+  const cor = CORES[estilo.cor];
+  return {
+    "--cafe": `light-dark(${cor.light}, ${cor.dark})`,
+    "--font-read": `${LETRAS[estilo.letra].variavel}, Georgia, serif`,
+  } as CSSProperties;
+}

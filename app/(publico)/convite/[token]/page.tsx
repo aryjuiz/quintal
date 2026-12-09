@@ -42,7 +42,7 @@ export default async function InvitePage({
             <p className={formStyles.error} role="alert">
               Este convite não vale mais.
             </p>
-            <p className={styles.notice}>
+            <p className={formStyles.notice}>
               Peça um link novo a quem te convidou. Se você já tem conta, é só
               entrar.
             </p>
@@ -55,7 +55,7 @@ export default async function InvitePage({
             <h1 className={styles.title} id="convite-titulo">
               Você já está no Quintal
             </h1>
-            <p className={styles.notice}>
+            <p className={formStyles.notice}>
               Este convite é para outra pessoa. Ele continua valendo para quem
               recebeu o link.
             </p>
@@ -70,7 +70,7 @@ export default async function InvitePage({
                 ? `${invite.inviterName} te convidou para o Quintal`
                 : "Você recebeu um convite para o Quintal"}
             </h1>
-            <p className={styles.notice}>
+            <p className={formStyles.notice}>
               Um diário em que cada página escolhe quem pode ler. Tudo nasce só
               seu.
             </p>

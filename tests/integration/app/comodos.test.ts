@@ -126,6 +126,7 @@ describe("a luz da Biblioteca", () => {
       await get("/comodos/biblioteca", `${anaCookie}; quintal-luz-livro=dia:40`)
     ).text();
     expect(html).toContain('data-luz="dia"');
+    expect(html).toMatch(/style="[^"]*--nivel:\s?0\.4/);
   });
 
   test("ignores a cookie that is not a light", async () => {

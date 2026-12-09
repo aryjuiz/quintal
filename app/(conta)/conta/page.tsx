@@ -2,15 +2,26 @@ import { ArrowLeftIcon, DownloadSimpleIcon } from "@phosphor-icons/react/ssr";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DeleteAccountForm } from "components/account/DeleteAccountForm";
+import { NewPasskeyForm } from "components/account/NewPasskeyForm";
+import { PasskeyList } from "components/account/PasskeyList";
 import styles from "components/profile/profile.module.css";
 import { DEFAULT_TZ } from "lib/dates";
 import { getPendingDeletion } from "models/account-deletion";
+import { listPasskeys } from "models/passkey";
 import { requireViewer } from "models/session";
 
 const formatDay = (date: Date) =>
   new Intl.DateTimeFormat("pt-BR", {
     day: "numeric",
     month: "long",
+    timeZone: DEFAULT_TZ,
+  }).format(date);
+
+const formatFullDay = (date: Date) =>
+  new Intl.DateTimeFormat("pt-BR", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
     timeZone: DEFAULT_TZ,
   }).format(date);
 
@@ -21,7 +32,10 @@ export const metadata: Metadata = {
 
 export default async function AccountPage() {
   const viewer = await requireViewer();
-  const pending = await getPendingDeletion(viewer.id);
+  const [pending, passkeys] = await Promise.all([
+    getPendingDeletion(viewer.id),
+    listPasskeys(viewer),
+  ]);
   return (
     <main className={styles.page}>
       <Link href="/eu" className={styles.back}>
@@ -29,6 +43,26 @@ export default async function AccountPage() {
         Voltar
       </Link>
       <h1 className={styles.name}>Sua conta</h1>
+
+      <section className={styles.section} aria-labelledby="passkeys">
+        <h2 className={styles.sectionTitle} id="passkeys">
+          Passkeys
+        </h2>
+        <div className={styles.card}>
+          <p className={styles.cardText}>
+            Entre sem esperar o e-mail: a passkey usa o desbloqueio do aparelho,
+            com digital, rosto ou senha. O link por e-mail continua valendo.
+          </p>
+          <PasskeyList
+            passkeys={passkeys.map((passkey) => ({
+              id: passkey.id,
+              name: passkey.name,
+              created: formatFullDay(passkey.createdAt),
+            }))}
+          />
+          <NewPasskeyForm />
+        </div>
+      </section>
 
       <section className={styles.section} aria-labelledby="exportar">
         <h2 className={styles.sectionTitle} id="exportar">

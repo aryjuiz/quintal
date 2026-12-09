@@ -1,0 +1,112 @@
+/* Seção Passkeys de /conta: uma lista fina, como o resto do caderno. */
+
+.list {
+  display: grid;
+  margin: 0 0 var(--space-5);
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--pauta);
+}
+
+.item:first-child {
+  padding-top: 0;
+}
+
+.about {
+  min-width: 0;
+}
+
+.name {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--tinta);
+  font-weight: 600;
+}
+
+.date,
+.empty {
+  margin: 0;
+  color: var(--tinta-2);
+  font-size: var(--text-sm);
+}
+
+.empty {
+  margin-bottom: var(--space-4);
+}
+
+.icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--target-min);
+  height: var(--target-min);
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--tinta-2);
+  cursor: pointer;
+}
+
+/* A confirmação ocupa a linha toda, embaixo do nome. */
+.confirm {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.question {
+  flex: 1 0 100%;
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-ui);
+}
+
+.remove,
+.create {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
+  justify-self: start;
+  min-height: var(--target-min);
+  padding: 0 var(--space-5);
+  border: 1px solid var(--tinta);
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--tinta);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.remove:disabled,
+.create:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.created {
+  margin: 0;
+  color: var(--tinta-2);
+  font-size: var(--text-sm);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .icon:hover,
+  .remove:not(:disabled):hover,
+  .create:not(:disabled):hover {
+    background: var(--pauta);
+    color: var(--tinta);
+  }
+}

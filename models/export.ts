@@ -136,7 +136,8 @@ Este arquivo .zip tem tudo o que você escreveu no Quintal.
 
 quintal.json
   Todos os dados em JSON (formato "${FORMAT}"): sua conta, os consentimentos
-  que você deu e cada momento, do mais recente ao mais antigo.
+  que você deu, suas passkeys (nome e data de criação) e cada momento, do mais
+  recente ao mais antigo.
 
 momentos/AAAA/MM/AAAA-MM-DD-HHmm-<início do id>.md
   Um arquivo Markdown por momento. No começo há um bloco entre "---" com
@@ -157,7 +158,7 @@ export async function buildExport(
   viewer: Viewer,
   now: Date = new Date(),
 ): Promise<{ filename: string; bytes: Uint8Array }> {
-  const [moments, account, consents] = await Promise.all([
+  const [moments, account, consents, passkeys] = await Promise.all([
     database.query<MomentRow>({
       text: `SELECT ${COLUMNS} FROM moments m
              WHERE ${visibleMomentSql("m", "$1")}
@@ -179,6 +180,12 @@ export async function buildExport(
              WHERE user_id = $1 ORDER BY granted_at, kind`,
       values: [viewer.id],
     }),
+    // Só nome e data: a chave pública e a credencial não servem fora daqui.
+    database.query<{ name: string | null; created_at: Date }>({
+      text: `SELECT name, created_at FROM passkeys
+             WHERE user_id = $1 ORDER BY created_at, id`,
+      values: [viewer.id],
+    }),
   ]);
   const list = moments.rows.map(toMoment);
   const user = account.rows[0];
@@ -196,6 +203,10 @@ export async function buildExport(
       versao: row.version,
       dado_em: row.granted_at.toISOString(),
       retirado_em: row.revoked_at?.toISOString() ?? null,
+    })),
+    passkeys: passkeys.rows.map((row) => ({
+      nome: row.name,
+      criada_em: row.created_at.toISOString(),
     })),
     momentos: list.map(momentToJson),
   };

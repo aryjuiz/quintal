@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { chooseUsernameAction } from "app/(onboarding)/boas-vindas/usuario/actions";
 import { changeUsernameAction } from "app/(conta)/conta/actions";
 import styles from "components/form.module.css";
-import account from "components/account/passkeys.module.css";
+import welcome from "./welcome.module.css";
 
 type State = { ok: boolean; message?: string; username?: string };
 const initialState: State = { ok: true };
@@ -41,7 +41,7 @@ export function UsernameForm({
           id="username"
           name="username"
           type="text"
-          autoComplete="username"
+          autoComplete="off"
           autoCapitalize="none"
           autoCorrect="off"
           spellCheck={false}
@@ -50,13 +50,13 @@ export function UsernameForm({
           aria-describedby="username-dica"
           required
         />
-        <p className={account.created} id="username-dica">
+        <p className={welcome.hint} id="username-dica">
           {hint}
         </p>
       </div>
       {state.message && (
         <p
-          className={state.ok ? account.created : styles.error}
+          className={state.ok ? welcome.hint : styles.error}
           role={state.ok ? "status" : "alert"}
         >
           {state.message}

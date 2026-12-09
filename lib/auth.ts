@@ -15,6 +15,7 @@ import {
   rejectPwnedPassword,
 } from "lib/password";
 import { adminEmail, canReceiveMagicLink, normalizeEmail } from "models/access";
+import { consumeInvite, findValidInvite, markInviteUsed } from "models/invite";
 import { deliverMagicLink } from "models/magic-link";
 import { deliverPasswordReset } from "models/password";
 import { authRateLimitStorage, consumeAuthRateLimit } from "models/rate-limit";
@@ -25,6 +26,7 @@ const PASSKEY_VERIFY_REGISTRATION_PATH = "/passkey/verify-registration";
 const PASSWORD_SIGN_IN_PATH = "/sign-in/email";
 const PASSWORD_RESET_REQUEST_PATH = "/request-password-reset";
 const CHANGE_PASSWORD_PATH = "/change-password";
+const SIGN_UP_PATH = "/sign-up/email";
 /**
  * Rotas que gravam uma senha nova: passam pela lista de vazadas. A primeira
  * senha (/set-password) só é chamada pelo servidor, que não passa por este
@@ -46,6 +48,12 @@ const ACCOUNT_LIMITS = {
     rule: { window: 60 * 60, max: 3 },
   },
 } as const;
+
+/** O token de convite que o cadastro traz no corpo, ou null. */
+function inviteTokenOf(body: unknown): string | null {
+  const token = (body as { inviteToken?: unknown } | undefined)?.inviteToken;
+  return typeof token === "string" ? token : null;
+}
 
 /** Normaliza o e-mail do corpo; null se não houver um. */
 function bodyEmail(body: unknown): string | null {
@@ -87,6 +95,13 @@ export const auth = betterAuth({
     },
     additionalFields: {
       role: { type: "string", input: false, defaultValue: "member" },
+      // Quem convidou: só o gancho de cadastro escreve, a partir do convite.
+      invitedBy: {
+        type: "string",
+        input: false,
+        required: false,
+        fieldName: "invited_by",
+      },
     },
   },
   session: {
@@ -117,10 +132,10 @@ export const auth = betterAuth({
       updatedAt: "updated_at",
     },
   },
-  // Senha como opção, nunca como cadastro: quem cria conta é o convite.
+  // O cadastro por e-mail e senha só abre com convite (gancho `before` e
+  // databaseHooks abaixo); sem convite, 404.
   emailAndPassword: {
     enabled: true,
-    disableSignUp: true,
     minPasswordLength: PASSWORD_MIN,
     maxPasswordLength: PASSWORD_MAX,
     resetPasswordTokenExpiresIn: 60 * 60,
@@ -151,6 +166,7 @@ export const auth = betterAuth({
       [PASSWORD_RESET_REQUEST_PATH]: { window: 60, max: 3 },
       "/reset-password": { window: 60, max: 5 },
       [CHANGE_PASSWORD_PATH]: { window: 60, max: 5 },
+      [SIGN_UP_PATH]: { window: 60, max: 5 },
     },
     customStorage: authRateLimitStorage,
   },
@@ -162,6 +178,23 @@ export const auth = betterAuth({
     // Normaliza o e-mail na borda, antes da validação do corpo e de gravar o
     // pedido: "Ana@Ex.com " e "ana@ex.com" são a mesma pessoa.
     before: createAuthMiddleware(async (ctx) => {
+      // Cadastro só com convite válido. Aqui o convite é conferido (e a senha
+      // passa pela lista de vazadas); quem gasta o convite é o databaseHook,
+      // na hora de criar a conta, para dois cadastros não levarem o mesmo.
+      if (ctx.path === SIGN_UP_PATH) {
+        const token = inviteTokenOf(ctx.body);
+        if (!token || !(await findValidInvite(token))) {
+          throw new APIError("NOT_FOUND", {
+            code: "INVITE_INVALID",
+            message: "Este convite não vale mais.",
+          });
+        }
+        await rejectPwnedPassword(ctx.body?.password);
+        const email = bodyEmail(ctx.body);
+        return email
+          ? { context: { body: { ...ctx.body, email } } }
+          : undefined;
+      }
       if (ctx.path in ACCOUNT_LIMITS) {
         const email = bodyEmail(ctx.body);
         if (!email) return;
@@ -218,14 +251,34 @@ export const auth = betterAuth({
   databaseHooks: {
     user: {
       create: {
-        // Segunda barreira do cadastro fechado. O nome que o pedido do link
+        // Segunda barreira do cadastro fechado: entra o ADMIN_EMAIL, quem já
+        // tem conta (link mágico) ou quem traz convite. O nome que o pedido
         // traz é descartado: ele só nasce nas boas-vindas (acceptWelcome),
         // que valida de 1 a 60 caracteres.
-        async before(user) {
+        async before(user, ctx) {
           const email = normalizeEmail(user.email);
-          if (!(await canReceiveMagicLink(email))) return false;
           const role = email === adminEmail() ? "admin" : "member";
+          // Pelo convite: gasta o link num comando só e guarda quem convidou.
+          if (ctx?.path === SIGN_UP_PATH) {
+            const token = inviteTokenOf(ctx.body);
+            const invite = token ? await consumeInvite(token) : null;
+            if (!invite) return false;
+            return {
+              data: {
+                ...user,
+                email,
+                role,
+                name: "",
+                invitedBy: invite.createdBy,
+              },
+            };
+          }
+          if (!(await canReceiveMagicLink(email))) return false;
           return { data: { ...user, email, role, name: "" } };
+        },
+        async after(user, ctx) {
+          const token = ctx?.path === SIGN_UP_PATH && inviteTokenOf(ctx.body);
+          if (token) await markInviteUsed(token, user.id);
         },
       },
     },

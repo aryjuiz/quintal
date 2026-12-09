@@ -8,13 +8,50 @@ import { getPool } from "infra/database";
 import { logger } from "infra/logger";
 import { passkeyOptions } from "lib/passkey";
 import { normalizePasskeyName, PASSKEY_NAME_MAX } from "lib/passkey-name";
+import {
+  accountLimitKey,
+  PASSWORD_MAX,
+  PASSWORD_MIN,
+  rejectPwnedPassword,
+} from "lib/password";
 import { adminEmail, canReceiveMagicLink, normalizeEmail } from "models/access";
 import { deliverMagicLink } from "models/magic-link";
-import { authRateLimitStorage } from "models/rate-limit";
+import { deliverPasswordReset } from "models/password";
+import { authRateLimitStorage, consumeAuthRateLimit } from "models/rate-limit";
 
 const MAGIC_LINK_PATH = "/sign-in/magic-link";
 const PASSKEY_REGISTER_OPTIONS_PATH = "/passkey/generate-register-options";
 const PASSKEY_VERIFY_REGISTRATION_PATH = "/passkey/verify-registration";
+const PASSWORD_SIGN_IN_PATH = "/sign-in/email";
+const PASSWORD_RESET_REQUEST_PATH = "/request-password-reset";
+const CHANGE_PASSWORD_PATH = "/change-password";
+/**
+ * Rotas que gravam uma senha nova: passam pela lista de vazadas. A primeira
+ * senha (/set-password) só é chamada pelo servidor, que não passa por este
+ * gancho: a rota /api/v1/me/password confere por conta própria.
+ */
+const NEW_PASSWORD_PATHS = [CHANGE_PASSWORD_PATH, "/reset-password"];
+
+/**
+ * Limites por conta (além do por IP do Better Auth), com o e-mail em HMAC na
+ * chave. Travar a conta de alguém não a tranca: link e passkey seguem.
+ */
+const ACCOUNT_LIMITS = {
+  [PASSWORD_SIGN_IN_PATH]: {
+    scope: "password-sign-in",
+    rule: { window: 15 * 60, max: 10 },
+  },
+  [PASSWORD_RESET_REQUEST_PATH]: {
+    scope: "password-reset",
+    rule: { window: 60 * 60, max: 3 },
+  },
+} as const;
+
+/** Normaliza o e-mail do corpo; null se não houver um. */
+function bodyEmail(body: unknown): string | null {
+  const email = (body as { email?: unknown } | undefined)?.email;
+  return typeof email === "string" ? normalizeEmail(email) : null;
+}
 
 /** Tira e-mails e endereços das mensagens do Better Auth antes de registrar. */
 function sanitize(message: string): string {
@@ -80,6 +117,20 @@ export const auth = betterAuth({
       updatedAt: "updated_at",
     },
   },
+  // Senha como opção, nunca como cadastro: quem cria conta é o convite.
+  emailAndPassword: {
+    enabled: true,
+    disableSignUp: true,
+    minPasswordLength: PASSWORD_MIN,
+    maxPasswordLength: PASSWORD_MAX,
+    resetPasswordTokenExpiresIn: 60 * 60,
+    revokeSessionsOnPasswordReset: true,
+    async sendResetPassword({ user, url }) {
+      // Depois da resposta, como o link mágico: o tempo do provedor não conta
+      // quem tem conta.
+      after(() => deliverPasswordReset(user.email, url));
+    },
+  },
   verification: {
     modelName: "verifications",
     fields: {
@@ -96,6 +147,10 @@ export const auth = betterAuth({
       [MAGIC_LINK_PATH]: { window: 60, max: 3 },
       // Por IP e por rota. Cabe o autofill de /entrar, o botão e o cadastro.
       "/passkey/*": { window: 60, max: 10 },
+      [PASSWORD_SIGN_IN_PATH]: { window: 60, max: 5 },
+      [PASSWORD_RESET_REQUEST_PATH]: { window: 60, max: 3 },
+      "/reset-password": { window: 60, max: 5 },
+      [CHANGE_PASSWORD_PATH]: { window: 60, max: 5 },
     },
     customStorage: authRateLimitStorage,
   },
@@ -107,6 +162,31 @@ export const auth = betterAuth({
     // Normaliza o e-mail na borda, antes da validação do corpo e de gravar o
     // pedido: "Ana@Ex.com " e "ana@ex.com" são a mesma pessoa.
     before: createAuthMiddleware(async (ctx) => {
+      if (ctx.path in ACCOUNT_LIMITS) {
+        const email = bodyEmail(ctx.body);
+        if (!email) return;
+        const { scope, rule } =
+          ACCOUNT_LIMITS[ctx.path as keyof typeof ACCOUNT_LIMITS];
+        if (
+          !(await consumeAuthRateLimit(accountLimitKey(scope, email), rule))
+        ) {
+          throw new APIError("TOO_MANY_REQUESTS", {
+            message: "Muitas tentativas. Espere um pouco e tente de novo.",
+          });
+        }
+        return { context: { body: { ...ctx.body, email } } };
+      }
+      if (NEW_PASSWORD_PATHS.includes(ctx.path)) {
+        await rejectPwnedPassword(ctx.body?.newPassword);
+        // Trocar a senha sempre encerra os outros aparelhos (decisão da
+        // pessoa dona), peça o cliente ou não.
+        if (ctx.path === CHANGE_PASSWORD_PATH) {
+          return {
+            context: { body: { ...ctx.body, revokeOtherSessions: true } },
+          };
+        }
+        return;
+      }
       if (ctx.path === MAGIC_LINK_PATH) {
         const email: unknown = ctx.body?.email;
         if (typeof email !== "string") return;

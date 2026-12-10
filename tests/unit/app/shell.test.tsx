@@ -39,6 +39,10 @@ describe("SideMenu", () => {
   test("marks Início as the current page and links the other places", () => {
     expect(link("/diario")).toMatchObject({ current: true, label: "Início" });
     expect(link("/busca")).toMatchObject({ current: false, label: "Explorar" });
+    expect(link("/circulo")).toMatchObject({
+      current: false,
+      label: "Círculo",
+    });
     expect(links.filter((a) => a.current)).toHaveLength(1);
   });
 
@@ -143,6 +147,7 @@ describe("navPlaceFor", () => {
     ["/diario/novo", "escrever"],
     ["/busca", "explorar"],
     ["/eu", "eu"],
+    ["/circulo", "eu"],
     ["/comodos/biblioteca", "livro"],
     ["/comodos/locadora", "filme"],
     ["/comodos/discoteca", "disco"],

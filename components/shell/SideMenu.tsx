@@ -1,4 +1,9 @@
-import { CompassIcon, HouseIcon, PlusIcon } from "@phosphor-icons/react/ssr";
+import {
+  CompassIcon,
+  HouseIcon,
+  PlusIcon,
+  UsersThreeIcon,
+} from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { Wordmark } from "components/brand/Wordmark";
@@ -78,6 +83,12 @@ export function SideMenu({
           label="Explorar"
           icon={<CompassIcon size={20} aria-hidden="true" />}
           current={current === "explorar"}
+        />
+        <Item
+          href="/circulo"
+          label="Círculo"
+          icon={<UsersThreeIcon size={20} aria-hidden="true" />}
+          current={false}
         />
       </ul>
       <hr className={styles.sep} />

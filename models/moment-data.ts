@@ -165,7 +165,8 @@ export const MEDIA_SUBQUERY = `COALESCE((SELECT json_agg(json_build_object(
       'id', md.id, 'width', md.width, 'height', md.height,
       'placeholder', md.placeholder, 'alt', md.alt) ORDER BY mm.position)
     FROM moment_media mm JOIN media md ON md.id = mm.media_id
-    WHERE mm.moment_id = m.id AND md.status = 'ready'), '[]'::json)`;
+    WHERE mm.moment_id = m.id AND md.status = 'ready'
+      AND md.owner_id = m.author_id), '[]'::json)`;
 
 export const COLUMNS = `m.id, m.author_id, m.kind, m.body, m.occurred_at,
   m.occurred_tz, m.occurred_precision, m.context_song, m.created_at,

@@ -196,3 +196,14 @@ test("the form field media: absent keeps, [] clears, JSON passes", () => {
   expect(() => momentInputFromForm(form("{"))).toThrow(ValidationError);
   expect(() => momentInputFromForm(form('{"id":1}'))).toThrow(ValidationError);
 });
+
+test("a link to someone else's photo never shows its metadata", async () => {
+  const theirs = await photo(bia.id);
+  const moment = await make();
+  await database.query(
+    "INSERT INTO moment_media (moment_id, media_id, position) VALUES ($1, $2, 0)",
+    [moment.id, theirs],
+  );
+  expect((await findMomentForViewer(ana, moment.id)).media).toEqual([]);
+  expect((await listDiary(ana)).items[0].media).toEqual([]);
+});

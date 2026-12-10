@@ -1,0 +1,388 @@
+import { strFromU8, unzipSync } from "fflate";
+import database from "infra/database";
+import { NotFoundError } from "infra/errors";
+import type { Audience } from "lib/audience";
+import { readAudiences, setAudience } from "models/audience";
+import { canSeePerson } from "models/authorization/people";
+import { removeMember } from "models/circle";
+import { buildExport } from "models/export";
+import {
+  createMoment,
+  deleteMoment,
+  findMomentForViewer,
+  restoreMoment,
+  updateMoment,
+  type Moment,
+} from "models/moment";
+import type { TasteInput } from "models/moment-data";
+import { listAuthorDiary, listDiary, listMomentDays } from "models/moment-list";
+import { searchMoments } from "models/search";
+import type { Viewer } from "models/session";
+import { listShelfBooks, listShelfDiscs, listShelfFilms } from "models/shelf";
+import orchestrator from "tests/orchestrator";
+
+// A matriz de privacidade do beta: quem lê cada momento da Ana, por todo
+// caminho de leitura. Uma pessoa nova ou um caminho novo é uma linha a mais.
+
+const NOW = new Date("2026-12-09T15:00:00Z");
+const WORD = "jabuticaba";
+const TZ = "America/Sao_Paulo";
+
+type Who = "ana" | "bia" | "edu" | "fabio" | "gabi";
+type AnaKey = "privado" | "circulo" | "publico" | "apagado";
+type Label = AnaKey | `bilhete-${Who}`;
+
+const PEOPLE: Who[] = ["ana", "bia", "edu", "fabio", "gabi"];
+
+/** O que cada pessoa lê da Ana. Bia é membro, Edu saiu, Fábio nunca esteve, Gabi entrou depois. */
+const READS: Record<Who, AnaKey[]> = {
+  ana: ["privado", "circulo", "publico"],
+  bia: ["circulo", "publico"],
+  edu: ["publico"],
+  fabio: ["publico"],
+  gabi: ["circulo", "publico"],
+};
+
+const viewers = {} as Record<Who | "caio" | "helena", Viewer>;
+const ids = new Map<string, Label>();
+const idOf = {} as Record<Label, string>;
+const days = new Map<string, Label>();
+
+const label = (id: string): Label => {
+  const found = ids.get(id);
+  if (!found) throw new Error(`Momento fora do elenco: ${id}`);
+  return found;
+};
+const sorted = (labels: Label[]) => [...labels].sort();
+
+async function write(
+  who: Who,
+  key: Label,
+  day: string,
+  audience: Audience,
+  extra: { song?: boolean; taste?: TasteInput },
+): Promise<Moment> {
+  const moment = await createMoment(
+    viewers[who],
+    {
+      kind: "thought",
+      body: key.startsWith("bilhete") ? `Bilhete de ${who}.` : `${key} ${WORD}`,
+      occurredAt: new Date(`${day}T15:00:00Z`),
+      audience,
+      song: extra.song
+        ? {
+            provider: "itunes",
+            providerId: `disco-${key}`,
+            title: `Disco ${key}`,
+            artist: "Artista",
+            album: null,
+            artworkUrl: `https://is1-ssl.mzstatic.com/image/thumb/${key}/400x400bb.jpg`,
+            url: null,
+          }
+        : null,
+      taste: extra.taste ?? null,
+    },
+    NOW,
+  );
+  ids.set(moment.id, key);
+  idOf[key] = moment.id;
+  days.set(day, key);
+  return moment;
+}
+
+const book = (title: string): TasteInput => ({
+  manual: { kind: "book", title, creator: "Autora", year: 2001 },
+  status: "done",
+  rating: 4,
+});
+const film = (title: string): TasteInput => ({
+  manual: { kind: "film", title, creator: "Diretora", year: 2002 },
+  status: "done",
+  rating: null,
+});
+
+beforeAll(async () => {
+  await orchestrator.clearDatabase();
+  await orchestrator.runPendingMigrations();
+  for (const who of [...PEOPLE, "caio", "helena"] as const) {
+    viewers[who] = await orchestrator.createUser({
+      email: `${who}@quintal.local`,
+      name: who,
+    });
+  }
+  const { ana, bia, edu, gabi } = viewers;
+  await orchestrator.addToCircle(ana, bia);
+  await orchestrator.addToCircle(ana, edu);
+
+  await write("ana", "privado", "2026-12-01", "private", {
+    song: true,
+    taste: book("Livro privado"),
+  });
+  await write("ana", "circulo", "2026-12-02", "circle", {
+    song: true,
+    taste: film("Filme do círculo"),
+  });
+  await write("ana", "publico", "2026-12-03", "quintal", {
+    song: true,
+    taste: book("Livro público"),
+  });
+  const gone = await write("ana", "apagado", "2026-12-04", "circle", {
+    song: true,
+    taste: film("Filme apagado"),
+  });
+  await deleteMoment(ana, gone.id);
+
+  // Cada outra pessoa escreve um público sem a palavra: aparece no diário dela, nunca no da Ana.
+  const others: Who[] = ["bia", "edu", "fabio", "gabi"];
+  for (const [n, who] of others.entries()) {
+    await write(who, `bilhete-${who}`, `2026-12-0${5 + n}`, "quintal", {});
+  }
+
+  await removeMember(ana, edu.id); // Edu sai depois de os momentos existirem.
+  await orchestrator.addToCircle(ana, gabi); // Gabi entra depois.
+  await orchestrator.addToCircle(bia, viewers.caio);
+});
+
+/** O que a própria pessoa escreveu: na Ana, os três vivos; nos outros, o bilhete. */
+const own = (who: Who): Label[] =>
+  who === "ana" ? READS.ana : [`bilhete-${who}`];
+
+async function exportedIds(viewer: Viewer): Promise<string[]> {
+  const files = unzipSync((await buildExport(viewer, NOW)).bytes);
+  const json = JSON.parse(strFromU8(files["quintal.json"]));
+  return json.momentos.map((moment: { id: string }) => moment.id);
+}
+
+async function readable(viewer: Viewer, keys: AnaKey[]): Promise<Label[]> {
+  const seen: Label[] = [];
+  for (const key of keys) {
+    try {
+      await findMomentForViewer(viewer, idOf[key]);
+      seen.push(key);
+    } catch (error) {
+      expect(error).toBeInstanceOf(NotFoundError);
+    }
+  }
+  return seen;
+}
+
+const DECEMBER = {
+  from: new Date("2026-12-01T03:00:00Z"),
+  to: new Date("2027-01-01T03:00:00Z"),
+  tz: TZ,
+};
+
+type Path = {
+  name: string;
+  expected: (who: Who) => Label[];
+  run: (viewer: Viewer) => Promise<Label[]>;
+};
+
+const ALL_ANA: AnaKey[] = ["privado", "circulo", "publico", "apagado"];
+const onlyAna = (who: Who, labels: Label[]) => (who === "ana" ? labels : []);
+
+const PATHS: Path[] = [
+  {
+    name: "findMomentForViewer",
+    expected: (who) => READS[who],
+    run: (viewer) => readable(viewer, ALL_ANA),
+  },
+  {
+    name: "listAuthorDiary(ana)",
+    expected: (who) => READS[who],
+    run: async (viewer) =>
+      (await listAuthorDiary(viewer, viewers.ana.id, {})).items.map((m) =>
+        label(m.id),
+      ),
+  },
+  {
+    name: "searchMoments",
+    expected: (who) => READS[who],
+    run: async (viewer) =>
+      (await searchMoments(viewer, WORD)).map((m) => label(m.id)),
+  },
+  {
+    name: "listDiary",
+    expected: own,
+    run: async (viewer) =>
+      (await listDiary(viewer)).items.map((m) => label(m.id)),
+  },
+  {
+    name: "listMomentDays",
+    expected: own,
+    run: async (viewer) =>
+      [...(await listMomentDays(viewer, DECEMBER))].map((day) => {
+        const found = days.get(day);
+        if (!found) throw new Error(`Dia fora do elenco: ${day}`);
+        return found;
+      }),
+  },
+  {
+    name: "buildExport",
+    expected: own,
+    run: async (viewer) => (await exportedIds(viewer)).map(label),
+  },
+  {
+    name: "listShelfDiscs",
+    expected: (who) => onlyAna(who, READS.ana),
+    run: async (viewer) =>
+      (await listShelfDiscs(viewer)).map((disc) => label(disc.momentId)),
+  },
+  {
+    name: "listShelfBooks",
+    expected: (who) => onlyAna(who, ["privado", "publico"]),
+    run: async (viewer) =>
+      (await listShelfBooks(viewer)).map((item) => label(item.momentId)),
+  },
+  {
+    name: "listShelfFilms",
+    expected: (who) => onlyAna(who, ["circulo"]),
+    run: async (viewer) =>
+      (await listShelfFilms(viewer)).map((item) => label(item.momentId)),
+  },
+];
+
+const CELLS = PEOPLE.flatMap((who) =>
+  PATHS.map((path) => [who, path.name, path] as const),
+);
+
+test.each(CELLS)("%s through %s", async (who, _name, path) => {
+  expect(sorted(await path.run(viewers[who]))).toEqual(
+    sorted(path.expected(who)),
+  );
+});
+
+test("deleted moments vanish for every reader", async () => {
+  for (const who of PEOPLE) {
+    for (const path of PATHS) {
+      expect(await path.run(viewers[who])).not.toContain("apagado");
+    }
+  }
+});
+
+test("someone else's diary comes newest first, by the moment's date", async () => {
+  const page = await listAuthorDiary(viewers.bia, viewers.ana.id, {
+    limit: 1,
+  });
+  expect(page.items.map((m) => label(m.id))).toEqual(["publico"]);
+  const rest = await listAuthorDiary(viewers.bia, viewers.ana.id, {
+    cursor: page.nextCursor,
+  });
+  expect(rest.items.map((m) => label(m.id))).toEqual(["circulo"]);
+  expect(rest.nextCursor).toBeNull();
+});
+
+test("a reader gets the author's name and @, never more", async () => {
+  const moment = await findMomentForViewer(viewers.fabio, idOf.publico);
+  expect(moment.author).toEqual({
+    id: viewers.ana.id,
+    name: "ana",
+    username: expect.any(String),
+  });
+});
+
+test("a circle member cannot write: update, delete, restore and audience are 404 and change nothing", async () => {
+  const { ana, bia } = viewers;
+  const id = idOf.circulo;
+  const before = await findMomentForViewer(ana, id);
+  await expect(
+    updateMoment(bia, id, { kind: "idea", body: "Invadido." }, NOW),
+  ).rejects.toBeInstanceOf(NotFoundError);
+  await expect(deleteMoment(bia, id)).rejects.toBeInstanceOf(NotFoundError);
+  await expect(restoreMoment(bia, id)).rejects.toBeInstanceOf(NotFoundError);
+  await expect(restoreMoment(bia, idOf.apagado)).rejects.toBeInstanceOf(
+    NotFoundError,
+  );
+  await expect(
+    database.withTransaction((client) =>
+      setAudience(client, bia, id, "quintal"),
+    ),
+  ).rejects.toBeInstanceOf(NotFoundError);
+  expect(await findMomentForViewer(ana, id)).toEqual(before);
+  expect((await readAudiences(ana, [id])).get(id)).toBe("circle");
+  await expect(findMomentForViewer(ana, idOf.apagado)).rejects.toBeInstanceOf(
+    NotFoundError,
+  );
+});
+
+describe("canSeePerson", () => {
+  test("everyone who reads one of Ana's moments sees her", async () => {
+    for (const who of PEOPLE) {
+      expect(await canSeePerson(viewers[who], viewers.ana.id)).toBe(true);
+    }
+  });
+
+  test("an author with only a private moment is invisible outside her circle", async () => {
+    const { helena, bia, fabio } = viewers;
+    await orchestrator.addToCircle(helena, bia);
+    const secret = await createMoment(
+      helena,
+      { kind: "thought", body: `Segredo ${WORD}` },
+      NOW,
+    );
+
+    expect(await canSeePerson(fabio, helena.id)).toBe(false);
+    await expect(listAuthorDiary(fabio, helena.id, {})).rejects.toBeInstanceOf(
+      NotFoundError,
+    );
+
+    expect(await canSeePerson(bia, helena.id)).toBe(true);
+    expect((await listAuthorDiary(bia, helena.id, {})).items).toEqual([]);
+
+    expect(await canSeePerson(helena, helena.id)).toBe(true);
+    expect(
+      (await listAuthorDiary(helena, helena.id, {})).items.map((m) => m.id),
+    ).toEqual([secret.id]);
+  });
+
+  test("unknown and malformed ids are invisible, in one query", async () => {
+    const query = jest.spyOn(database, "query");
+    try {
+      expect(
+        await canSeePerson(viewers.bia, "00000000-0000-4000-8000-000000000000"),
+      ).toBe(false);
+      expect(query).toHaveBeenCalledTimes(1);
+      for (const bad of ["", "1 OR 1=1", "x".repeat(300)]) {
+        expect(await canSeePerson(viewers.bia, bad)).toBe(false);
+      }
+      expect(await canSeePerson(viewers.bia, 42 as never)).toBe(false);
+      expect(query).toHaveBeenCalledTimes(1); // malformado nem chega ao banco
+    } finally {
+      query.mockRestore();
+    }
+    await expect(
+      listAuthorDiary(viewers.bia, "1 OR 1=1", {}),
+    ).rejects.toBeInstanceOf(NotFoundError);
+  });
+});
+
+test("a circle grant pointing to someone else's circle opens nothing", async () => {
+  const { ana, bia, caio } = viewers;
+  const circle = await database.query({
+    text: "SELECT id FROM circles WHERE owner_id = $1",
+    values: [bia.id],
+  });
+  await database.query({
+    text: `INSERT INTO moment_grants (moment_id, target, circle_id)
+           VALUES ($1, 'circle', $2)`,
+    values: [idOf.privado, circle.rows[0].id],
+  });
+  try {
+    await expect(
+      findMomentForViewer(caio, idOf.privado),
+    ).rejects.toBeInstanceOf(NotFoundError);
+    expect((await searchMoments(caio, WORD)).map((m) => label(m.id))).toEqual([
+      "publico",
+    ]);
+    expect(
+      (await listAuthorDiary(caio, ana.id, {})).items.map((m) => label(m.id)),
+    ).toEqual(["publico"]);
+    // A Bia continua lendo pelo círculo da Ana, não pelo dela.
+    expect(sorted(await readable(bia, ALL_ANA))).toEqual(sorted(READS.bia));
+  } finally {
+    await database.query({
+      text: "DELETE FROM moment_grants WHERE moment_id = $1",
+      values: [idOf.privado],
+    });
+  }
+});

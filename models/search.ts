@@ -14,8 +14,8 @@ const DEFAULT_LIMIT = 30;
 const MAX_LIMIT = 100;
 
 /**
- * Busca nos momentos que quem olha pode ler (o predicado único de
- * visibilidade), sem acento e com radical em português. O termo vai como
+ * Busca nos momentos que quem olha pode ler pelo predicado único de
+ * visibilidade: os seus, os do círculo em que está e os públicos. Sem acento e com radical em português. O termo vai como
  * parâmetro e nunca é registrado em log; `websearch_to_tsquery` aceita
  * qualquer texto sem lançar erro de sintaxe.
  */

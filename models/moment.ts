@@ -38,7 +38,12 @@ export {
   type TasteInput,
   type TasteItem,
 } from "models/moment-data";
-export { listDiary, listMomentDays, type DiaryPage } from "models/moment-list";
+export {
+  listAuthorDiary,
+  listDiary,
+  listMomentDays,
+  type DiaryPage,
+} from "models/moment-list";
 
 /** Só o autor escreve, e só no que não está apagado. */
 const LIVE_AUTHORED = `${authoredMomentSql("m", "$1")} AND m.deleted_at IS NULL`;

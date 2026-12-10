@@ -8,6 +8,11 @@ import type { Moment, SongSnapshot } from "models/moment-data";
 const moment: Moment = {
   id: "11111111-1111-4111-8111-111111111111",
   authorId: "22222222-2222-4222-8222-222222222222",
+  author: {
+    id: "22222222-2222-4222-8222-222222222222",
+    name: "Ana",
+    username: "ana",
+  },
   kind: "thought",
   body: "Chuva fina e café passado.",
   occurredAt: new Date("2026-12-05T01:14:00.000Z"),

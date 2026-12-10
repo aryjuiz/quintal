@@ -16,6 +16,12 @@ import {
   type SongSnapshot,
   type TasteInput,
 } from "models/moment-data";
+import {
+  parseMediaInput,
+  readMomentMedia,
+  setMomentMedia,
+  type ParsedMedia,
+} from "models/moment-media";
 import { parseSongSnapshot } from "models/music";
 import type { Viewer } from "models/session";
 import {
@@ -65,6 +71,7 @@ export async function createMoment(
     now,
   );
   const tasteInput = parseTasteInput(input.taste);
+  const media = parseMediaInput(input.media);
   return database.withTransaction(async (client) => {
     const taste =
       tasteInput && (await resolveTaste(client, viewer, tasteInput));
@@ -85,8 +92,20 @@ export async function createMoment(
         ...tasteValues(taste),
       ],
     });
-    return toMoment(result.rows[0]);
+    const moment = toMoment(result.rows[0]);
+    return media ? withMedia(client, viewer, moment, media) : moment;
   });
+}
+
+/** Liga as fotos ao momento e devolve o momento com elas. */
+async function withMedia(
+  client: PoolClient,
+  viewer: Viewer,
+  moment: Moment,
+  media: ParsedMedia,
+): Promise<Moment> {
+  await setMomentMedia(client, viewer, moment.id, media);
+  return { ...moment, media: await readMomentMedia(client, moment.id) };
 }
 
 /** Um momento que quem olha pode ler. Qualquer outro caso é 404. */
@@ -159,6 +178,7 @@ async function updateLocked(
     },
     now,
   );
+  const media = parseMediaInput(input.media);
   const taste =
     input.taste === undefined
       ? keptTaste(before)
@@ -185,7 +205,8 @@ async function updateLocked(
   if (before.taste?.item.provider === "manual") {
     await deleteOrphanManualItems(client, viewer.id);
   }
-  return toMoment(result.rows[0]);
+  const moment = toMoment(result.rows[0]);
+  return media ? withMedia(client, viewer, moment, media) : moment;
 }
 
 function keptTaste(moment: Moment): ResolvedTaste | null {

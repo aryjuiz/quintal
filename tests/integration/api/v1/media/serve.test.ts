@@ -41,6 +41,7 @@ beforeAll(async () => {
   ana = await person("ana@quintal.local");
   bia = await person("bia@quintal.local");
   photo = await photoWithGps({ orientation: 6 });
+  expect(await hasPrivateMetadata(photo)).toBe(true);
 });
 
 afterAll(async () => {

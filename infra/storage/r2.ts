@@ -101,6 +101,13 @@ export function createR2Storage(config: R2Config): Storage {
     }
   }
 
+  async function deleteKeys(keys: string[]): Promise<void> {
+    keys.forEach(assertValidKey);
+    for (let i = 0; i < keys.length; i += DELETE_BATCH) {
+      await deleteBatch(keys.slice(i, i + DELETE_BATCH));
+    }
+  }
+
   return {
     async put(key, body, contentType) {
       const response = await send(objectUrl(key), {
@@ -135,12 +142,7 @@ export function createR2Storage(config: R2Config): Storage {
       };
     },
 
-    async delete(keys) {
-      keys.forEach(assertValidKey);
-      for (let i = 0; i < keys.length; i += DELETE_BATCH) {
-        await deleteBatch(keys.slice(i, i + DELETE_BATCH));
-      }
-    },
+    delete: deleteKeys,
 
     async deletePrefix(prefix) {
       assertValidKey(prefix);
@@ -160,7 +162,7 @@ export function createR2Storage(config: R2Config): Storage {
           unescapeXml(m[1]),
         );
         if (keys.length > 0) {
-          await this.delete(keys);
+          await deleteKeys(keys);
           total += keys.length;
         }
         const truncated = /<IsTruncated>true<\/IsTruncated>/.test(xml);

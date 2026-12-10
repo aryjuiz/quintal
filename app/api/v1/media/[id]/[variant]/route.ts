@@ -28,7 +28,7 @@ const handler = withErrorHandling(async (_request: Request, ctx: Context) => {
 
 export const GET = async (request: Request, ctx: Context) => {
   const response = await handler(request, ctx);
-  if (response.status === 404) {
+  if (response.status !== 302) {
     response.headers.set("Cache-Control", NO_STORE["Cache-Control"]);
   }
   return response;

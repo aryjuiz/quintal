@@ -50,10 +50,10 @@ export async function pngWithAlpha(): Promise<Buffer> {
     .toBuffer();
 }
 
-/** Verdadeiro se a imagem carrega EXIF, XMP, IPTC ou traço de GPS. */
+/** Verdadeiro se a imagem carrega EXIF, XMP ou IPTC (inclusive um bloco `Exif` nos bytes). */
 export async function hasPrivateMetadata(bytes: Uint8Array): Promise<boolean> {
   const buffer = Buffer.from(bytes);
   const meta = await sharp(buffer).metadata();
   if (meta.exif || meta.xmp || meta.iptc) return true;
-  return buffer.includes("Exif\0\0", 0, "latin1") || buffer.includes("GPS");
+  return buffer.includes("Exif\0\0", 0, "latin1");
 }

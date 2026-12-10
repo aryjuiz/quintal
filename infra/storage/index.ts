@@ -36,6 +36,11 @@ const R2_VARIABLES = [
 export function getStorage(env: Env = process.env): Storage {
   const driver = env.STORAGE_DRIVER;
   if (driver === "local") {
+    if (env.NODE_ENV === "production") {
+      throw new Error(
+        "STORAGE_DRIVER=local não é permitido em produção (use r2). Confira as variáveis da Vercel.",
+      );
+    }
     const secret = env.STORAGE_LOCAL_SECRET;
     const baseUrl = env.BETTER_AUTH_URL;
     if (!secret) throw new Error("STORAGE_LOCAL_SECRET não definida.");
@@ -47,6 +52,12 @@ export function getStorage(env: Env = process.env): Storage {
     if (missing.length > 0) {
       throw new Error(
         `Variáveis do R2 não definidas: ${missing.join(", ")}. Confira as variáveis da Vercel.`,
+      );
+    }
+    // Só https://<host>, sem caminho: o erro comum é colar o nome do bucket no fim.
+    if (!/^https:\/\/[^\s/?#]+\/?$/.test(env.R2_PHOTOS_ENDPOINT!)) {
+      throw new Error(
+        "R2_PHOTOS_ENDPOINT fora do formato https://<ACCOUNT_ID>.r2.cloudflarestorage.com (sem caminho nem o nome do bucket no fim).",
       );
     }
     return createR2Storage({

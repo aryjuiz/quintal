@@ -114,3 +114,32 @@ test("the Discoteca shows your discs and never someone else's", async () => {
     "Seus discos aparecem aqui quando você ligar uma música a um registro.",
   );
 });
+
+describe("a luz da Biblioteca", () => {
+  test("opens with the abajur by default", async () => {
+    const html = await (await get("/comodos/biblioteca", anaCookie)).text();
+    expect(html).toContain('data-luz="abajur"');
+  });
+
+  test("opens with the light saved in the cookie", async () => {
+    const html = await (
+      await get("/comodos/biblioteca", `${anaCookie}; quintal-luz-livro=dia:40`)
+    ).text();
+    expect(html).toContain('data-luz="dia"');
+    expect(html).toMatch(/style="[^"]*--nivel:\s?0\.4/);
+  });
+
+  test("ignores a cookie that is not a light", async () => {
+    const html = await (
+      await get("/comodos/biblioteca", `${anaCookie}; quintal-luz-livro=lixo`)
+    ).text();
+    expect(html).toContain('data-luz="abajur"');
+  });
+
+  test("someone else's room has no items and no light controls", async () => {
+    const html = await (await get("/comodos/biblioteca", biaCookie)).text();
+    expect(html).not.toContain("Livro da Ana");
+    expect(html).not.toContain("data-luz=");
+    expect(html).not.toContain("Luminosidade");
+  });
+});

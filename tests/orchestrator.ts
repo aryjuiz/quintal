@@ -193,6 +193,21 @@ async function giveUsername(userId: string): Promise<void> {
   });
 }
 
+/** Só para testes: `member` entra no círculo de `owner`, sem as regras do modelo. */
+async function addToCircle(owner: Viewer, member: Viewer): Promise<void> {
+  await database.query({
+    text: `INSERT INTO circles (owner_id) VALUES ($1)
+           ON CONFLICT (owner_id) DO NOTHING`,
+    values: [owner.id],
+  });
+  await database.query({
+    text: `INSERT INTO circle_members (circle_id, user_id)
+           SELECT id, $2 FROM circles WHERE owner_id = $1
+           ON CONFLICT DO NOTHING`,
+    values: [owner.id, member.id],
+  });
+}
+
 const orchestrator = {
   waitForAllServices,
   deleteAllEmails,
@@ -206,6 +221,7 @@ const orchestrator = {
   grantAllConsents,
   giveUsername,
   createPasskey,
+  addToCircle,
 };
 
 export default orchestrator;

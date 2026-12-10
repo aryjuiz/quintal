@@ -1,7 +1,8 @@
 import database from "infra/database";
-import { ValidationError } from "infra/errors";
+import { NotFoundError, ValidationError } from "infra/errors";
 import { DEFAULT_TZ, dayKey, zonedInputToDate } from "lib/dates";
-import { visibleMomentSql } from "models/authorization/moments";
+import { ownMomentSql, visibleMomentSql } from "models/authorization/moments";
+import { canSeePerson } from "models/authorization/people";
 import {
   checkTimeZone,
   COLUMNS,
@@ -62,23 +63,33 @@ function startOfNextDay(day: string, tz: string): Date {
   return zonedInputToDate(`${next.toISOString().slice(0, 10)}T00:00`, tz);
 }
 
+type PageOptions = {
+  cursor?: string | null;
+  limit?: number;
+  day?: string;
+  tz?: string;
+};
+
 /**
- * O diário de quem olha, do mais recente para o mais antigo. `day` começa a
- * lista no fim daquele dia local (para o "Voltar a um dia"); `cursor` continua
- * de onde a página anterior parou. A lista termina: `nextCursor` nulo.
+ * Uma página de momentos que quem olha pode ler, do mais recente para o mais
+ * antigo: os seus (`authorId` null) ou os de `authorId`. `day` começa a lista
+ * no fim daquele dia local (para o "Voltar a um dia"); `cursor` continua de
+ * onde a página anterior parou. A lista termina: `nextCursor` nulo.
  */
-export async function listDiary(
+async function listPage(
   viewer: Viewer,
-  options: {
-    cursor?: string | null;
-    limit?: number;
-    day?: string;
-    tz?: string;
-  } = {},
+  authorId: string | null,
+  options: PageOptions,
 ): Promise<DiaryPage> {
   const limit = clampLimit(options.limit);
   const values: unknown[] = [viewer.id];
   const where = [visibleMomentSql("m", "$1")];
+  if (authorId === null) {
+    where.push(ownMomentSql("m", "$1"));
+  } else {
+    values.push(authorId);
+    where.push(`m.author_id = $${values.length}`);
+  }
 
   if (options.day !== undefined) {
     const tz = options.tz ?? DEFAULT_TZ;
@@ -111,10 +122,39 @@ export async function listDiary(
 }
 
 /**
- * Os dias locais (AAAA-MM-DD, no fuso `tz`) com momentos que quem olha pode
- * ler, entre `from` (inclusive) e `to` (exclusive). Só entram as precisões de
- * minuto e de dia: um momento "de um mês" não marca um dia no calendário.
- * O dia é calculado com `dayKey`, o mesmo das telas, e o fuso nunca entra no SQL.
+ * O diário de quem olha: só o que a pessoa escreveu, mesmo quando ela lê o
+ * círculo de alguém e o Quintal.
+ */
+export async function listDiary(
+  viewer: Viewer,
+  options: PageOptions = {},
+): Promise<DiaryPage> {
+  return listPage(viewer, null, options);
+}
+
+/**
+ * Os momentos de `authorId` que quem olha pode ler, pela data do momento.
+ * Quem não pode ver a pessoa (`canSeePerson`) recebe 404, o mesmo de quem
+ * não existe.
+ */
+export async function listAuthorDiary(
+  viewer: Viewer,
+  authorId: string,
+  options: { cursor?: string | null; limit?: number } = {},
+): Promise<DiaryPage> {
+  if (!(await canSeePerson(viewer, authorId))) throw new NotFoundError();
+  return listPage(viewer, authorId, {
+    cursor: options.cursor,
+    limit: options.limit,
+  });
+}
+
+/**
+ * Os dias locais (AAAA-MM-DD, no fuso `tz`) com momentos que quem olha
+ * escreveu e não apagou, entre `from` (inclusive) e `to` (exclusive). Só
+ * entram as precisões de minuto e de dia: um momento "de um mês" não marca
+ * um dia no calendário. O dia é calculado com `dayKey`, o mesmo das telas, e
+ * o fuso nunca entra no SQL.
  */
 export async function listMomentDays(
   viewer: Viewer,
@@ -129,6 +169,7 @@ export async function listMomentDays(
   const result = await database.query<{ occurred_at: Date }>({
     text: `SELECT m.occurred_at FROM moments m
            WHERE ${visibleMomentSql("m", "$1")}
+             AND ${ownMomentSql("m", "$1")}
              AND m.occurred_precision IN ('minute', 'day')
              AND m.occurred_at >= $2 AND m.occurred_at < $3`,
     values: [viewer.id, options.from, options.to],

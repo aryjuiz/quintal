@@ -3,10 +3,7 @@ import { strToU8, zipSync } from "fflate";
 import database from "infra/database";
 import { DEFAULT_TZ, dayKey, formatTime, type Precision } from "lib/dates";
 import { statusLabel } from "lib/taste";
-import {
-  authoredMomentSql,
-  visibleMomentSql,
-} from "models/authorization/moments";
+import { ownMomentSql, visibleMomentSql } from "models/authorization/moments";
 import {
   COLUMNS,
   toMoment,
@@ -162,7 +159,7 @@ export async function buildExport(
     database.query<MomentRow>({
       text: `SELECT ${COLUMNS} FROM moments m
              WHERE ${visibleMomentSql("m", "$1")}
-               AND ${authoredMomentSql("m", "$1")}
+               AND ${ownMomentSql("m", "$1")}
              ORDER BY m.occurred_at DESC, m.id DESC`,
       values: [viewer.id],
     }),

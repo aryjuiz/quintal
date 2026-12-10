@@ -63,5 +63,8 @@ test("estiloDoDiario sets --cafe and --font-escrita, not --font-read", () => {
   const css = estiloDoDiario(ESTILO_PADRAO) as Record<string, string>;
   expect(css["--cafe"]).toContain("light-dark(");
   expect(css["--font-escrita"]).toContain("var(--font-literata)");
+  expect(css["--margem-diario"]).toBe(
+    `color-mix(in srgb, ${css["--cafe"]} 35%, var(--margem))`,
+  );
   expect(css).not.toHaveProperty("--font-read");
 });

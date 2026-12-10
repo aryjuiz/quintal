@@ -69,11 +69,16 @@ export const ESTILO_PADRAO: EstiloDiario = {
   letra: "livro",
 };
 
-/** As variáveis que o diário troca: a tinta da marca e a letra da escrita. */
+/**
+ * As variáveis que o diário troca: a tinta da marca, a linha da margem
+ * tingida de leve com ela e a letra da escrita.
+ */
 export function estiloDoDiario(estilo: EstiloDiario): CSSProperties {
   const cor = CORES[estilo.cor];
+  const tinta = `light-dark(${cor.light}, ${cor.dark})`;
   return {
-    "--cafe": `light-dark(${cor.light}, ${cor.dark})`,
+    "--cafe": tinta,
+    "--margem-diario": `color-mix(in srgb, ${tinta} 35%, var(--margem))`,
     "--font-escrita": `${LETRAS[estilo.letra].variavel}, Georgia, serif`,
   } as CSSProperties;
 }

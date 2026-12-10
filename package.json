@@ -29,6 +29,7 @@
     "@date-fns/tz": "1.5.0",
     "@phosphor-icons/react": "2.1.10",
     "@vercel/functions": "3.12.1",
+    "aws4fetch": "1.0.20",
     "better-auth": "1.7.30",
     "fflate": "^0.8.3",
     "motion": "14.14.0",
@@ -38,7 +39,8 @@
     "pg": "8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "resend": "6.41.0"
+    "resend": "6.41.0",
+    "sharp": "0.35.6"
   },
   "devDependencies": {
     "@types/async-retry": "^1.4.9",

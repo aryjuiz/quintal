@@ -18,6 +18,8 @@ const eslintConfig = defineConfig([
     ".superpowers/**",
     ".impeccable/**",
     "design/mockups/.taste-skill/**",
+    // Mídia gravada pelo driver local de armazenamento:
+    ".storage/**",
   ]),
 ]);
 

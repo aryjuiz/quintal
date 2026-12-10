@@ -5,7 +5,8 @@
  *   quando o momento tem a concessão 'circle'; e todo mundo com conta, quando
  *   tem a concessão 'quintal'. Nunca o que foi apagado. A concessão de círculo
  *   só vale para o círculo do próprio autor: uma linha apontando para o círculo
- *   de outra pessoa não abre nada.
+ *   de outra pessoa não abre nada. Quem pediu a exclusão da conta some para
+ *   todos, na hora, e só ela lê o que escreveu; ao cancelar, tudo volta.
  * - `ownMomentSql`: o que é SÓ SEU, para as páginas que são suas (diário,
  *   calendário, exportação, estantes). Sempre junto de `visibleMomentSql`, que
  *   tira os apagados; concessões de leitura nunca trazem momentos dos outros.
@@ -33,7 +34,10 @@ export function visibleMomentSql(alias: string, viewerParam: string): string {
   const v = viewerParam;
   return `(${m}.deleted_at IS NULL AND (
     ${m}.author_id = ${v}
-    OR EXISTS (
+    OR (NOT EXISTS (
+      SELECT 1 FROM deletion_requests dr0
+       WHERE dr0.user_id = ${m}.author_id AND dr0.canceled_at IS NULL)
+    AND EXISTS (
       SELECT 1 FROM moment_grants g0
        WHERE g0.moment_id = ${m}.id
          AND (g0.target = 'quintal'
@@ -41,7 +45,7 @@ export function visibleMomentSql(alias: string, viewerParam: string): string {
                            JOIN circle_members cm0 ON cm0.circle_id = c0.id
                           WHERE c0.id = g0.circle_id
                             AND c0.owner_id = ${m}.author_id
-                            AND cm0.user_id = ${v})))))`;
+                            AND cm0.user_id = ${v}))))))`;
 }
 
 export function ownMomentSql(alias: string, viewerParam: string): string {

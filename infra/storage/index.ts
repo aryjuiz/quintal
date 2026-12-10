@@ -16,7 +16,10 @@ export type Storage = {
     key: string,
     opts: { expiresIn: number; contentType: string },
   ): Promise<string>;
-  /** Origem a liberar na CSP; null no local (mesma origem). */
+  /**
+   * Origem a liberar na CSP; null no local (mesma origem). O `proxy.ts` usa
+   * `storageOrigin` (em `infra/storage/origin`), que dá o mesmo valor sem lançar.
+   */
   origin(): string | null;
 };
 

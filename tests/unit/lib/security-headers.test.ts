@@ -57,3 +57,29 @@ test("no geolocation, camera or microphone, and no referrer", () => {
     "Strict-Transport-Security": "max-age=63072000; includeSubDomains",
   });
 });
+
+describe("photo storage origin", () => {
+  const R2 = "https://conta.r2.cloudflarestorage.com";
+
+  test("goes into img-src and connect-src, and nowhere else", () => {
+    // O 302 da foto e o PUT do upload vão direto ao bucket.
+    const csp = buildContentSecurityPolicy("abc123", {
+      isDev: false,
+      storageOrigin: R2,
+    });
+    const directives = csp.split("; ");
+    expect(directives).toContain(`img-src 'self' blob: data: ${R2}`);
+    expect(directives).toContain(`connect-src 'self' ${R2}`);
+    expect(directives.filter((d) => d.includes(R2))).toHaveLength(2);
+  });
+
+  test("without it (local driver) the policy is the same as before", () => {
+    const before = buildContentSecurityPolicy("abc123", { isDev: false });
+    expect(
+      buildContentSecurityPolicy("abc123", {
+        isDev: false,
+        storageOrigin: null,
+      }),
+    ).toBe(before);
+  });
+});

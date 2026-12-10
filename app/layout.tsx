@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Figtree, Literata } from "next/font/google";
 import { cookies } from "next/headers";
+import { LETRAS_DO_DIARIO } from "lib/letras";
 import { parseTheme, THEME_COOKIE } from "lib/theme";
 import { THEME_COLOR } from "lib/theme-color";
 import "design/tokens.css";
@@ -39,7 +40,7 @@ export default async function RootLayout({
   return (
     <html
       lang="pt-BR"
-      className={`${literata.variable} ${figtree.variable}`}
+      className={`${literata.variable} ${figtree.variable} ${LETRAS_DO_DIARIO}`}
       data-theme={theme === "system" ? undefined : theme}
     >
       <body>{children}</body>

@@ -51,3 +51,20 @@ test("after saving, ?salvo=1 shows a calm confirmation; otherwise nothing", asyn
   ).text();
   expect(odd).not.toContain("Guardado.");
 });
+
+test("the diary wears the owner's ink and letter; search and Cômodos do not", async () => {
+  const { updateDiaryStyle } = await import("models/diary-style");
+  await updateDiaryStyle(viewer, {
+    cor: "ameixa",
+    capa: "pauta",
+    letra: "maquina",
+  });
+  const html = await diary();
+  expect(html).toContain("--font-escrita:var(--font-courier)");
+  for (const path of ["/busca", "/comodos"]) {
+    const other = await (
+      await fetch(`http://localhost:3000${path}`, { headers: { cookie } })
+    ).text();
+    expect(other).not.toContain("--font-escrita:var(--font-courier)");
+  }
+});

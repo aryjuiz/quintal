@@ -3,8 +3,8 @@ import { ValidationError } from "infra/errors";
 
 /**
  * A personalização do diário (M7 leve): a cor da tinta, a capa do caderno e
- * a letra da escrita, sempre dentro dos tokens. Cada cor passa 7:1 sobre
- * papel, folha e bilhete nos dois modos, e nenhuma repete uma cor de cômodo
+ * a letra da escrita, sempre dentro dos tokens. Cada cor passa de 4,5:1
+ * (o teste mede acima de 7:1) sobre papel, folha e bilhete nos dois modos, e nenhuma repete uma cor de cômodo
  * (verde, vinho, anil e ocre dizem de que cômodo algo é).
  */
 

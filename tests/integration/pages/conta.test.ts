@@ -1,4 +1,6 @@
+import database from "infra/database";
 import { requestDeletion } from "models/account-deletion";
+import { createInvite } from "models/invite";
 import { createPassword } from "tests/integration/api/auth/password-helpers";
 import orchestrator from "tests/orchestrator";
 
@@ -145,4 +147,66 @@ test("the new-password page explains an invalid or missing link", async () => {
     expect(html).toContain("Este link venceu ou já foi usado.");
     expect(html).not.toContain('name="newPassword"');
   }
+});
+
+describe("invites", () => {
+  async function adminSession() {
+    const admin = await orchestrator.createUser({
+      email: "admin@quintal.local",
+      name: "Ary",
+    });
+    await database.query("UPDATE users SET role = 'admin' WHERE id = $1", [
+      admin.id,
+    ]);
+    await orchestrator.grantAllConsents(admin.id);
+    const { cookie } = await orchestrator.signInAs("admin@quintal.local");
+    return { admin: { ...admin, role: "admin" as const }, cookie };
+  }
+
+  test("the admin sees the invites section with pending ones", async () => {
+    const { admin, cookie } = await adminSession();
+    const invite = await createInvite(admin);
+    const html = await (await get("/conta", cookie)).text();
+    expect(html).toContain("Convites");
+    expect(html).toContain("Gerar convite");
+    expect(html).toContain("Cancelar convite");
+    expect(html).not.toContain(invite.token);
+  });
+
+  test("a member does not see invites until they open", async () => {
+    const ana = await orchestrator.createUser({ email: "ana@quintal.local" });
+    await orchestrator.grantAllConsents(ana.id);
+    const { cookie } = await orchestrator.signInAs("ana@quintal.local");
+    const html = await (await get("/conta", cookie)).text();
+    expect(html).not.toContain("Gerar convite");
+  });
+
+  test("a valid invite page names who invited and asks for e-mail and password", async () => {
+    const { admin } = await adminSession();
+    const { token } = await createInvite(admin);
+    const response = await get(`/convite/${token}`);
+    expect(response.status).toBe(200);
+    const html = await response.text();
+    expect(html).toContain("Ary te convidou para o Quintal");
+    expect(html).toContain('name="email"');
+    expect(html).toContain('autoComplete="new-password"');
+    expect(html).toContain("Criar minha conta");
+  });
+
+  test("a used, canceled or made-up invite page explains, with no form", async () => {
+    const { admin } = await adminSession();
+    const canceled = await createInvite(admin);
+    await database.query(
+      "UPDATE invites SET canceled_at = now() WHERE id = $1",
+      [canceled.id],
+    );
+    for (const token of [canceled.token, "z".repeat(43), "curto"]) {
+      const response = await get(`/convite/${token}`);
+      expect(response.status).toBe(200);
+      const html = await response.text();
+      expect(html).toContain("Este convite não vale mais.");
+      expect(html).not.toContain('name="email"');
+      expect(html).not.toContain("Ary");
+    }
+  });
 });

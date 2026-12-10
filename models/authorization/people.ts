@@ -9,7 +9,8 @@ const PERSON_ID = /^[A-Za-z0-9_-]{1,64}$/;
  * Quem olha pode ver que a pessoa existe? Só quando é ela mesma, quando está
  * no círculo dela ou quando lê pelo menos um momento dela (pelo predicado
  * único). Para todo o resto, inclusive id desconhecido ou malformado, é
- * falso. Com pedido de exclusão aberto, só ela mesma a vê. A página dela é o mesmo 404 de quem não existe. Uma consulta só.
+ * falso. Com pedido de exclusão aberto, só ela mesma a vê. A página dela é o
+ * mesmo 404 de quem não existe. Uma consulta só.
  */
 export async function canSeePerson(
   viewer: Viewer,

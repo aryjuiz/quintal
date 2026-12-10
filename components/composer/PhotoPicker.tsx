@@ -53,6 +53,21 @@ export function mediaFieldValue(photos: ComposerPhoto[]): string {
   );
 }
 
+/**
+ * Enter na descrição não envia o momento (o envio implícito do formulário);
+ * Ctrl ou Cmd + Enter continua guardando.
+ */
+export function stopPlainEnter(event: {
+  key: string;
+  metaKey: boolean;
+  ctrlKey: boolean;
+  preventDefault: () => void;
+}) {
+  if (event.key === "Enter" && !event.metaKey && !event.ctrlKey) {
+    event.preventDefault();
+  }
+}
+
 let nextKey = 0;
 
 /**
@@ -205,7 +220,11 @@ export function PhotoPicker({
         ref={input}
         className={composer.srOnly}
         type="file"
-        accept="image/*,.heic,.heif"
+        // Só image/*: com .heic na lista, o iOS entrega o HEIC original, e
+        // converter 24 ou 48 MP no navegador passa do limite de canvas do iOS
+        // (~16,7 MP) e da memória. Sem ela, o iOS converte para JPEG. Um HEIC
+        // escolhido no computador ainda passa pelo heic-to.
+        accept="image/*"
         multiple
         tabIndex={-1}
         aria-hidden="true"
@@ -251,6 +270,7 @@ export function PhotoPicker({
                     placeholder="Descrição da foto"
                     maxLength={500}
                     value={photo.alt}
+                    onKeyDown={stopPlainEnter}
                     onChange={(event) => {
                       const alt = event.target.value;
                       update(photo.key, (item) => ({ ...item, alt }));

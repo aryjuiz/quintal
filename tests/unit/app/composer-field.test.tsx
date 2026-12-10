@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { Composer } from "components/composer/Composer";
+import { stopPlainEnter } from "components/composer/PhotoPicker";
 
 // As server actions tocam o banco; aqui só importa o que o campo mostra.
 jest.mock("app/(app)/diario/actions", () => ({
@@ -64,7 +65,8 @@ test("the photo button comes last, in the photo color, with an empty media field
   expect(tools.every((at) => at > 0)).toBe(true);
   expect([...tools].sort((a, b) => a - b)).toEqual(tools);
   expect(html).toContain("var(--comodo-foto)");
-  expect(html).toContain('accept="image/*,.heic,.heif"');
+  // Só image/*: o iOS converte o HEIC para JPEG antes de entregar.
+  expect(html).toContain('accept="image/*"');
   expect(html).toContain('name="media" value="[]"');
   expect(html).not.toContain("Tirar");
 });
@@ -113,4 +115,20 @@ test("editing starts with the photos the moment has, each with its alt and Tirar
     { id: "44444444-4444-4444-8444-444444444444", alt: "Mar de ressaca" },
     { id: "55555555-5555-4555-8555-555555555555", alt: "" },
   ]);
+});
+
+test("a plain Enter in the photo alt does not save the moment; Ctrl or Cmd + Enter still does", () => {
+  const press = (keys: {
+    key: string;
+    metaKey?: boolean;
+    ctrlKey?: boolean;
+  }) => {
+    const preventDefault = jest.fn();
+    stopPlainEnter({ metaKey: false, ctrlKey: false, ...keys, preventDefault });
+    return preventDefault.mock.calls.length > 0;
+  };
+  expect(press({ key: "Enter" })).toBe(true);
+  expect(press({ key: "Enter", ctrlKey: true })).toBe(false);
+  expect(press({ key: "Enter", metaKey: true })).toBe(false);
+  expect(press({ key: "a" })).toBe(false);
 });

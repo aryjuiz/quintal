@@ -61,7 +61,7 @@ test("the diary wears the owner's ink and letter; search and Cômodos do not", a
   });
   const html = await diary();
   expect(html).toContain("--font-escrita:var(--font-courier)");
-  for (const path of ["/busca", "/comodos"]) {
+  for (const path of ["/busca", "/comodos/biblioteca"]) {
     const other = await (
       await fetch(`http://localhost:3000${path}`, { headers: { cookie } })
     ).text();

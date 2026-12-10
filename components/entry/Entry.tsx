@@ -150,8 +150,11 @@ export function entryFromMoment(moment: Moment): EntryData {
     body: moment.body,
   };
   if (moment.media.length > 0) {
+    // Sem otimizador não há srcset: na grade (180 px de altura), a sm basta;
+    // uma foto sozinha aparece grande e leva a md.
+    const variant = moment.media.length > 1 ? "sm" : "md";
     entry.photos = moment.media.map((photo) => ({
-      src: mediaPath(photo.id, "md"),
+      src: mediaPath(photo.id, variant),
       alt: photo.alt ?? "Foto",
       width: photo.width,
       height: photo.height,

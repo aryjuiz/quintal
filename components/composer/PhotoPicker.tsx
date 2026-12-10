@@ -14,7 +14,7 @@ import {
 import { MEDIA_PER_MOMENT, mediaPath } from "lib/media";
 import { checkPickedFiles, PICKED_MESSAGES } from "lib/photo-upload";
 import type { MomentMedia } from "models/moment-data";
-import { prepareForUpload, uploadPhoto, UPLOAD_FAILED } from "./upload-photo";
+import { sendPhoto, UPLOAD_FAILED } from "./upload-photo";
 import composer from "./composer.module.css";
 import styles from "./photo.module.css";
 
@@ -141,17 +141,19 @@ export function PhotoPicker({
       current.map((photo) => (photo.key === key ? change(photo) : photo)),
     );
 
+  /** Verdadeiro só quando a foto ficou pronta (e não foi tirada no meio). */
   async function send(key: string, file: File): Promise<boolean> {
     try {
-      const prepared = await prepareForUpload(file);
-      if (removed.current.has(key)) return true;
-      if (prepared !== file) {
-        forget(key);
-        const preview = showLocal(key, prepared);
-        update(key, (photo) => ({ ...photo, preview }));
-      }
-      const ready = await uploadPhoto(prepared);
-      if (removed.current.has(key)) return true;
+      const outcome = await sendPhoto(file, {
+        isRemoved: () => removed.current.has(key),
+        onConverted: (jpeg) => {
+          forget(key);
+          const preview = showLocal(key, jpeg);
+          update(key, (photo) => ({ ...photo, preview }));
+        },
+      });
+      if (outcome.status === "removed") return false;
+      const ready = outcome.photo;
       update(key, (photo) => ({
         key,
         preview: photo.preview,
@@ -204,6 +206,8 @@ export function PhotoPicker({
 
   function remove(index: number) {
     const photo = photos[index];
+    // Tirar uma foto resolve o "Cabem até 4" e qualquer aviso antigo.
+    setError(null);
     removed.current.add(photo.key);
     forget(photo.key);
     const neighbor = photos[index + 1] ?? photos[index - 1];

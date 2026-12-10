@@ -16,7 +16,8 @@ type Ticket = {
 };
 
 export const UPLOAD_FAILED = "A foto não subiu. Tente de novo.";
-export const HEIC_FAILED = "Não conseguimos ler essa foto.";
+export const HEIC_FAILED =
+  "Não conseguimos abrir essa foto. Tente exportar como JPEG.";
 
 /** Erro com uma frase pronta para a pessoa ler. */
 export class PhotoUploadError extends Error {}
@@ -109,4 +110,32 @@ export async function prepareForUpload(file: File): Promise<File> {
   } catch {
     throw new PhotoUploadError(HEIC_FAILED);
   }
+}
+
+export type SendOutcome =
+  { status: "ready"; photo: UploadedPhoto } | { status: "removed" };
+
+/**
+ * Uma foto escolhida, do arquivo à foto pronta: converte se for HEIC, sobe e
+ * conclui. Se a pessoa tirou a foto no meio, para (sem subir, se ainda dá) e
+ * diz `removed`: uma foto que sumiu não conta como pronta. Erro sobe como
+ * PhotoUploadError, com a frase para a pessoa.
+ */
+export async function sendPhoto(
+  file: File,
+  {
+    isRemoved,
+    onConverted,
+  }: { isRemoved: () => boolean; onConverted?: (jpeg: File) => void },
+  steps: {
+    prepare: (file: File) => Promise<File>;
+    upload: (file: File) => Promise<UploadedPhoto>;
+  } = { prepare: prepareForUpload, upload: uploadPhoto },
+): Promise<SendOutcome> {
+  const prepared = await steps.prepare(file);
+  if (isRemoved()) return { status: "removed" };
+  if (prepared !== file) onConverted?.(prepared);
+  const photo = await steps.upload(prepared);
+  if (isRemoved()) return { status: "removed" };
+  return { status: "ready", photo };
 }

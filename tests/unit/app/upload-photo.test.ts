@@ -1,4 +1,17 @@
-import { uploadPhoto, UPLOAD_FAILED } from "components/composer/upload-photo";
+import { heicTo } from "heic-to/csp";
+import {
+  HEIC_FAILED,
+  PhotoUploadError,
+  prepareForUpload,
+  sendPhoto,
+  uploadPhoto,
+  UPLOAD_FAILED,
+} from "components/composer/upload-photo";
+
+jest.mock("heic-to/csp", () => ({ heicTo: jest.fn() }));
+const convert = heicTo as unknown as jest.Mock;
+
+beforeEach(() => convert.mockReset());
 
 const ID = "33333333-3333-4333-8333-333333333333";
 const ready = {
@@ -109,4 +122,95 @@ test("rede, 5xx ou falha no bucket: a mensagem de tentar de novo", async () => {
 test("um 4xx sem corpo legível cai na mensagem de tentar de novo", async () => {
   const { impl } = fakeFetch([new Response("<html>", { status: 413 })]);
   await expect(uploadPhoto(photo(), impl)).rejects.toThrow(UPLOAD_FAILED);
+});
+
+describe("prepareForUpload", () => {
+  test("a JPEG comes back as the same file, without the converter", async () => {
+    const file = photo();
+    await expect(prepareForUpload(file)).resolves.toBe(file);
+    expect(convert).not.toHaveBeenCalled();
+  });
+
+  test("a HEIC becomes a full JPEG at 0.95, with the .jpg name", async () => {
+    const heic = new File([new Uint8Array([9])], "IMG_0001.HEIC", {
+      type: "",
+    });
+    convert.mockResolvedValue(new Blob([new Uint8Array([1, 2])]));
+
+    const jpeg = await prepareForUpload(heic);
+
+    expect(convert).toHaveBeenCalledWith({
+      blob: heic,
+      type: "image/jpeg",
+      quality: 0.95,
+    });
+    expect(jpeg.name).toBe("IMG_0001.jpg");
+    expect(jpeg.type).toBe("image/jpeg");
+    expect(jpeg.size).toBe(2);
+  });
+
+  test("a HEIC the converter cannot open becomes a message, never an upload", async () => {
+    expect(HEIC_FAILED).toBe(
+      "Não conseguimos abrir essa foto. Tente exportar como JPEG.",
+    );
+    convert.mockRejectedValue(new Error("libheif"));
+    const heic = new File([new Uint8Array([9])], "a.heic", {
+      type: "image/heic",
+    });
+    const attempt = prepareForUpload(heic);
+    await expect(attempt).rejects.toBeInstanceOf(PhotoUploadError);
+    await expect(attempt).rejects.toThrow(HEIC_FAILED);
+  });
+});
+
+describe("sendPhoto", () => {
+  const steps = (removedAt: "never" | "prepared" | "uploaded") => {
+    let removed = false;
+    const upload = jest.fn(async () => {
+      if (removedAt === "uploaded") removed = true;
+      return ready;
+    });
+    const prepare = jest.fn(async (file: File) => {
+      if (removedAt === "prepared") removed = true;
+      return file;
+    });
+    return { upload, prepare, isRemoved: () => removed };
+  };
+
+  test("a photo that arrives is ready", async () => {
+    const { upload, prepare, isRemoved } = steps("never");
+    await expect(
+      sendPhoto(photo(), { isRemoved }, { prepare, upload }),
+    ).resolves.toEqual({ status: "ready", photo: ready });
+  });
+
+  test("a photo taken out while it converted never uploads", async () => {
+    const { upload, prepare, isRemoved } = steps("prepared");
+    await expect(
+      sendPhoto(photo(), { isRemoved }, { prepare, upload }),
+    ).resolves.toEqual({ status: "removed" });
+    expect(upload).not.toHaveBeenCalled();
+  });
+
+  test("a photo taken out while it uploaded is not ready", async () => {
+    // Senão o aviso diria "Foto pronta." de uma foto que sumiu.
+    const { upload, prepare, isRemoved } = steps("uploaded");
+    await expect(
+      sendPhoto(photo(), { isRemoved }, { prepare, upload }),
+    ).resolves.toEqual({ status: "removed" });
+  });
+
+  test("a converted HEIC hands the JPEG over for the thumbnail", async () => {
+    const heic = new File([new Uint8Array([9])], "a.heic", {
+      type: "image/heic",
+    });
+    const jpeg = photo();
+    const onConverted = jest.fn();
+    await sendPhoto(
+      heic,
+      { isRemoved: () => false, onConverted },
+      { prepare: async () => jpeg, upload: async () => ready },
+    );
+    expect(onConverted).toHaveBeenCalledWith(jpeg);
+  });
 });

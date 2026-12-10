@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import {
   useEffect,
   useImperativeHandle,
@@ -14,9 +13,12 @@ import {
 import { MEDIA_PER_MOMENT, mediaPath } from "lib/media";
 import { checkPickedFiles, PICKED_MESSAGES } from "lib/photo-upload";
 import type { MomentMedia } from "models/moment-data";
+import { PhotoThumbs } from "./PhotoThumbs";
 import { sendPhoto, UPLOAD_FAILED } from "./upload-photo";
 import composer from "./composer.module.css";
 import styles from "./photo.module.css";
+
+export { stopPlainEnter } from "./PhotoThumbs";
 
 /** Uma foto no composer: subindo (só a miniatura local) ou pronta (com id). */
 export type ComposerPhoto = {
@@ -51,21 +53,6 @@ export function mediaFieldValue(photos: ComposerPhoto[]): string {
       photo.status === "ready" ? [{ id: photo.id, alt: photo.alt.trim() }] : [],
     ),
   );
-}
-
-/**
- * Enter na descrição não envia o momento (o envio implícito do formulário);
- * Ctrl ou Cmd + Enter continua guardando.
- */
-export function stopPlainEnter(event: {
-  key: string;
-  metaKey: boolean;
-  ctrlKey: boolean;
-  preventDefault: () => void;
-}) {
-  if (event.key === "Enter" && !event.metaKey && !event.ctrlKey) {
-    event.preventDefault();
-  }
 }
 
 let nextKey = 0;
@@ -240,66 +227,12 @@ export function PhotoPicker({
       />
       <input type="hidden" name="media" value={mediaFieldValue(photos)} />
 
-      {photos.length > 0 && (
-        <ul className={styles.list} aria-label="Fotos do momento">
-          {photos.map((photo, index) => {
-            const n = index + 1;
-            return (
-              <li key={photo.key} className={styles.item}>
-                <span
-                  className={styles.thumb}
-                  data-status={photo.status}
-                  style={
-                    photo.status === "ready"
-                      ? { aspectRatio: `${photo.width} / ${photo.height}` }
-                      : undefined
-                  }
-                >
-                  {photo.preview && (
-                    <Image
-                      className={styles.image}
-                      src={photo.preview}
-                      alt=""
-                      width={photo.status === "ready" ? photo.width : 0}
-                      height={photo.status === "ready" ? photo.height : 0}
-                      unoptimized
-                    />
-                  )}
-                </span>
-                {photo.status === "ready" ? (
-                  <input
-                    className={styles.alt}
-                    type="text"
-                    aria-label={`Descrição da foto ${n}`}
-                    placeholder="Descrição da foto"
-                    maxLength={500}
-                    value={photo.alt}
-                    onKeyDown={stopPlainEnter}
-                    onChange={(event) => {
-                      const alt = event.target.value;
-                      update(photo.key, (item) => ({ ...item, alt }));
-                    }}
-                  />
-                ) : (
-                  <span className={styles.sending}>Enviando</span>
-                )}
-                <button
-                  ref={(node) => {
-                    if (node) removeButtons.current.set(photo.key, node);
-                    else removeButtons.current.delete(photo.key);
-                  }}
-                  className={styles.remove}
-                  type="button"
-                  aria-label={`Tirar a foto ${n}`}
-                  onClick={() => remove(index)}
-                >
-                  Tirar
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+      <PhotoThumbs
+        photos={photos}
+        removeButtons={removeButtons}
+        onAltChange={(key, alt) => update(key, (item) => ({ ...item, alt }))}
+        onRemove={remove}
+      />
 
       <p className={composer.srOnly} aria-live="polite">
         {announce}

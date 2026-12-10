@@ -2,12 +2,14 @@ import { CaretRightIcon } from "@phosphor-icons/react/ssr";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
+import { DiaryStyleForm } from "components/profile/DiaryStyleForm";
 import { Avatar } from "components/profile/Avatar";
 import { ProfileForm } from "components/profile/ProfileForm";
 import { SignOutButton } from "components/profile/SignOutButton";
 import { ThemePicker } from "components/profile/ThemePicker";
 import styles from "components/profile/profile.module.css";
 import { parseTheme, THEME_COOKIE } from "lib/theme";
+import { findDiaryStyle } from "models/diary-style";
 import { findProfile } from "models/profile";
 import { requireConsentedViewer } from "models/session";
 
@@ -16,6 +18,7 @@ export const metadata: Metadata = { title: "Eu · Quintal" };
 export default async function ProfilePage() {
   const viewer = await requireConsentedViewer();
   const profile = await findProfile(viewer);
+  const style = await findDiaryStyle(viewer, viewer.id);
   const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
 
   return (
@@ -37,6 +40,15 @@ export default async function ProfilePage() {
         </h2>
         <div className={styles.card}>
           <ProfileForm profile={profile} />
+        </div>
+      </section>
+
+      <section className={styles.section} aria-labelledby="seu-diario">
+        <h2 className={styles.sectionTitle} id="seu-diario">
+          Seu diário
+        </h2>
+        <div className={styles.card}>
+          <DiaryStyleForm estilo={style} />
         </div>
       </section>
 

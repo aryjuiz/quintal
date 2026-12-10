@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { ValidationError } from "infra/errors";
 import { parseTheme, THEME_COOKIE } from "lib/theme";
+import { updateDiaryStyle } from "models/diary-style";
 import { updateProfile, type ProfileInput } from "models/profile";
 import { requireConsentedViewer } from "models/session";
 
@@ -32,6 +33,29 @@ export async function updateProfileAction(
   } catch (error) {
     if (!(error instanceof ValidationError)) throw error;
     return { ok: false, message: error.message, values };
+  }
+  revalidatePath("/", "layout");
+  return { ok: true, saved: true };
+}
+
+export type DiaryStyleState =
+  { ok: true; saved?: boolean } | { ok: false; message: string };
+
+/** Cor, capa e letra do diário; o que não está nas listas volta como erro. */
+export async function updateDiaryStyleAction(
+  _previous: DiaryStyleState,
+  formData: FormData,
+): Promise<DiaryStyleState> {
+  const viewer = await requireConsentedViewer();
+  try {
+    await updateDiaryStyle(viewer, {
+      cor: text(formData, "cor"),
+      capa: text(formData, "capa"),
+      letra: text(formData, "letra"),
+    });
+  } catch (error) {
+    if (!(error instanceof ValidationError)) throw error;
+    return { ok: false, message: error.message };
   }
   revalidatePath("/", "layout");
   return { ok: true, saved: true };

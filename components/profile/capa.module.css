@@ -1,0 +1,90 @@
+/*
+ * Os padrões das capas do caderno (lisa, pauta, quadriculado, pontilhado),
+ * num lugar só: a miniatura do formulário em /eu e a capa grande do perfil
+ * importam daqui. A base (--risco e o fundo suave) vem junto.
+ */
+
+.capa,
+.capaMini {
+  --risco: color-mix(in srgb, var(--cafe) 26%, transparent);
+
+  background-color: color-mix(in srgb, var(--cafe) 9%, var(--folha));
+}
+
+/* Lisa: pano de encadernação na cor do diário */
+.capa[data-capa="lisa"],
+.capaMini[data-capa="lisa"] {
+  /* No escuro, o pano fica fundo: a tinta clara do modo escuro viraria um bege aceso */
+  background-color: light-dark(
+    var(--cafe),
+    color-mix(in oklab, var(--cafe) 38%, var(--folha))
+  );
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgb(255 255 255 / 0.05) 0 1px,
+      transparent 1px 3px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgb(0 0 0 / 0.06) 0 1px,
+      transparent 1px 4px
+    ),
+    linear-gradient(160deg, rgb(255 255 255 / 0.1), transparent 55%);
+}
+
+.capa[data-capa="pauta"],
+.capaMini[data-capa="pauta"] {
+  background-image:
+    linear-gradient(
+      90deg,
+      transparent calc(var(--margem-x) - 1px),
+      color-mix(in srgb, var(--cafe) 55%, transparent)
+        calc(var(--margem-x) - 1px) var(--margem-x),
+      transparent var(--margem-x)
+    ),
+    repeating-linear-gradient(
+      180deg,
+      transparent 0 25px,
+      var(--risco) 25px 26px
+    );
+}
+
+.capaMini[data-capa="pauta"] {
+  background-image:
+    linear-gradient(
+      90deg,
+      transparent 11px,
+      color-mix(in srgb, var(--cafe) 55%, transparent) 11px 12px,
+      transparent 12px
+    ),
+    repeating-linear-gradient(180deg, transparent 0 7px, var(--risco) 7px 8px);
+}
+
+.capa[data-capa="quadriculado"],
+.capaMini[data-capa="quadriculado"] {
+  background-image:
+    repeating-linear-gradient(90deg, var(--risco) 0 1px, transparent 1px 18px),
+    repeating-linear-gradient(180deg, var(--risco) 0 1px, transparent 1px 18px);
+}
+
+.capaMini[data-capa="quadriculado"] {
+  background-size: 6px 6px;
+  background-image:
+    linear-gradient(90deg, var(--risco) 1px, transparent 1px),
+    linear-gradient(180deg, var(--risco) 1px, transparent 1px);
+}
+
+.capa[data-capa="pontilhado"],
+.capaMini[data-capa="pontilhado"] {
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--cafe) 48%, transparent) 1.2px,
+    transparent 1.6px
+  );
+  background-size: 16px 16px;
+}
+
+.capaMini[data-capa="pontilhado"] {
+  background-size: 6px 6px;
+}

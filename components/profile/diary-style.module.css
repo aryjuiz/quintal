@@ -1,0 +1,168 @@
+.form {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.frase {
+  margin: 0;
+  color: var(--tinta-2);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.grupo {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.rotulo {
+  padding: 0;
+  color: var(--tinta);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* As opções: o rádio fica escondido, o rótulo inteiro é o alvo */
+.cor input,
+.capaOpcao input,
+.letra input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.opcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cor,
+.capaOpcao {
+  position: relative;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: var(--target-min);
+  padding: 6px 12px 6px 8px;
+  border: 1px solid var(--pauta);
+  border-radius: 6px;
+  color: var(--tinta-2);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.pingo {
+  width: 24px;
+  height: 24px;
+  border-radius: 3px;
+  background: var(--amostra);
+}
+
+.capaOpcao {
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+}
+
+.capaMini {
+  width: 56px;
+  height: 36px;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px var(--pauta);
+}
+
+.capaFoto {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.capaFoto .capaMini {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--pauta) 0 4px,
+    transparent 4px 8px
+  );
+}
+
+.letras {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 8px;
+}
+
+.letra {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  min-height: var(--target-min);
+  padding: 10px 14px;
+  border: 1px solid var(--pauta);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.letraAmostra {
+  color: var(--tinta);
+  font-family: var(--letra), serif;
+  font-size: 19px;
+  line-height: 1.4;
+}
+
+.letraNome {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  color: var(--tinta-2);
+  font-size: 13.5px;
+}
+
+.letraNome strong {
+  color: var(--tinta);
+  font-weight: 600;
+}
+
+.cor:has(input:checked),
+.capaOpcao:has(input:checked),
+.letra:has(input:checked) {
+  border-color: var(--tinta);
+  box-shadow: inset 0 0 0 1px var(--tinta);
+  background: var(--bilhete);
+  color: var(--tinta);
+}
+
+.cor:has(input:focus-visible),
+.capaOpcao:has(input:focus-visible),
+.letra:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.guardar {
+  justify-self: start;
+  min-height: var(--target-min);
+  padding: 0 26px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--tinta);
+  color: var(--papel);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.erro,
+.salvo {
+  margin: 0;
+  color: var(--tinta);
+  font-size: 14px;
+}
+
+.erro {
+  font-weight: 600;
+}

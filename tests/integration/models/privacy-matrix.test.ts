@@ -30,7 +30,7 @@ const TZ = "America/Sao_Paulo";
 
 type Who = "ana" | "bia" | "edu" | "fabio" | "gabi";
 type AnaKey = "privado" | "circulo" | "publico" | "apagado";
-type Label = AnaKey | `bilhete-${Who}`;
+type Label = AnaKey | `bilhete-${Who}` | "circulo-bia";
 
 const PEOPLE: Who[] = ["ana", "bia", "edu", "fabio", "gabi"];
 
@@ -66,7 +66,8 @@ async function write(
     viewers[who],
     {
       kind: "thought",
-      body: key.startsWith("bilhete") ? `Bilhete de ${who}.` : `${key} ${WORD}`,
+      // Só os momentos da Ana levam a palavra da busca.
+      body: who === "ana" ? `${key} ${WORD}` : `${key} de ${who}.`,
       occurredAt: new Date(`${day}T15:00:00Z`),
       audience,
       song: extra.song
@@ -137,15 +138,23 @@ beforeAll(async () => {
   for (const [n, who] of others.entries()) {
     await write(who, `bilhete-${who}`, `2026-12-0${5 + n}`, "quintal", {});
   }
+  // A Bia está no círculo da Ana, mas a Ana não está no da Bia: não lê este.
+  await write("bia", "circulo-bia", "2026-12-09", "circle", {});
 
   await removeMember(ana, edu.id); // Edu sai depois de os momentos existirem.
   await orchestrator.addToCircle(ana, gabi); // Gabi entra depois.
   await orchestrator.addToCircle(bia, viewers.caio);
 });
 
-/** O que a própria pessoa escreveu: na Ana, os três vivos; nos outros, o bilhete. */
-const own = (who: Who): Label[] =>
-  who === "ana" ? READS.ana : [`bilhete-${who}`];
+/** O que cada pessoa escreveu e não apagou. */
+const WROTE: Record<Who, Label[]> = {
+  ana: READS.ana,
+  bia: ["bilhete-bia", "circulo-bia"],
+  edu: ["bilhete-edu"],
+  fabio: ["bilhete-fabio"],
+  gabi: ["bilhete-gabi"],
+};
+const own = (who: Who): Label[] => WROTE[who];
 
 async function exportedIds(viewer: Viewer): Promise<string[]> {
   const files = unzipSync((await buildExport(viewer, NOW)).bytes);
@@ -250,6 +259,19 @@ test.each(CELLS)("%s through %s", async (who, _name, path) => {
   expect(sorted(await path.run(viewers[who]))).toEqual(
     sorted(path.expected(who)),
   );
+});
+
+test("reading is asymmetric: being in Ana's circle gives Ana nothing of Bia's", async () => {
+  const { ana, bia, caio } = viewers;
+  const id = idOf["circulo-bia"];
+  await expect(findMomentForViewer(ana, id)).rejects.toBeInstanceOf(
+    NotFoundError,
+  );
+  // A Ana vê a página da Bia só pelo bilhete público; o do círculo não entra.
+  const page = await listAuthorDiary(ana, bia.id, {});
+  expect(page.items.map((m) => label(m.id))).toEqual(["bilhete-bia"]);
+  // Quem está no círculo da Bia lê: o momento é mesmo do círculo.
+  await expect(findMomentForViewer(caio, id)).resolves.toMatchObject({ id });
 });
 
 test("deleted moments vanish for every reader", async () => {

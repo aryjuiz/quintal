@@ -15,9 +15,10 @@ const MAX_LIMIT = 100;
 
 /**
  * Busca nos momentos que quem olha pode ler pelo predicado único de
- * visibilidade: os seus, os do círculo em que está e os públicos. Sem acento e com radical em português. O termo vai como
- * parâmetro e nunca é registrado em log; `websearch_to_tsquery` aceita
- * qualquer texto sem lançar erro de sintaxe.
+ * visibilidade: os seus, os do círculo em que está e os públicos. Sem acento
+ * e com radical em português. O termo vai como parâmetro e nunca é
+ * registrado em log; `websearch_to_tsquery` aceita qualquer texto sem lançar
+ * erro de sintaxe.
  */
 export async function searchMoments(
   viewer: Viewer,

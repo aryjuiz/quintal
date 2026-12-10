@@ -151,9 +151,10 @@ export async function listAuthorDiary(
 
 /**
  * Os dias locais (AAAA-MM-DD, no fuso `tz`) com momentos que quem olha
- * escreveu e não apagou, entre `from` (inclusive) e `to` (exclusive). Só entram as precisões de
- * minuto e de dia: um momento "de um mês" não marca um dia no calendário.
- * O dia é calculado com `dayKey`, o mesmo das telas, e o fuso nunca entra no SQL.
+ * escreveu e não apagou, entre `from` (inclusive) e `to` (exclusive). Só
+ * entram as precisões de minuto e de dia: um momento "de um mês" não marca
+ * um dia no calendário. O dia é calculado com `dayKey`, o mesmo das telas, e
+ * o fuso nunca entra no SQL.
  */
 export async function listMomentDays(
   viewer: Viewer,

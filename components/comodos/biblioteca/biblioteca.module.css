@@ -35,15 +35,27 @@
   perspective: 900px;
 }
 
-.slot::after {
+.slot::after,
+.objeto::after {
   content: "";
   position: absolute;
   right: -15px;
   bottom: -6px;
   left: -15px;
   height: 6px;
-  background: var(--tinta);
-  opacity: 0.85;
+  background: var(--tabua, var(--tinta));
+  box-shadow: var(--tabua-brilho, none);
+  opacity: var(--tabua-opacidade, 0.85);
+}
+
+/* Um objeto entre os livros: decorativo, apoiado na mesma tábua */
+.objeto {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 0;
+  aspect-ratio: 2 / 3;
 }
 
 .book {
@@ -108,7 +120,8 @@
     gap: 26px 16px;
   }
 
-  .slot::after {
+  .slot::after,
+  .objeto::after {
     right: -8px;
     left: -8px;
   }

@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
-import { useState } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import { agrupar } from "../agrupar";
 import { Capa } from "../Capa";
 import { CapaTipografica } from "../CapaTipografica";
@@ -55,7 +55,14 @@ function Livro({
  * A Biblioteca: livros de pé em prateleiras (Lidos, Lendo, Quero ler, quando
  * houver), com a lombada à esquerda. Tocar abre a ficha, e a capa vai junto.
  */
-export function Biblioteca({ books }: { books: ShelfObject[] }) {
+export function Biblioteca({
+  books,
+  entre,
+}: {
+  books: ShelfObject[];
+  /** O que fica de pé depois do livro n da prateleira (abajur, planta). */
+  entre?: (n: number, prateleira: number, total: number) => ReactNode;
+}) {
   const [open, setOpen] = useState<ShelfObject | null>(null);
 
   return (
@@ -75,14 +82,23 @@ export function Biblioteca({ books }: { books: ShelfObject[] }) {
               </h2>
             ) : null}
             <ol className={styles.shelf} data-shelf="prateleira">
-              {list.map((book, n) => (
-                <Livro
-                  key={book.id}
-                  book={book}
-                  priority={index === 0 && n < 5}
-                  onOpen={setOpen}
-                />
-              ))}
+              {list.map((book, n) => {
+                const objeto = entre?.(n, index, list.length);
+                return (
+                  <Fragment key={book.id}>
+                    <Livro
+                      book={book}
+                      priority={index === 0 && n < 5}
+                      onOpen={setOpen}
+                    />
+                    {objeto ? (
+                      <li className={styles.objeto} aria-hidden="true">
+                        {objeto}
+                      </li>
+                    ) : null}
+                  </Fragment>
+                );
+              })}
             </ol>
           </section>
         );

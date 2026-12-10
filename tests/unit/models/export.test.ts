@@ -4,6 +4,7 @@ import type { Moment } from "models/moment-data";
 const base: Moment = {
   id: "6f1c1f9e-0000-4000-8000-000000000000",
   authorId: "u1",
+  author: { id: "u1", name: "Ana", username: "ana" },
   kind: "thought",
   body: "---\nfoo: bar\n<script>x</script>",
   occurredAt: new Date("2026-12-03T10:12:00Z"),

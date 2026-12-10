@@ -1,5 +1,5 @@
 import retry from "async-retry";
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import database, { getDatabaseConfig } from "infra/database";
 import { runPendingMigrations } from "infra/migrator";
 import { normalizeEmail } from "models/access";
@@ -89,15 +89,18 @@ function extractMagicLink(text: string): string {
 async function createUser(input: {
   email: string;
   name?: string;
+  username?: string;
 }): Promise<Viewer> {
   const result = await database.query({
-    text: `INSERT INTO users (id, email, name, role)
-           VALUES ($1, $2, $3, 'member')
+    text: `INSERT INTO users (id, email, name, role, username)
+           VALUES ($1, $2, $3, 'member', $4)
            RETURNING id, email, name, role`,
     values: [
       randomUUID(),
       normalizeEmail(input.email),
       input.name ?? "Pessoa de teste",
+      // Sem @ pedido, um único e válido: o portão do @ não atrapalha os testes.
+      input.username ?? `u_${randomBytes(6).toString("hex")}`,
     ],
   });
   return result.rows[0] as Viewer;
@@ -182,6 +185,29 @@ async function grantAllConsents(userId: string): Promise<void> {
   await grantConsents(userId, [...REQUIRED_CONSENTS]);
 }
 
+/** Só para testes: dá um @ válido e único a quem entrou sem escolher. */
+async function giveUsername(userId: string): Promise<void> {
+  await database.query({
+    text: "UPDATE users SET username = $2 WHERE id = $1",
+    values: [userId, `u_${randomBytes(6).toString("hex")}`],
+  });
+}
+
+/** Só para testes: `member` entra no círculo de `owner`, sem as regras do modelo. */
+async function addToCircle(owner: Viewer, member: Viewer): Promise<void> {
+  await database.query({
+    text: `INSERT INTO circles (owner_id) VALUES ($1)
+           ON CONFLICT (owner_id) DO NOTHING`,
+    values: [owner.id],
+  });
+  await database.query({
+    text: `INSERT INTO circle_members (circle_id, user_id)
+           SELECT id, $2 FROM circles WHERE owner_id = $1
+           ON CONFLICT DO NOTHING`,
+    values: [owner.id, member.id],
+  });
+}
+
 const orchestrator = {
   waitForAllServices,
   deleteAllEmails,
@@ -193,7 +219,9 @@ const orchestrator = {
   createUser,
   signInAs,
   grantAllConsents,
+  giveUsername,
   createPasskey,
+  addToCircle,
 };
 
 export default orchestrator;

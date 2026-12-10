@@ -7,6 +7,7 @@ import { NewInvite } from "components/account/NewInvite";
 import { NewPasskeyForm } from "components/account/NewPasskeyForm";
 import { PasskeyList } from "components/account/PasskeyList";
 import { PasswordForm } from "components/account/PasswordForm";
+import { UsernameForm } from "components/onboarding/UsernameForm";
 import styles from "components/profile/profile.module.css";
 import { DEFAULT_TZ } from "lib/dates";
 import { getPendingDeletion } from "models/account-deletion";
@@ -14,6 +15,7 @@ import { canInvite, listInvites } from "models/invite";
 import { listPasskeys } from "models/passkey";
 import { hasPassword } from "models/password";
 import { requireViewer } from "models/session";
+import { findUsername } from "models/username";
 
 const formatDay = (date: Date) =>
   new Intl.DateTimeFormat("pt-BR", {
@@ -38,12 +40,14 @@ export const metadata: Metadata = {
 export default async function AccountPage() {
   const viewer = await requireViewer();
   const inviting = canInvite(viewer);
-  const [pending, passkeys, withPassword, invites] = await Promise.all([
-    getPendingDeletion(viewer.id),
-    listPasskeys(viewer),
-    hasPassword(viewer),
-    inviting ? listInvites(viewer) : null,
-  ]);
+  const [pending, passkeys, withPassword, invites, username] =
+    await Promise.all([
+      getPendingDeletion(viewer.id),
+      listPasskeys(viewer),
+      hasPassword(viewer),
+      inviting ? listInvites(viewer) : null,
+      findUsername(viewer),
+    ]);
   return (
     <main className={styles.page}>
       <Link href="/eu" className={styles.back}>
@@ -51,6 +55,20 @@ export default async function AccountPage() {
         Voltar
       </Link>
       <h1 className={styles.name}>Sua conta</h1>
+
+      <section className={styles.section} aria-labelledby="usuario">
+        <h2 className={styles.sectionTitle} id="usuario">
+          Nome de usuário
+        </h2>
+        <div className={styles.card}>
+          <UsernameForm
+            action="change"
+            submitLabel="Guardar"
+            hint="Como as pessoas te encontram, com um @ na frente. Ao trocar, o nome antigo fica livre para outra pessoa."
+            current={username ?? ""}
+          />
+        </div>
+      </section>
 
       <section className={styles.section} aria-labelledby="passkeys">
         <h2 className={styles.sectionTitle} id="passkeys">

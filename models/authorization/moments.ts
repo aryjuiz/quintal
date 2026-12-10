@@ -1,16 +1,22 @@
 /**
  * O único lugar que decide quem vê e quem mexe num momento.
  *
- * - `visibleMomentSql`: quem pode LER. Na M1, só o autor e só o que não foi
- *   apagado. A M3 acrescenta aqui as concessões (círculo, pessoas, comunidade,
- *   link secreto), e só aqui.
+ * - `visibleMomentSql`: quem pode LER. O autor; quem está no círculo do autor,
+ *   quando o momento tem a concessão 'circle'; e todo mundo com conta, quando
+ *   tem a concessão 'quintal'. Nunca o que foi apagado. A concessão de círculo
+ *   só vale para o círculo do próprio autor: uma linha apontando para o círculo
+ *   de outra pessoa não abre nada.
+ * - `ownMomentSql`: o que é SÓ SEU, para as páginas que são suas (diário,
+ *   calendário, exportação, estantes). Sempre junto de `visibleMomentSql`, que
+ *   tira os apagados; concessões de leitura nunca trazem momentos dos outros.
  * - `authoredMomentSql`: quem pode ESCREVER (editar, apagar, restaurar). Só o
  *   autor, apagado ou não; cada escrita junta `deleted_at IS NULL` quando
  *   precisa. Concessões de leitura nunca dão escrita.
  *
- * Os dois devolvem um trecho de SQL para o WHERE. O `alias` e o parâmetro
+ * Os três devolvem um trecho de SQL para o WHERE. O `alias` e o parâmetro
  * (`$n`, com o `viewer.id` no valor) são conferidos para que nada de fora
- * entre no texto da consulta.
+ * entre no texto da consulta. As subconsultas usam aliases com algarismo
+ * (`g0`, `c0`, `cm0`), que um alias válido nunca tem: nada é sombreado.
  */
 
 const ALIAS = /^[a-z_]+$/;
@@ -23,7 +29,24 @@ function check(alias: string, viewerParam: string): void {
 
 export function visibleMomentSql(alias: string, viewerParam: string): string {
   check(alias, viewerParam);
-  return `(${alias}.deleted_at IS NULL AND ${alias}.author_id = ${viewerParam})`;
+  const m = alias;
+  const v = viewerParam;
+  return `(${m}.deleted_at IS NULL AND (
+    ${m}.author_id = ${v}
+    OR EXISTS (
+      SELECT 1 FROM moment_grants g0
+       WHERE g0.moment_id = ${m}.id
+         AND (g0.target = 'quintal'
+              OR EXISTS (SELECT 1 FROM circles c0
+                           JOIN circle_members cm0 ON cm0.circle_id = c0.id
+                          WHERE c0.id = g0.circle_id
+                            AND c0.owner_id = ${m}.author_id
+                            AND cm0.user_id = ${v})))))`;
+}
+
+export function ownMomentSql(alias: string, viewerParam: string): string {
+  check(alias, viewerParam);
+  return `(${alias}.author_id = ${viewerParam})`;
 }
 
 export function authoredMomentSql(alias: string, viewerParam: string): string {

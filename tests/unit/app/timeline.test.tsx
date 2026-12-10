@@ -12,6 +12,11 @@ function moment(id: string, occurredAt: string): Moment {
   return {
     id,
     authorId: "22222222-2222-4222-8222-222222222222",
+    author: {
+      id: "22222222-2222-4222-8222-222222222222",
+      name: "Ana",
+      username: "ana",
+    },
     kind: "thought",
     body: `Texto ${id}`,
     occurredAt: new Date(occurredAt),

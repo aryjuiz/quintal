@@ -59,9 +59,17 @@ export type MomentMedia = {
   alt: string | null;
 };
 
+/** Quem escreveu: só o nome e o @, para quem lê ver de quem é. */
+export type MomentAuthor = {
+  id: string;
+  name: string;
+  username: string | null;
+};
+
 export type Moment = {
   id: string;
   authorId: string;
+  author: MomentAuthor;
   kind: MomentKind;
   body: string;
   occurredAt: Date;
@@ -84,6 +92,8 @@ export type MomentInput = {
   taste?: TasteInput | null;
   /** Ausente mantém as fotos; `[]` tira todas. */
   media?: { id: string; alt?: string | null }[];
+  /** Quem lê: "private", "circle" ou "quintal". Conferido em `parseAudience`. */
+  audience?: unknown;
 };
 
 export const BODY_MAX = 10000;
@@ -113,7 +123,7 @@ export function checkTimeZone(tz: string): void {
 export function validateMomentInput(
   input: MomentInput,
   now: Date,
-): Required<Omit<MomentInput, "taste" | "media">> {
+): Required<Omit<MomentInput, "taste" | "media" | "audience">> {
   const body = typeof input.body === "string" ? input.body.trim() : "";
   if (body === "") throw invalid("Escreva alguma coisa antes de guardar.");
   if (Array.from(body).length > BODY_MAX) {
@@ -171,6 +181,8 @@ export const MEDIA_SUBQUERY = `COALESCE((SELECT json_agg(json_build_object(
 export const COLUMNS = `m.id, m.author_id, m.kind, m.body, m.occurred_at,
   m.occurred_tz, m.occurred_precision, m.context_song, m.created_at,
   m.updated_at, m.taste_status, m.rating,
+  (SELECT u.name FROM users u WHERE u.id = m.author_id) AS author_name,
+  (SELECT u.username FROM users u WHERE u.id = m.author_id) AS author_username,
   (SELECT ${TASTE_ITEM_JSON("t")} FROM taste_items t
     WHERE t.id = m.taste_item_id) AS taste_item,
   ${MEDIA_SUBQUERY} AS media`;
@@ -178,6 +190,8 @@ export const COLUMNS = `m.id, m.author_id, m.kind, m.body, m.occurred_at,
 export type MomentRow = {
   id: string;
   author_id: string;
+  author_name: string;
+  author_username: string | null;
   kind: MomentKind;
   body: string;
   occurred_at: Date;
@@ -196,6 +210,11 @@ export function toMoment(row: MomentRow): Moment {
   return {
     id: row.id,
     authorId: row.author_id,
+    author: {
+      id: row.author_id,
+      name: row.author_name,
+      username: row.author_username,
+    },
     kind: row.kind,
     body: row.body,
     occurredAt: row.occurred_at,

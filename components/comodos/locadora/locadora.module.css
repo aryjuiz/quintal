@@ -39,14 +39,32 @@
 }
 
 /* Cada fita traz o seu pedaço de tábua: juntos, formam a prateleira. */
-.slot::before {
+.slot::before,
+.objeto::before {
   content: "";
   position: absolute;
   top: calc((100% - var(--caption-h)) - 1px);
   right: -11px;
   left: -11px;
   height: 5px;
-  background: var(--margem);
+  background: var(--tabua, var(--margem));
+  box-shadow: var(--tabua-brilho, none);
+}
+
+/* Um objeto entre as fitas: decorativo, apoiado na mesma tábua */
+.objeto {
+  --caption-h: 52px;
+
+  position: relative;
+  min-width: 0;
+  padding-bottom: var(--caption-h);
+}
+
+.objetoPe {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  aspect-ratio: 2 / 3;
 }
 
 .lift {
@@ -232,12 +250,14 @@
     gap: var(--space-4) 14px;
   }
 
-  .slot::before {
+  .slot::before,
+  .objeto::before {
     right: -7px;
     left: -7px;
   }
 
-  .slot {
+  .slot,
+  .objeto {
     --caption-h: 48px;
   }
 

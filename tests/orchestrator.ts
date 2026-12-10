@@ -1,5 +1,5 @@
 import retry from "async-retry";
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import database, { getDatabaseConfig } from "infra/database";
 import { runPendingMigrations } from "infra/migrator";
 import { normalizeEmail } from "models/access";
@@ -89,15 +89,18 @@ function extractMagicLink(text: string): string {
 async function createUser(input: {
   email: string;
   name?: string;
+  username?: string;
 }): Promise<Viewer> {
   const result = await database.query({
-    text: `INSERT INTO users (id, email, name, role)
-           VALUES ($1, $2, $3, 'member')
+    text: `INSERT INTO users (id, email, name, role, username)
+           VALUES ($1, $2, $3, 'member', $4)
            RETURNING id, email, name, role`,
     values: [
       randomUUID(),
       normalizeEmail(input.email),
       input.name ?? "Pessoa de teste",
+      // Sem @ pedido, um único e válido: o portão do @ não atrapalha os testes.
+      input.username ?? `u_${randomBytes(6).toString("hex")}`,
     ],
   });
   return result.rows[0] as Viewer;
@@ -182,6 +185,14 @@ async function grantAllConsents(userId: string): Promise<void> {
   await grantConsents(userId, [...REQUIRED_CONSENTS]);
 }
 
+/** Só para testes: dá um @ válido e único a quem entrou sem escolher. */
+async function giveUsername(userId: string): Promise<void> {
+  await database.query({
+    text: "UPDATE users SET username = $2 WHERE id = $1",
+    values: [userId, `u_${randomBytes(6).toString("hex")}`],
+  });
+}
+
 const orchestrator = {
   waitForAllServices,
   deleteAllEmails,
@@ -193,6 +204,7 @@ const orchestrator = {
   createUser,
   signInAs,
   grantAllConsents,
+  giveUsername,
   createPasskey,
 };
 

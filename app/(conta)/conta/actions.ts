@@ -7,7 +7,9 @@ import {
   isDeletionConfirmed,
   requestDeletion,
 } from "models/account-deletion";
+import { ValidationError } from "infra/errors";
 import { requireViewer } from "models/session";
+import { setUsername } from "models/username";
 
 export type DeletionState = { ok: true } | { ok: false; message: string };
 
@@ -33,4 +35,30 @@ export async function cancelDeletionAction(): Promise<void> {
   const viewer = await requireViewer();
   await cancelDeletion(viewer);
   revalidatePath("/", "layout");
+}
+
+export type UsernameChangeState = {
+  ok: boolean;
+  message?: string;
+  username?: string;
+};
+
+/** Troca o @. Basta a sessão: é dado da própria conta, como a exclusão. */
+export async function changeUsernameAction(
+  _previous: UsernameChangeState,
+  formData: FormData,
+): Promise<UsernameChangeState> {
+  const viewer = await requireViewer();
+  const raw = formData.get("username");
+  const input = typeof raw === "string" ? raw : "";
+  try {
+    const username = await setUsername(viewer, input);
+    revalidatePath("/conta");
+    return { ok: true, message: "Nome de usuário guardado.", username };
+  } catch (error) {
+    if (error instanceof ValidationError) {
+      return { ok: false, message: error.message, username: input };
+    }
+    throw error;
+  }
 }

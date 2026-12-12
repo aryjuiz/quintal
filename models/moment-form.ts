@@ -66,8 +66,28 @@ function tasteFromForm(formData: FormData): TasteInput | null | undefined {
 }
 
 /**
+ * O campo oculto `media` (JSON `[{ id, alt }]`): ausente mantém, vazio ou
+ * `[]` tira todas. Cada item é conferido no model (parseMediaInput).
+ */
+function mediaFromForm(formData: FormData): MomentInput["media"] {
+  const value = formData.get("media");
+  if (value === null) return undefined;
+  const invalid = () => new ValidationError({ message: "Foto inválida." });
+  if (typeof value !== "string") throw invalid();
+  if (value === "") return [];
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(value);
+  } catch {
+    throw invalid();
+  }
+  if (!Array.isArray(parsed)) throw invalid();
+  return parsed;
+}
+
+/**
  * Lê `body`, `kind`, `occurred_local`, `occurred_precision`, `occurred_tz`,
- * `song` e `taste`. Data vazia fica de fora (o model usa agora); data
+ * `song`, `taste` e `media`. Data vazia fica de fora (o model usa agora); data
  * impossível, tipo ou precisão desconhecidos viram ValidationError. O fuso vem
  * do aparelho, não da pessoa: um que o servidor não conhece vira São Paulo em
  * vez de travar o momento.
@@ -95,6 +115,8 @@ export function momentInputFromForm(formData: FormData): MomentInput {
   if (song !== undefined) input.song = song;
   const taste = tasteFromForm(formData);
   if (taste !== undefined) input.taste = taste;
+  const media = mediaFromForm(formData);
+  if (media !== undefined) input.media = media;
 
   const local = field(formData, "occurred_local");
   if (local !== "") {

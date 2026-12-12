@@ -166,6 +166,19 @@ a.destination:focus-visible {
   grid-template-columns: 1.6fr 1fr;
 }
 
+/* Uma foto só, com o tamanho conhecido: a proporção verdadeira, até 360 px de
+   altura (300 px no celular) */
+.single {
+  --altura: 360px;
+  grid-template-columns: 1fr;
+  grid-template-rows: auto;
+  width: min(100%, calc(var(--altura) * var(--ratio)));
+}
+
+.single .photo {
+  aspect-ratio: var(--ratio);
+}
+
 .photo {
   position: relative;
   overflow: hidden;
@@ -210,5 +223,10 @@ a.destination:focus-visible {
 
   .photos {
     grid-template-rows: 132px;
+  }
+
+  .single {
+    --altura: 300px;
+    grid-template-rows: auto;
   }
 }

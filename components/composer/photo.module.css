@@ -1,0 +1,136 @@
+/* As fotos escolhidas no composer: miniatura na proporção verdadeira, a
+   descrição ao lado e o Tirar. Uma por linha, na ordem da escolha. */
+
+.picker {
+  display: grid;
+  gap: var(--space-2);
+  container-type: inline-size;
+}
+
+/* Sem foto nem erro, não ocupa linha no formulário (o aviso ao leitor de tela
+   continua lá: display: contents não tira ninguém da árvore) */
+.picker:not(:has(li, [role="alert"])) {
+  display: contents;
+}
+
+/* Uma grade só para a lista: as descrições alinham pela foto mais larga */
+.list {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 10px 12px;
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+
+.item > :first-child {
+  justify-self: start;
+}
+
+/* A foto, com os cantos de objeto; enquanto sobe, fica mais clara */
+.thumb {
+  display: block;
+  min-width: 54px;
+  max-width: 128px;
+  height: 72px;
+  overflow: hidden;
+  border-radius: var(--raio-objeto);
+  background: var(--pauta);
+}
+
+.thumb[data-status="uploading"] {
+  opacity: 0.55;
+}
+
+.image {
+  display: block;
+  width: auto;
+  max-width: 128px;
+  height: 100%;
+  object-fit: cover;
+}
+
+.alt {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--target-min);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--pauta);
+  border-radius: var(--radius-sm);
+  background: var(--folha);
+  color: var(--tinta);
+  font: inherit;
+  font-size: var(--text-sm);
+}
+
+.alt::placeholder {
+  color: var(--tinta-3);
+}
+
+.alt:focus-visible {
+  border-color: var(--margem);
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.sending {
+  color: var(--tinta-3);
+  font-size: var(--text-sm);
+}
+
+.remove {
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--tinta-2);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.remove:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .remove:hover {
+    color: var(--tinta);
+    text-decoration-color: currentColor;
+  }
+}
+
+/* Coluna estreita (celular): a descrição desce para baixo da foto */
+@container (max-width: 440px) {
+  .list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .item {
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: 6px;
+  }
+
+  .alt,
+  .sending {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .remove {
+    justify-self: end;
+  }
+}

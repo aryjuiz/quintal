@@ -6,14 +6,18 @@
  * - Estilos com 'unsafe-inline' e sem nonce: o `motion` escreve `style`
  *   inline, e um nonce em style-src faria o navegador ignorar o
  *   'unsafe-inline'.
- * - Imagens só do próprio Quintal: capas e fotos passam pelo `/_next/image`,
+ * - Imagens do próprio Quintal: capas e pôsteres passam pelo `/_next/image`,
  *   então nenhuma CDN (mzstatic, dzcdn, Open Library, Wikimedia) entra aqui.
+ *   A exceção é o bucket de fotos (`storageOrigin`): a foto privada chega por
+ *   um 302 para a URL assinada e sobe por um PUT direto, então a origem dele
+ *   entra em img-src e connect-src. Sem ela (driver local), nada muda.
  * - Fontes do `next/font`, servidas pelo próprio Quintal.
  */
 export function buildContentSecurityPolicy(
   nonce: string,
-  options: { isDev: boolean },
+  options: { isDev: boolean; storageOrigin?: string | null },
 ): string {
+  const storage = options.storageOrigin ? [options.storageOrigin] : [];
   const scriptSrc = [
     "'self'",
     `'nonce-${nonce}'`,
@@ -26,9 +30,9 @@ export function buildContentSecurityPolicy(
     "default-src 'self'",
     `script-src ${scriptSrc}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' blob: data:",
+    ["img-src 'self' blob: data:", ...storage].join(" "),
     "font-src 'self'",
-    "connect-src 'self'",
+    ["connect-src 'self'", ...storage].join(" "),
     "frame-ancestors 'none'",
     "base-uri 'none'",
     "form-action 'self'",

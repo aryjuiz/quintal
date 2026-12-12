@@ -53,7 +53,10 @@ export function ComposerTools({
             type="button"
             aria-label={label}
             title={label}
-            aria-expanded={onChoose ? expanded === comodo : undefined}
+            // Fotos abre o seletor do sistema, não um painel.
+            aria-expanded={
+              onChoose && comodo !== "foto" ? expanded === comodo : undefined
+            }
             onClick={() => onChoose?.(comodo)}
           >
             <Icon size={22} aria-hidden />

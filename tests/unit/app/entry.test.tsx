@@ -20,6 +20,7 @@ const moment: Moment = {
   occurredPrecision: "minute",
   song: null,
   taste: null,
+  media: [],
   createdAt: new Date("2026-12-05T01:14:00.000Z"),
   updatedAt: new Date("2026-12-05T01:14:00.000Z"),
 };
@@ -327,4 +328,70 @@ test("a film goes to the Locadora, with a poster and the Vistos shelf", () => {
   expect(html).toContain("Na Locadora, em Vistos");
   expect(html).toMatch(/<a [^>]*href="\/comodos\/locadora"[^>]*>/);
   expect(html).toContain("--cor:var(--comodo-filme)");
+});
+
+describe("a moment with photos", () => {
+  const withPhotos: Moment = {
+    ...moment,
+    media: [
+      {
+        id: "44444444-4444-4444-8444-444444444444",
+        width: 4000,
+        height: 3000,
+        placeholder: "data:image/webp;base64,UklGRg==",
+        alt: "Mar de ressaca em Itaúna",
+      },
+      {
+        id: "55555555-5555-4555-8555-555555555555",
+        width: 3000,
+        height: 4000,
+        placeholder: "data:image/webp;base64,UklGRh==",
+        alt: null,
+      },
+    ],
+  };
+
+  test("each photo goes by the stable route, with its size and blur", () => {
+    // Na grade (2 ou mais), a sm basta: sem otimizador não há srcset.
+    expect(entryFromMoment(withPhotos).photos).toEqual([
+      {
+        src: "/api/v1/media/44444444-4444-4444-8444-444444444444/sm",
+        alt: "Mar de ressaca em Itaúna",
+        width: 4000,
+        height: 3000,
+        placeholder: "data:image/webp;base64,UklGRg==",
+      },
+      {
+        src: "/api/v1/media/55555555-5555-4555-8555-555555555555/sm",
+        alt: "Foto",
+        width: 3000,
+        height: 4000,
+        placeholder: "data:image/webp;base64,UklGRh==",
+      },
+    ]);
+  });
+
+  test("private photos skip the optimizer and paint the photo margin", () => {
+    // O /_next/image guardaria uma foto privada num cache de todos.
+    const html = renderMoment(withPhotos);
+    expect(html).not.toContain("/_next/image");
+    expect(html).toContain(
+      'src="/api/v1/media/44444444-4444-4444-8444-444444444444/sm"',
+    );
+    expect(html).toContain('alt="Mar de ressaca em Itaúna"');
+    expect(html).toContain('alt="Foto"');
+    expect(html).toContain("data:image/webp;base64,UklGRg==");
+    expect(html).toContain("var(--comodo-foto)");
+  });
+
+  test("a photo alone is shown big, so it takes the md", () => {
+    const one = { ...withPhotos, media: withPhotos.media.slice(1) };
+    expect(entryFromMoment(one).photos?.map((photo) => photo.src)).toEqual([
+      "/api/v1/media/55555555-5555-4555-8555-555555555555/md",
+    ]);
+  });
+
+  test("a moment without photos has no strip", () => {
+    expect(entryFromMoment(moment).photos).toBeUndefined();
+  });
 });

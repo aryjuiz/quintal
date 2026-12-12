@@ -12,6 +12,7 @@ import {
   type MediaPurpose,
   type MediaVariant,
 } from "lib/media";
+export { mediaPath } from "lib/media";
 import { visibleMediaSql } from "models/media/visibility";
 import { UUID } from "models/moment-data";
 import { consumeRateLimit } from "models/rate-limit";
@@ -57,11 +58,6 @@ export function variantKey(
   ext: string = VARIANT_EXT[variant],
 ): string {
   return `media/${ownerId}/${mediaId}/${variant}.${ext}`;
-}
-
-/** Rota estável da imagem; quem lê passa pela checagem de acesso. */
-export function mediaPath(id: string, variant: MediaVariant): string {
-  return `/api/v1/media/${id}/${variant}`;
 }
 
 function invalid(message: string) {

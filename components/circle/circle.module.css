@@ -1,0 +1,114 @@
+/* A página do círculo: uma coluna de caderno, listas separadas por pauta. */
+
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-5);
+}
+
+.title {
+  margin: 0;
+  color: var(--cafe);
+  font-family: var(--font-read);
+  font-size: var(--text-xl);
+  font-style: italic;
+  font-weight: 500;
+}
+
+.section {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.heading {
+  margin: 0;
+  font-family: var(--font-read);
+  font-size: var(--text-lg);
+  font-weight: 500;
+}
+
+.add {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.addRow {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.addRow > input {
+  flex: 1;
+}
+
+.note,
+.empty {
+  margin: 0;
+  color: var(--tinta-2);
+  line-height: var(--leading-read);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--pauta);
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  min-height: 64px;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--pauta);
+}
+
+.person {
+  display: flex;
+  flex: 1;
+  gap: var(--space-3);
+  align-items: center;
+  min-width: 0;
+  min-height: var(--target-min);
+  color: inherit;
+  text-decoration: none;
+}
+
+.who {
+  display: grid;
+  min-width: 0;
+}
+
+.name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.handle {
+  color: var(--tinta-2);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.remove {
+  min-height: var(--target-min);
+  padding: 0 var(--space-3);
+  border: 0;
+  background: none;
+  color: var(--tinta-2);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.remove:hover {
+  color: var(--tinta);
+}

@@ -42,6 +42,9 @@ export async function listMembers(viewer: Viewer): Promise<Person[]> {
            JOIN circle_members m ON m.circle_id = c.id
            JOIN users u ON u.id = m.user_id
            WHERE c.owner_id = $1
+             AND NOT EXISTS (SELECT 1 FROM deletion_requests dr
+                              WHERE dr.user_id = u.id
+                                AND dr.canceled_at IS NULL)
            ORDER BY u.name, u.id`,
     values: [viewer.id],
   });
@@ -126,6 +129,9 @@ export async function listCirclesIRead(viewer: Viewer): Promise<Person[]> {
            JOIN circles c ON c.id = m.circle_id
            JOIN users u ON u.id = c.owner_id
            WHERE m.user_id = $1
+             AND NOT EXISTS (SELECT 1 FROM deletion_requests dr
+                              WHERE dr.user_id = u.id
+                                AND dr.canceled_at IS NULL)
            ORDER BY u.name, u.id`,
     values: [viewer.id],
   });

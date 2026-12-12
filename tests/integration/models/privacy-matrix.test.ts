@@ -4,6 +4,7 @@ import { NotFoundError } from "infra/errors";
 import type { Audience } from "lib/audience";
 import { readAudiences, setAudience } from "models/audience";
 import { canSeePerson } from "models/authorization/people";
+import { cancelDeletion, requestDeletion } from "models/account-deletion";
 import { removeMember } from "models/circle";
 import { buildExport } from "models/export";
 import {
@@ -407,4 +408,60 @@ test("a circle grant pointing to someone else's circle opens nothing", async () 
       values: [idOf.privado],
     });
   }
+});
+
+describe("an account in the deletion grace period", () => {
+  afterAll(async () => {
+    await cancelDeletion(viewers.ana);
+  });
+
+  test("vanishes for everyone else at once and stays whole for Ana", async () => {
+    await requestDeletion(viewers.ana, NOW);
+    for (const who of PEOPLE) {
+      for (const path of PATHS) {
+        // A página da Ana vira 404 para os outros: nenhum momento, nem a página.
+        const seen = sorted(
+          await path.run(viewers[who]).catch((error) => {
+            expect(error).toBeInstanceOf(NotFoundError);
+            expect(path.name).toBe("listAuthorDiary(ana)");
+            return [];
+          }),
+        );
+        if (who === "ana") {
+          expect(seen).toEqual(sorted(path.expected(who)));
+        } else {
+          // Nada da Ana; o que é de outra pessoa fica.
+          expect(seen).toEqual(
+            sorted(
+              path
+                .expected(who)
+                .filter((l) => !["privado", "circulo", "publico"].includes(l)),
+            ),
+          );
+        }
+      }
+      expect(await canSeePerson(viewers[who], viewers.ana.id)).toBe(
+        who === "ana",
+      );
+    }
+    await expect(
+      findMomentForViewer(viewers.bia, idOf.circulo),
+    ).rejects.toBeInstanceOf(NotFoundError);
+    await expect(
+      listAuthorDiary(viewers.bia, viewers.ana.id, {}),
+    ).rejects.toBeInstanceOf(NotFoundError);
+    expect(await searchMoments(viewers.bia, WORD)).toEqual([]);
+  });
+
+  test("cancelling brings back exactly what the table says", async () => {
+    await cancelDeletion(viewers.ana);
+    for (const who of PEOPLE) {
+      for (const path of PATHS) {
+        expect(sorted(await path.run(viewers[who]))).toEqual(
+          sorted(path.expected(who)),
+        );
+      }
+      expect(await canSeePerson(viewers[who], viewers.ana.id)).toBe(true);
+    }
+  });
 });

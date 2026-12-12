@@ -9,7 +9,8 @@ const PERSON_ID = /^[A-Za-z0-9_-]{1,64}$/;
  * Quem olha pode ver que a pessoa existe? Só quando é ela mesma, quando está
  * no círculo dela ou quando lê pelo menos um momento dela (pelo predicado
  * único). Para todo o resto, inclusive id desconhecido ou malformado, é
- * falso: a página dela é o mesmo 404 de quem não existe. Uma consulta só.
+ * falso. Com pedido de exclusão aberto, só ela mesma a vê. A página dela é o
+ * mesmo 404 de quem não existe. Uma consulta só.
  */
 export async function canSeePerson(
   viewer: Viewer,
@@ -21,12 +22,15 @@ export async function canSeePerson(
              SELECT 1 FROM users u
               WHERE u.id = $2
                 AND (u.id = $1
-                     OR EXISTS (SELECT 1 FROM circles c
-                                  JOIN circle_members cm ON cm.circle_id = c.id
-                                 WHERE c.owner_id = u.id AND cm.user_id = $1)
-                     OR EXISTS (SELECT 1 FROM moments m
-                                 WHERE m.author_id = u.id
-                                   AND ${visibleMomentSql("m", "$1")}))
+                     OR (NOT EXISTS (SELECT 1 FROM deletion_requests dr
+                                      WHERE dr.user_id = u.id
+                                        AND dr.canceled_at IS NULL)
+                         AND (EXISTS (SELECT 1 FROM circles c
+                                        JOIN circle_members cm ON cm.circle_id = c.id
+                                       WHERE c.owner_id = u.id AND cm.user_id = $1)
+                              OR EXISTS (SELECT 1 FROM moments m
+                                          WHERE m.author_id = u.id
+                                            AND ${visibleMomentSql("m", "$1")}))))
            ) AS visible`,
     values: [viewer.id, personId],
   });

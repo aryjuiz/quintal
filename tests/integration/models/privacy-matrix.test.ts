@@ -3,7 +3,7 @@ import database from "infra/database";
 import { NotFoundError } from "infra/errors";
 import type { Audience } from "lib/audience";
 import { readAudiences, setAudience } from "models/audience";
-import { canSeePerson } from "models/authorization/people";
+import { canSeePerson, visiblePersonSql } from "models/authorization/people";
 import { cancelDeletion, requestDeletion } from "models/account-deletion";
 import { removeMember } from "models/circle";
 import { buildExport } from "models/export";
@@ -376,6 +376,64 @@ describe("canSeePerson", () => {
     await expect(
       listAuthorDiary(viewers.bia, "1 OR 1=1", {}),
     ).rejects.toBeInstanceOf(NotFoundError);
+  });
+});
+
+/** As pessoas do elenco que o viewer vê, pelo fragmento de SQL e pelo canSeePerson. */
+async function peopleSeenBySql(viewer: Viewer): Promise<string[]> {
+  const result = await database.query<{ id: string }>({
+    text: `SELECT u.id FROM users u WHERE ${visiblePersonSql("u", "$1")}`,
+    values: [viewer.id],
+  });
+  const cast = new Set(Object.values(viewers).map((v) => v.id));
+  return result.rows.map((r) => r.id).filter((id) => cast.has(id));
+}
+
+async function peopleSeenByFunction(viewer: Viewer): Promise<string[]> {
+  const seen: string[] = [];
+  for (const other of Object.values(viewers)) {
+    if (await canSeePerson(viewer, other.id)) seen.push(other.id);
+  }
+  return seen;
+}
+
+async function expectSqlMatchesFunction(viewer: Viewer): Promise<string[]> {
+  const bySql = (await peopleSeenBySql(viewer)).sort();
+  expect(bySql).toEqual((await peopleSeenByFunction(viewer)).sort());
+  return bySql;
+}
+
+describe("visiblePersonSql", () => {
+  test("sees the same people as canSeePerson, for every viewer", async () => {
+    for (const viewer of Object.values(viewers)) {
+      await expectSqlMatchesFunction(viewer);
+    }
+  });
+
+  test("self, circle member, public reader and stranger", async () => {
+    const { ana, bia, fabio, helena } = viewers;
+    expect(await peopleSeenBySql(ana)).toContain(ana.id);
+    expect(await peopleSeenBySql(bia)).toContain(ana.id); // círculo
+    expect(await peopleSeenBySql(fabio)).toContain(ana.id); // momento público
+    // Helena só tem momentos privados e círculo vazio de quem não é dela.
+    expect(await peopleSeenBySql(fabio)).not.toContain(helena.id);
+    expect(await peopleSeenBySql(helena)).toContain(helena.id);
+  });
+
+  test("an open deletion request hides the person, cancelling brings her back", async () => {
+    const { ana, bia, fabio } = viewers;
+    await requestDeletion(ana, NOW);
+    try {
+      expect(await peopleSeenBySql(bia)).not.toContain(ana.id);
+      expect(await peopleSeenBySql(fabio)).not.toContain(ana.id);
+      expect(await peopleSeenBySql(ana)).toContain(ana.id);
+      await expectSqlMatchesFunction(bia);
+    } finally {
+      await cancelDeletion(ana);
+    }
+    expect(await peopleSeenBySql(bia)).toContain(ana.id);
+    expect(await peopleSeenBySql(fabio)).toContain(ana.id);
+    await expectSqlMatchesFunction(bia);
   });
 });
 

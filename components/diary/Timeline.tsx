@@ -1,6 +1,7 @@
 import { Entry, entryFromMoment } from "components/entry/Entry";
 import { MomentMenu } from "components/moment/MomentMenu";
 import { DayMark } from "components/notebook/DayMark";
+import type { Audience } from "lib/audience";
 import { formatGroupLabel, groupKey } from "lib/dates";
 import type { Moment } from "models/moment";
 import styles from "./diary.module.css";
@@ -32,10 +33,13 @@ function groupMoments(moments: Moment[]): Group[] {
 export function Timeline({
   moments,
   todayKey,
+  audiences,
   ended = false,
 }: {
   moments: Moment[];
   todayKey: string;
+  /** A plateia de cada momento, lida de uma vez pela página. */
+  audiences?: Map<string, Audience>;
   /** Não há página mais antiga: a lista termina. */
   ended?: boolean;
 }) {
@@ -53,7 +57,7 @@ export function Timeline({
           {group.moments.map((moment) => (
             <Entry
               key={moment.id}
-              entry={entryFromMoment(moment)}
+              entry={entryFromMoment(moment, audiences?.get(moment.id))}
               menu={<MomentMenu id={moment.id} />}
             />
           ))}

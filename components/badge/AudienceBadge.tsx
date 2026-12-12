@@ -1,12 +1,23 @@
-import { LockIcon } from "@phosphor-icons/react/ssr";
+import { AudienceIcon } from "components/audience/audience-icons";
+import { audienceLabel, type Audience } from "lib/audience";
 import styles from "./badge.module.css";
 
-/** Na M1 todo momento é "Só eu"; as outras plateias chegam na M2. */
-export function AudienceBadge() {
+const TONE = {
+  private: styles.private,
+  circle: styles.circle,
+  quintal: styles.quintal,
+} as const;
+
+/** Quem pode ler: ícone, nome e cor juntos. Sem plateia dita, "Só eu". */
+export function AudienceBadge({
+  audience = "private",
+}: {
+  audience?: Audience;
+}) {
   return (
-    <span className={`${styles.badge} ${styles.private}`}>
-      <LockIcon size={14} weight="bold" aria-hidden="true" />
-      Só eu
+    <span className={`${styles.badge} ${TONE[audience]}`}>
+      <AudienceIcon audience={audience} size={14} weight="bold" />
+      {audienceLabel(audience)}
     </span>
   );
 }

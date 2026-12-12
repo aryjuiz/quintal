@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { SongLine } from "components/moment/SongLine";
+import type { Audience } from "lib/audience";
 import { COMODOS, comodoHref, type Comodo } from "lib/comodo";
 import { formatTime } from "lib/dates";
 import { shelfName, tasteComodo } from "lib/taste";
@@ -50,6 +51,8 @@ export type EntryData = {
   author: EntryAuthor;
   time: { iso: string; text: string } | null;
   audience: "private" | "circle" | "group";
+  /** A plateia real de um momento próprio: vira o selo no lugar da etiqueta. */
+  ownAudience?: Audience;
   idea?: boolean;
   place?: string;
   body: string;
@@ -124,7 +127,10 @@ export function Entry({ entry, menu }: { entry: EntryData; menu?: ReactNode }) {
  * linha da música. Sem livro, a música com capa vira disco ligado; sem capa,
  * fica na linha da música, mas a margem fica anil do mesmo jeito.
  */
-export function entryFromMoment(moment: Moment): EntryData {
+export function entryFromMoment(
+  moment: Moment,
+  audience?: Audience,
+): EntryData {
   const entry: EntryData = {
     id: moment.id,
     author: { kind: "own" },
@@ -136,6 +142,7 @@ export function entryFromMoment(moment: Moment): EntryData {
           }
         : null,
     audience: "private",
+    ownAudience: audience,
     idea: moment.kind === "idea",
     body: moment.body,
   };

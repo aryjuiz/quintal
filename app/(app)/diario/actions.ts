@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { widens, type Audience } from "lib/audience";
+import { readAudiences } from "models/audience";
 import { NotFoundError, ValidationError } from "infra/errors";
 import {
   createMoment,
@@ -9,7 +11,12 @@ import {
   restoreMoment,
   updateMoment,
 } from "models/moment";
-import { momentEditFromForm, momentInputFromForm } from "models/moment-form";
+import { UUID } from "models/moment-data";
+import {
+  confirmedFromForm,
+  momentEditFromForm,
+  momentInputFromForm,
+} from "models/moment-form";
 import { requireConsentedViewer } from "models/session";
 
 // Ações finas: sessão com consentimento, model e revalidação. Nada de texto,
@@ -22,6 +29,24 @@ const GONE = "Não encontramos esse momento.";
 function idFrom(formData: FormData): string {
   const id = formData.get("id");
   return typeof id === "string" ? id : "";
+}
+
+const CONFIRM: ActionResult = {
+  ok: false,
+  message: "Confirme quem vai ler.",
+};
+
+/** Abrir para mais gente do que antes só vale depois do "Dividir". */
+function needsConfirmation(
+  before: Audience,
+  after: unknown,
+  formData: FormData,
+): boolean {
+  return (
+    typeof after === "string" &&
+    widens(before, after as Audience) &&
+    !confirmedFromForm(formData)
+  );
 }
 
 /** Erros que a pessoa pode corrigir viram mensagem; o resto sobe. */
@@ -39,7 +64,9 @@ export async function createMomentAction(
 ): Promise<ActionResult> {
   const viewer = await requireConsentedViewer();
   try {
-    await createMoment(viewer, momentInputFromForm(formData));
+    const input = momentInputFromForm(formData);
+    if (needsConfirmation("private", input.audience, formData)) return CONFIRM;
+    await createMoment(viewer, input);
   } catch (error) {
     return toResult(error);
   }
@@ -53,7 +80,17 @@ export async function updateMomentAction(
 ): Promise<ActionResult> {
   const viewer = await requireConsentedViewer();
   try {
-    await updateMoment(viewer, idFrom(formData), momentEditFromForm(formData));
+    const id = idFrom(formData);
+    const input = momentEditFromForm(formData);
+    // A plateia de antes vem do banco, nunca do formulário. Sem registro
+    // dela (não é seu), o updateMoment responde 404 como sempre.
+    const saved = UUID.test(id)
+      ? (await readAudiences(viewer, [id])).get(id)
+      : undefined;
+    if (saved && needsConfirmation(saved, input.audience, formData)) {
+      return CONFIRM;
+    }
+    await updateMoment(viewer, id, input);
   } catch (error) {
     return toResult(error);
   }

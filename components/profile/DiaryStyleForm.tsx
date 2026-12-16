@@ -32,7 +32,8 @@ export function DiaryStyleForm({ estilo }: { estilo: EstiloDiario }) {
   return (
     <form className={styles.form} action={formAction}>
       <p className={styles.frase}>
-        Só muda o seu caderno: quem lê o círculo vê cada um do seu jeito.
+        Aparece no seu diário e no seu perfil. No círculo, todo mundo fica na
+        letra de sempre.
       </p>
 
       <fieldset className={styles.grupo}>

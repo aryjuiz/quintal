@@ -1,4 +1,3 @@
-import { CaretRightIcon } from "@phosphor-icons/react/ssr";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
@@ -76,16 +75,10 @@ export default async function ProfilePage() {
           </h2>
           <ul className={styles.links}>
             <li>
-              <Link href="/conta">
-                Exportar meus dados
-                <CaretRightIcon size={18} aria-hidden="true" />
-              </Link>
+              <Link href="/conta">Exportar meus dados</Link>
             </li>
             <li>
-              <Link href="/conta#excluir">
-                Excluir minha conta
-                <CaretRightIcon size={18} aria-hidden="true" />
-              </Link>
+              <Link href="/conta#excluir">Excluir minha conta</Link>
             </li>
             <li>
               <SignOutButton />

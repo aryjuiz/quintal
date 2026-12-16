@@ -1,6 +1,5 @@
 "use client";
 
-import { SignOutIcon } from "@phosphor-icons/react/ssr";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { authClient } from "lib/auth-client";
@@ -36,7 +35,6 @@ export function SignOutButton() {
     <>
       <button type="button" onClick={handleClick} disabled={busy}>
         Sair
-        <SignOutIcon size={18} aria-hidden="true" />
       </button>
       {failed && (
         <p className={styles.signOutError} role="alert">

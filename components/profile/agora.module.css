@@ -6,6 +6,9 @@
  */
 
 .agora {
+  /* A altura da mesa: o objeto mira nela e nunca passa da coluna */
+  --alto: 128px;
+
   position: relative;
   border-top: 1px solid var(--pauta);
 }
@@ -43,7 +46,7 @@
 .link {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: 128px auto;
+  grid-template-rows: var(--alto) auto;
   gap: 12px;
   align-items: end;
   color: inherit;
@@ -54,8 +57,7 @@
   position: relative;
   display: block;
   justify-self: start;
-  width: auto;
-  height: 128px;
+  width: min(100%, calc(var(--alto) * 2 / 3));
   aspect-ratio: 2 / 3;
   overflow: hidden;
   border-radius: 1px 2px 2px 1px;
@@ -64,15 +66,24 @@
 }
 
 .objeto.quadrado {
+  width: min(100%, var(--alto));
   aspect-ratio: 1;
   border-radius: 2px;
 }
 
-/* O atributo height do <img> venceria a proporção (obstáculo 20) */
-.objeto img {
+/*
+ * A capa (ou a capa tipográfica) preenche o quadro, que tira a altura da
+ * proporção; o atributo height do <img> não manda (obstáculo 20).
+ */
+.objeto > * {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
+}
+
+.objeto img {
   object-fit: cover;
 }
 
@@ -123,6 +134,10 @@
 
 /* A margem do celular tem 58 px: "agora" a 15 px cabe nos 50 (obstáculo 27) */
 @media (max-width: 759px) {
+  .agora {
+    --alto: 92px;
+  }
+
   .marca {
     top: 22px;
     padding-right: 8px;
@@ -132,14 +147,6 @@
   .mesa {
     gap: 12px;
     padding: 18px 16px 22px calc(var(--margem-x) + 14px);
-  }
-
-  .link {
-    grid-template-rows: 92px auto;
-  }
-
-  .objeto {
-    height: 92px;
   }
 
   .obra {

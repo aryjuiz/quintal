@@ -39,7 +39,9 @@ export async function findAgora(viewer: Viewer): Promise<AgoraItem[]> {
   }
 
   const lendo = books.find((book) => book.status === "doing");
-  const lido = books.find((book) => book.status === "done");
+  const lido = books.find(
+    (book) => book.status === "done" || book.status === "again",
+  );
   const livro = lendo ?? lido;
   if (livro) {
     const [item] = livrosDoModelo([livro]);

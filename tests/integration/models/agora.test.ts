@@ -161,3 +161,15 @@ test("deleted entries do not show", async () => {
   await deleteMoment(ana, film.id);
   expect(await findAgora(ana)).toEqual([]);
 });
+
+test("a reread book counts as the last read", async () => {
+  await writeTaste(ana, {
+    itemId: await work("book", 1),
+    status: "again",
+    rating: null,
+  });
+  const agora = await findAgora(ana);
+  expect(agora.map((a) => [a.verbo, a.item.title])).toEqual([
+    ["Li por último", "Obra 1"],
+  ]);
+});

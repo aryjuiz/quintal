@@ -127,7 +127,7 @@ export default async function DiaryPage({
       />
       <Notebook>
         {page.items.length === 0 && !browsing ? (
-          <EmptyState>{notices}</EmptyState>
+          <EmptyState members={members}>{notices}</EmptyState>
         ) : (
           <>
             {!browsing && <Composer members={members} />}

@@ -67,7 +67,10 @@ export function EntryMeta({
   menu?: ReactNode;
 }) {
   const { author, time, audience, ownAudience, idea, place } = entry;
-  const aud = audience === "group" || ownAudience ? null : AUDIENCE[audience];
+  const aud =
+    audience === "group" || ownAudience !== undefined
+      ? null
+      : AUDIENCE[audience];
   return (
     <div className={styles.meta}>
       {author.kind !== "own" && (
@@ -75,7 +78,7 @@ export function EntryMeta({
       )}
       {author.kind === "group" && <span>{author.byline}</span>}
       {time && <time dateTime={time.iso}>{time.text}</time>}
-      {ownAudience && <AudienceBadge audience={ownAudience} />}
+      {ownAudience != null && <AudienceBadge audience={ownAudience} />}
       {aud && (
         <span className={styles.tag}>
           <aud.Icon size={15} aria-hidden="true" />

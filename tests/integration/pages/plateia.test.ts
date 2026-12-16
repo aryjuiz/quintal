@@ -188,3 +188,20 @@ test("the edit page starts on the saved audience", async () => {
   expect(html).toContain('value="quintal"');
   expect(html).toContain("Público");
 });
+
+test("an empty diary with a circle names the readers in the composer", async () => {
+  const dani = await orchestrator.createUser({
+    email: "dani@quintal.local",
+    name: "Dani",
+    username: "dani",
+  });
+  await orchestrator.grantAllConsents(dani.id);
+  await orchestrator.addToCircle(dani, bia);
+  const { cookie } = await orchestrator.signInAs("dani@quintal.local");
+  const html = await (
+    await fetch("http://localhost:3000/diario", { headers: { cookie } })
+  ).text();
+  expect(html).toContain("Escreva o primeiro registro do seu caderno.");
+  // O composer é de cliente: os membros chegam nas props, no payload da página.
+  expect(html).toContain("Bia");
+});

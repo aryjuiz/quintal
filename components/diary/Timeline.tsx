@@ -39,7 +39,7 @@ export function Timeline({
   moments: Moment[];
   todayKey: string;
   /** A plateia de cada momento, lida de uma vez pela página. */
-  audiences?: Map<string, Audience>;
+  audiences: Map<string, Audience>;
   /** Não há página mais antiga: a lista termina. */
   ended?: boolean;
 }) {
@@ -57,7 +57,7 @@ export function Timeline({
           {group.moments.map((moment) => (
             <Entry
               key={moment.id}
-              entry={entryFromMoment(moment, audiences?.get(moment.id))}
+              entry={entryFromMoment(moment, audiences.get(moment.id) ?? null)}
               menu={<MomentMenu id={moment.id} />}
             />
           ))}

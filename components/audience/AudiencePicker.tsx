@@ -197,9 +197,11 @@ export function AudiencePicker({
           }
         }}
       >
-        <AudienceIcon audience={value} size={16} />
-        <span className={styles.srOnly}>Quem pode ler: </span>
-        {audienceLabel(value)}
+        <span className={styles.face}>
+          <AudienceIcon audience={value} size={16} />
+          <span className={styles.srOnly}>Quem pode ler: </span>
+          <span className={styles.name}>{audienceLabel(value)}</span>
+        </span>
       </button>
       {open && (
         <AudienceOptions

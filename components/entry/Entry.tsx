@@ -51,8 +51,11 @@ export type EntryData = {
   author: EntryAuthor;
   time: { iso: string; text: string } | null;
   audience: "private" | "circle" | "group";
-  /** A plateia real de um momento próprio: vira o selo no lugar da etiqueta. */
-  ownAudience?: Audience;
+  /**
+   * A plateia real de um momento próprio: vira o selo no lugar da etiqueta.
+   * `null` é plateia desconhecida: sem selo, nunca um "Só eu" por engano.
+   */
+  ownAudience?: Audience | null;
   idea?: boolean;
   place?: string;
   body: string;
@@ -129,7 +132,7 @@ export function Entry({ entry, menu }: { entry: EntryData; menu?: ReactNode }) {
  */
 export function entryFromMoment(
   moment: Moment,
-  audience?: Audience,
+  audience?: Audience | null,
 ): EntryData {
   const entry: EntryData = {
     id: moment.id,

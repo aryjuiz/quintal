@@ -4,7 +4,6 @@
 
 .picker {
   display: inline-flex;
-  margin-left: var(--space-2);
 }
 
 .srOnly {
@@ -16,14 +15,13 @@
   white-space: nowrap;
 }
 
+/* O alvo de toque tem 44 px; o que se vê é uma pílula compacta dentro dele. */
 .pill {
   display: inline-flex;
-  gap: 6px;
   align-items: center;
   min-height: var(--target-min);
-  padding: 6px 12px;
-  border: 1px solid var(--pauta);
-  border-radius: var(--radius-pill);
+  padding: 0 2px;
+  border: 0;
   background: none;
   color: var(--tinta-2);
   font: inherit;
@@ -32,7 +30,16 @@
   cursor: pointer;
 }
 
-.pill[aria-expanded="true"] {
+.face {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 3px 10px;
+  border: 1px solid var(--pauta);
+  border-radius: var(--radius-pill);
+}
+
+.pill[aria-expanded="true"] .face {
   background: color-mix(in srgb, currentColor 10%, transparent);
 }
 
@@ -190,4 +197,17 @@
   border: 1px solid var(--tinta);
   background: var(--tinta);
   color: var(--papel);
+}
+
+/* Em 320 px a linha de ferramentas não comporta o nome: fica o ícone, e o
+   nome continua no nome acessível (o srOnly "Quem pode ler: ") e na lista. */
+@media (max-width: 340px) {
+  .name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }

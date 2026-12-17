@@ -1,6 +1,7 @@
 import database from "infra/database";
 import { NotFoundError, ValidationError } from "infra/errors";
 import { mediaPath } from "lib/media";
+import { visibleProfileMediaSql } from "models/media/visibility";
 import type { Viewer } from "models/session";
 
 /** Uma foto pronta, com as duas telas: `src` (md) e `fullSrc` (lg). */
@@ -36,21 +37,11 @@ export function toPhotoRef(row: PhotoRow): PhotoRef {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/**
- * O perfil só é visível ao dono por enquanto. Quando a fase 1 trouxer
- * `visiblePersonSql`, esta é a única conferência a trocar (como
- * `visibleProfileMediaSql`, que decide o acesso à foto em si).
- */
-function assertProfileVisible(viewer: Viewer, ownerId: string): void {
-  if (viewer.id !== ownerId) throw new NotFoundError();
-}
-
 /** A foto de perfil e a capa de `ownerId`, ou 404 se o perfil não é visível. */
 export async function findProfilePhotos(
   viewer: Viewer,
   ownerId: string,
 ): Promise<{ avatar: PhotoRef | null; cover: PhotoRef | null }> {
-  assertProfileVisible(viewer, ownerId);
   const columns = (alias: string, prefix: string) =>
     ["id", "width", "height", "placeholder", "alt"]
       .map((c) => `${alias}.${c} AS ${prefix}_${c}`)
@@ -62,8 +53,10 @@ export async function findProfilePhotos(
              AND a.status = 'ready' AND a.owner_id = u.id
            LEFT JOIN media c ON c.id = u.cover_media_id
              AND c.status = 'ready' AND c.owner_id = u.id
-           WHERE u.id = $1`,
-    values: [ownerId],
+           WHERE u.id = $2
+             -- Quem vê o perfil é a mesma regra da foto (a fase 1 troca o corpo dela).
+             AND ${visibleProfileMediaSql("u", "$1")}`,
+    values: [viewer.id, ownerId],
   });
   const row = result.rows[0];
   if (!row) throw new NotFoundError();

@@ -61,6 +61,13 @@ test("lists only the viewer's photos, newest moment first, then by position", as
     { kind: "thought", body: "Dela.", media: [{ id: b1 }], occurredAt: at(6) },
     NOW,
   );
+  // A bia compartilha com todo o Quintal: a ana PODE ler esse momento, e
+  // mesmo assim ele não entra na estante dela (`m.author_id = $1`).
+  await database.query(
+    `INSERT INTO moment_grants (moment_id, target)
+     SELECT id, 'quintal' FROM moments WHERE author_id = $1`,
+    [bia.id],
+  );
   const shelf = await listShelfPhotos(ana);
   expect(shelf.map((p) => p.mediaId)).toEqual([a3, a2, a1]);
   expect(shelf[0]).toEqual(
@@ -78,6 +85,37 @@ test("lists only the viewer's photos, newest moment first, then by position", as
     }),
   );
   expect((await listShelfPhotos(bia)).map((p) => p.mediaId)).toEqual([b1]);
+});
+
+test("photos of one moment stay together; same-minute moments do not interleave", async () => {
+  const ids = [];
+  for (let i = 0; i < 4; i++) ids.push(await photo(ana.id));
+  const first = await createMoment(
+    ana,
+    {
+      kind: "thought",
+      body: "Um.",
+      media: [{ id: ids[0] }, { id: ids[1] }],
+      occurredAt: at(4),
+    },
+    NOW,
+  );
+  const second = await createMoment(
+    ana,
+    {
+      kind: "thought",
+      body: "Dois.",
+      media: [{ id: ids[2] }, { id: ids[3] }],
+      occurredAt: at(4),
+    },
+    NOW,
+  );
+  const [high, low] = first.id > second.id ? [first, second] : [second, first];
+  const byMoment = { [first.id]: ids.slice(0, 2), [second.id]: ids.slice(2) };
+  expect((await listShelfPhotos(ana)).map((p) => p.mediaId)).toEqual([
+    ...byMoment[high.id],
+    ...byMoment[low.id],
+  ]);
 });
 
 test("a deleted moment drops its photos from the shelf", async () => {

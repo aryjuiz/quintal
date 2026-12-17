@@ -81,6 +81,16 @@ test.each([
   expect((await findProfilePhotos(ana, ana.id))[key]).toBeNull();
 });
 
+test("PUT with a session but without consents is 401", async () => {
+  await orchestrator.createUser({ email: "cris@quintal.local" });
+  const session = await orchestrator.signInAs("cris@quintal.local");
+  for (const path of ["/api/v1/me/photo", "/api/v1/me/cover"]) {
+    expect((await put(path, { mediaId: null }, session.cookie)).status).toBe(
+      401,
+    );
+  }
+});
+
 test("PUT without a session is 401", async () => {
   expect((await put("/api/v1/me/photo", { mediaId: null })).status).toBe(401);
   expect((await put("/api/v1/me/cover", { mediaId: null })).status).toBe(401);

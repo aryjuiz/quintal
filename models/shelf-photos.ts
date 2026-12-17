@@ -40,7 +40,7 @@ type Row = {
 
 /**
  * As fotos dos registros que quem olha escreveu, do momento mais novo para o
- * mais antigo (dentro do momento, pela posição).
+ * mais antigo (as fotos de um momento ficam juntas, pela posição).
  */
 export async function listShelfPhotos(
   viewer: Viewer,
@@ -57,7 +57,7 @@ export async function listShelfPhotos(
              -- A estante é sua: concessões de leitura da M3 não trazem fotos dos outros.
              AND m.author_id = $1
              AND md.status = 'ready' AND md.owner_id = m.author_id
-           ORDER BY m.occurred_at DESC, mm.position, md.id
+           ORDER BY m.occurred_at DESC, m.id DESC, mm.position
            LIMIT $2`,
     values: [viewer.id, clampLimit(options.limit)],
   });

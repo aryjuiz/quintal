@@ -1,6 +1,7 @@
 import { ValidationError } from "infra/errors";
 import { DEFAULT_TZ, isValidTimeZone, zonedInputToDate } from "lib/dates";
 import type { Precision } from "lib/dates";
+import { parseAudience } from "lib/audience";
 import { parseLocalInput } from "lib/local-input";
 import { KINDS, PRECISIONS } from "models/moment-data";
 import type {
@@ -67,7 +68,7 @@ function tasteFromForm(formData: FormData): TasteInput | null | undefined {
 
 /**
  * Lê `body`, `kind`, `occurred_local`, `occurred_precision`, `occurred_tz`,
- * `song` e `taste`. Data vazia fica de fora (o model usa agora); data
+ * `song`, `taste` e `audience`. Data vazia fica de fora (o model usa agora); data
  * impossível, tipo ou precisão desconhecidos viram ValidationError. O fuso vem
  * do aparelho, não da pessoa: um que o servidor não conhece vira São Paulo em
  * vez de travar o momento.
@@ -96,6 +97,11 @@ export function momentInputFromForm(formData: FormData): MomentInput {
   const taste = tasteFromForm(formData);
   if (taste !== undefined) input.taste = taste;
 
+  // Ausente (formulário antigo): editar mantém a plateia. Presente, vale.
+  if (formData.get("audience") !== null) {
+    input.audience = parseAudience(field(formData, "audience"));
+  }
+
   const local = field(formData, "occurred_local");
   if (local !== "") {
     const full = parseLocalInput(local);
@@ -117,4 +123,9 @@ export function momentEditFromForm(formData: FormData): MomentInput {
     delete input.occurredPrecision;
   }
   return input;
+}
+
+/** O `confirmado=1` que o composer manda depois do "Dividir". */
+export function confirmedFromForm(formData: FormData): boolean {
+  return formData.get("confirmado") === "1";
 }

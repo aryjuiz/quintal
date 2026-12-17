@@ -1,14 +1,17 @@
 "use client";
 
-import { LightbulbIcon, LockIcon } from "@phosphor-icons/react/ssr";
+import { LightbulbIcon } from "@phosphor-icons/react/ssr";
 import { useActionState, useRef, useState, useSyncExternalStore } from "react";
 import {
   createMomentAction,
   updateMomentAction,
   type ActionResult,
 } from "app/(app)/diario/actions";
+import { AudiencePicker } from "components/audience/AudiencePicker";
 import { DEFAULT_TZ, type Precision } from "lib/dates";
+import type { Audience } from "lib/audience";
 import { detectShortcut } from "lib/shortcuts";
+import type { Person } from "models/circle";
 import type { MomentKind, MomentTaste, SongSnapshot } from "models/moment-data";
 import { DateChip, useDateChoice } from "./DateChip";
 import { ComposerTools } from "./ComposerTools";
@@ -42,9 +45,15 @@ const browserTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
  */
 export function Composer({
   moment,
+  audience = "private",
+  members = [],
   autoFocus = false,
 }: {
   moment?: ComposerMoment;
+  /** A plateia já gravada do momento (novo: "Só eu"). */
+  audience?: Audience;
+  /** Quem está no círculo, para dizer quem vai ler. */
+  members?: Person[];
   /** Foco no campo ao abrir; a página de escrever pede, a lista não. */
   autoFocus?: boolean;
 }) {
@@ -183,10 +192,7 @@ export function Composer({
         ))}
         {/* Um momento tem uma obra só: livro, filme ou série. */}
         <input type="hidden" name="taste" value={tasteFieldValue(taste)} />
-        <span className={styles.audience}>
-          <LockIcon size={15} aria-hidden="true" />
-          Só eu
-        </span>
+        <AudiencePicker saved={audience} members={members} />
         <button className={styles.save} type="submit" disabled={pending}>
           Guardar
         </button>

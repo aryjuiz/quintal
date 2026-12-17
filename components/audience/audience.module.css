@@ -1,0 +1,213 @@
+/* "Quem pode ler?": a pílula, a lista curta e a confirmação. A lista ancora
+   na linha de ferramentas (.tools é relative), não na pílula: em 320 px a
+   pílula está à direita e a lista sairia da tela. */
+
+.picker {
+  display: inline-flex;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* O alvo de toque tem 44 px; o que se vê é uma pílula compacta dentro dele. */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--tinta-2);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.face {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 3px 10px;
+  border: 1px solid var(--pauta);
+  border-radius: var(--radius-pill);
+}
+
+.pill[aria-expanded="true"] .face {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.pill:focus-visible,
+.back:focus-visible,
+.share:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.list:focus-visible {
+  outline: none;
+}
+
+.list:focus-visible .option[data-active] {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.popup {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 20;
+  width: 16rem;
+  max-width: calc(100vw - 2 * var(--space-4));
+  padding: var(--space-1);
+  border: 1px solid var(--pauta);
+  border-radius: var(--raio-objeto);
+  background: var(--folha);
+  box-shadow: var(--sombra-objeto);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.option {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  min-height: var(--target-min);
+  padding: 0 var(--space-3);
+  border-radius: var(--raio-objeto);
+  color: var(--tinta-2);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.option span {
+  flex: 1;
+}
+
+.option[aria-selected="true"] {
+  color: var(--tinta);
+  font-weight: 600;
+}
+
+.option[data-active] {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.sentence {
+  margin: 0;
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  border-top: 1px solid var(--pauta);
+  color: var(--tinta-2);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+
+/* A confirmação ao abrir para mais gente */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: color-mix(in srgb, var(--papel) 72%, transparent);
+}
+
+.dialog {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 41;
+  display: grid;
+  gap: var(--space-4);
+  width: min(26rem, calc(100vw - 2 * var(--space-4)));
+  max-height: calc(100dvh - 2 * var(--space-4));
+  padding: var(--space-5);
+  overflow-y: auto;
+  border: 1px solid var(--pauta);
+  border-radius: var(--raio-objeto);
+  background: var(--folha);
+  box-shadow: var(--sombra-objeto);
+  transform: translate(-50%, -50%);
+}
+
+.dialogTitle {
+  margin: 0;
+  color: var(--tinta);
+  font-family: var(--font-read);
+  font-size: 1.125rem;
+  line-height: 1.4;
+}
+
+.everyone {
+  margin: 0;
+  color: var(--tinta-2);
+}
+
+.faces {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--tinta);
+  font-size: var(--text-sm);
+}
+
+.faces li {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: flex-end;
+}
+
+.back,
+.share {
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  padding: 0 var(--space-4);
+  border-radius: var(--raio-objeto);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.back {
+  border: 1px solid var(--pauta);
+  background: none;
+  color: var(--tinta);
+}
+
+.share {
+  border: 1px solid var(--tinta);
+  background: var(--tinta);
+  color: var(--papel);
+}
+
+/* Em 320 px a linha de ferramentas não comporta o nome: fica o ícone, e o
+   nome continua no nome acessível (o srOnly "Quem pode ler: ") e na lista. */
+@media (max-width: 340px) {
+  .name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

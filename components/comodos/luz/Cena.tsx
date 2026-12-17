@@ -87,10 +87,11 @@ export function Cena({
     (agora: boolean) => {
       setGirando(agora);
       if (!som || !vitrola) return;
-      if (agora) vitrola.agulha();
+      // A agulha só desce quando o disco começa a girar, não a cada aviso.
+      if (agora && !girando) vitrola.agulha();
       vitrola.chiar(agora);
     },
-    [som, vitrola],
+    [som, vitrola, girando],
   );
 
   const alternarSom = () => {

@@ -5,6 +5,7 @@ import {
   setCoverPhoto,
   setProfilePhoto,
 } from "models/profile-media";
+import { addMember } from "models/circle";
 import orchestrator from "tests/orchestrator";
 
 let ana: Awaited<ReturnType<typeof orchestrator.createUser>>;
@@ -95,6 +96,22 @@ test("replacing leaves the old media loose, and null removes", async () => {
   expect(loose.rowCount).toBe(1);
   await setProfilePhoto(ana, null);
   expect((await findProfilePhotos(ana, ana.id)).avatar).toBeNull();
+});
+
+test("the circle sees the photos; an open deletion request hides them again", async () => {
+  const avatar = await media(ana.id, "avatar");
+  await setProfilePhoto(ana, avatar);
+  await addMember(ana, bia.id);
+  expect((await findProfilePhotos(bia, ana.id)).avatar?.mediaId).toBe(avatar);
+  const cris = await orchestrator.createUser({ email: "cris@quintal.local" });
+  await expect(findProfilePhotos(cris, ana.id)).rejects.toThrow(NotFoundError);
+  await database.query(
+    `INSERT INTO deletion_requests (user_id, scheduled_for)
+     VALUES ($1, now() + interval '30 days')`,
+    [ana.id],
+  );
+  await expect(findProfilePhotos(bia, ana.id)).rejects.toThrow(NotFoundError);
+  expect((await findProfilePhotos(ana, ana.id)).avatar?.mediaId).toBe(avatar);
 });
 
 test("someone else's profile is a NotFoundError", async () => {

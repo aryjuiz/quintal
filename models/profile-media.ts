@@ -54,7 +54,7 @@ export async function findProfilePhotos(
            LEFT JOIN media c ON c.id = u.cover_media_id
              AND c.status = 'ready' AND c.owner_id = u.id
            WHERE u.id = $2
-             -- Quem vê o perfil é a mesma regra da foto (a fase 1 troca o corpo dela).
+             -- Quem vê o perfil é quem vê a pessoa: a mesma regra da foto.
              AND ${visibleProfileMediaSql("u", "$1")}`,
     values: [viewer.id, ownerId],
   });

@@ -3,7 +3,8 @@
  *
  * - Foto de momento segue `visibleMomentSql`: o que valer para o momento vale
  *   para a foto, sem mudar nada neste arquivo.
- * - Foto de perfil e capa seguem `visibleProfileMediaSql` (hoje, só o dono).
+ * - Foto de perfil e capa seguem `visibleProfileMediaSql`: quem vê a pessoa
+ *   (`visiblePersonSql`, da fase 1) vê o rosto e a capa dela.
  * - Foto própria ainda solta (no composer, sem momento) é visível ao dono.
  *
  * O `alias` e o parâmetro (`$n`, com o `viewer.id` no valor) são conferidos,
@@ -11,24 +12,34 @@
  * da consulta.
  */
 import { visibleMomentSql } from "models/authorization/moments";
+import { visiblePersonSql } from "models/authorization/people";
 
 const ALIAS = /^[a-z_]+$/;
 const PARAM = /^\$\d+$/;
-// Nomes usados nas subconsultas abaixo.
-const RESERVED = new Set(["m", "mm", "mf", "u"]);
+// Nomes usados nas subconsultas abaixo e nas de `visiblePersonSql`.
+const RESERVED = new Set([
+  "m",
+  "mm",
+  "mf",
+  "u",
+  "dr1",
+  "c1",
+  "cm1",
+  "person_moment",
+]);
 
 function check(alias: string, viewerParam: string): void {
   if (!ALIAS.test(alias)) throw new Error("Alias de tabela inválido.");
   if (!PARAM.test(viewerParam)) throw new Error("Parâmetro inválido.");
 }
 
-/** Hoje só o dono; a fase 1 troca pelo predicado de perfil. */
+/** Foto de perfil e capa: a mesma regra de quem pode ver a pessoa. */
 export function visibleProfileMediaSql(
   userAlias: string,
   viewerParam: string,
 ): string {
   check(userAlias, viewerParam);
-  return `(${userAlias}.id = ${viewerParam})`;
+  return visiblePersonSql(userAlias, viewerParam);
 }
 
 /** Mídia `alias` visível ao `viewerParam`: pronta E (de momento, de perfil ou própria e solta). */

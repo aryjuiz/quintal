@@ -3,7 +3,11 @@ import database from "infra/database";
 import { NotFoundError } from "infra/errors";
 import type { Audience } from "lib/audience";
 import { readAudiences, setAudience } from "models/audience";
-import { canSeePerson, visiblePersonSql } from "models/authorization/people";
+import {
+  activePersonSql,
+  canSeePerson,
+  visiblePersonSql,
+} from "models/authorization/people";
 import { cancelDeletion, requestDeletion } from "models/account-deletion";
 import { removeMember } from "models/circle";
 import { buildExport } from "models/export";
@@ -434,6 +438,49 @@ describe("visiblePersonSql", () => {
     expect(await peopleSeenBySql(bia)).toContain(ana.id);
     expect(await peopleSeenBySql(fabio)).toContain(ana.id);
     await expectSqlMatchesFunction(bia);
+  });
+});
+
+/** As pessoas do elenco que o viewer conta como ativas, pelo activePersonSql. */
+async function activePeopleFor(viewer: Viewer): Promise<string[]> {
+  const result = await database.query<{ id: string }>({
+    text: `SELECT u.id FROM users u WHERE ${activePersonSql("u", "$1")}`,
+    values: [viewer.id],
+  });
+  const cast = new Set(Object.values(viewers).map((v) => v.id));
+  return result.rows.map((r) => r.id).filter((id) => cast.has(id));
+}
+
+describe("activePersonSql", () => {
+  test("every account without an open deletion request, readable or not", async () => {
+    const { fabio, helena } = viewers;
+    // Fábio não lê nada da Helena, mas ela não pediu exclusão: está ativa.
+    expect(await peopleSeenBySql(fabio)).not.toContain(helena.id);
+    expect(await activePeopleFor(fabio)).toEqual(
+      expect.arrayContaining(Object.values(viewers).map((v) => v.id)),
+    );
+  });
+
+  test("an open deletion request leaves the person only to herself", async () => {
+    const { ana, bia, fabio } = viewers;
+    await requestDeletion(ana, NOW);
+    try {
+      expect(await activePeopleFor(bia)).not.toContain(ana.id);
+      expect(await activePeopleFor(fabio)).not.toContain(ana.id);
+      expect(await activePeopleFor(ana)).toContain(ana.id);
+    } finally {
+      await cancelDeletion(ana);
+    }
+    expect(await activePeopleFor(bia)).toContain(ana.id);
+  });
+
+  test("rejects a bad alias or parameter", () => {
+    for (const bad of ["u; DROP TABLE users", "dr1", "person_moment", ""]) {
+      expect(() => activePersonSql(bad, "$1")).toThrow();
+    }
+    for (const bad of ["1", "$x", "$1; --"]) {
+      expect(() => activePersonSql("u", bad)).toThrow();
+    }
   });
 });
 

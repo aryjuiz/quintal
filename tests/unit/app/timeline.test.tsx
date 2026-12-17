@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { Timeline } from "components/diary/Timeline";
+import type { Audience } from "lib/audience";
 import type { Moment } from "models/moment-data";
 
 // O menu depende de server actions (banco); aqui só importa onde ele entra.
@@ -35,9 +36,19 @@ const moments = [
   moment("b", "2026-12-03T15:00:00.000Z"),
 ];
 
+const audiences = new Map<string, Audience>([
+  ["a", "circle"],
+  ["b", "private"],
+]);
+
 const render = (props: { ended?: boolean } = {}) =>
   renderToString(
-    createElement(Timeline, { moments, todayKey: "2026-12-04", ...props }),
+    createElement(Timeline, {
+      moments,
+      todayKey: "2026-12-04",
+      audiences,
+      ...props,
+    }),
   );
 
 test("each day gets a day mark and each moment an article", () => {
@@ -65,4 +76,19 @@ test("own moments carry their menu", () => {
 test("the end of the list says you are up to date", () => {
   expect(render({ ended: true })).toContain("Você está em dia.");
   expect(render()).not.toContain("Você está em dia.");
+});
+
+test("each moment shows its real audience; an unknown one shows no label", () => {
+  const html = render();
+  expect(html).toContain("Círculo");
+  expect(html).toContain("Só eu");
+  const unknown = renderToString(
+    createElement(Timeline, {
+      moments,
+      todayKey: "2026-12-04",
+      audiences: new Map<string, Audience>(),
+    }),
+  );
+  expect(unknown).not.toContain("Só eu");
+  expect(unknown).not.toContain("Círculo");
 });

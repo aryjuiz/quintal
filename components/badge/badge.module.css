@@ -17,3 +17,13 @@
   background: var(--aud-private-bg);
   color: var(--aud-private-ink);
 }
+
+.circle {
+  background: var(--aud-circle-bg);
+  color: var(--aud-circle-ink);
+}
+
+.quintal {
+  background: var(--aud-community-bg);
+  color: var(--aud-community-ink);
+}

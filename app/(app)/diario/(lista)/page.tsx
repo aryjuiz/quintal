@@ -17,6 +17,8 @@ import {
   monthParam,
   type MonthKey,
 } from "lib/diary-params";
+import { readAudiences } from "models/audience";
+import { listMembers } from "models/circle";
 import { listDiary, listMomentDays, type DiaryPage } from "models/moment";
 import { UUID } from "models/moment-data";
 import { findProfile } from "models/profile";
@@ -88,9 +90,14 @@ export default async function DiaryPage({
     (day && !fellBack
       ? { year: Number(day.slice(0, 4)), month: Number(day.slice(5, 7)) }
       : current);
-  const [daysWithMoments, profile] = await Promise.all([
+  const [daysWithMoments, profile, audiences, members] = await Promise.all([
     listMomentDays(viewer, monthRange(shown, tz)),
     findProfile(viewer),
+    readAudiences(
+      viewer,
+      page.items.map((moment) => moment.id),
+    ),
+    listMembers(viewer),
   ]);
 
   const browsing = !fellBack && (day !== undefined || Boolean(cursor));
@@ -120,10 +127,10 @@ export default async function DiaryPage({
       />
       <Notebook>
         {page.items.length === 0 && !browsing ? (
-          <EmptyState>{notices}</EmptyState>
+          <EmptyState members={members}>{notices}</EmptyState>
         ) : (
           <>
-            {!browsing && <Composer />}
+            {!browsing && <Composer members={members} />}
             {notices}
             {browsing && (
               <p className={styles.jumpNote}>
@@ -136,6 +143,7 @@ export default async function DiaryPage({
             <Timeline
               moments={page.items}
               todayKey={todayKey}
+              audiences={audiences}
               ended={page.items.length > 0 && !page.nextCursor}
             />
             {page.items.length === 0 && (

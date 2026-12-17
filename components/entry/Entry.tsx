@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { SongLine } from "components/moment/SongLine";
+import type { Audience } from "lib/audience";
 import { COMODOS, comodoHref, type Comodo } from "lib/comodo";
 import { formatTime } from "lib/dates";
 import { mediaPath } from "lib/media";
@@ -58,6 +59,11 @@ export type EntryData = {
   author: EntryAuthor;
   time: { iso: string; text: string } | null;
   audience: "private" | "circle" | "group";
+  /**
+   * A plateia real de um momento próprio: vira o selo no lugar da etiqueta.
+   * `null` é plateia desconhecida: sem selo, nunca um "Só eu" por engano.
+   */
+  ownAudience?: Audience | null;
   idea?: boolean;
   place?: string;
   body: string;
@@ -134,7 +140,10 @@ export function Entry({ entry, menu }: { entry: EntryData; menu?: ReactNode }) {
  * vão pela rota estável (a permissão é conferida a cada carregamento); sem
  * descrição, o leitor de tela ouve "Foto".
  */
-export function entryFromMoment(moment: Moment): EntryData {
+export function entryFromMoment(
+  moment: Moment,
+  audience?: Audience | null,
+): EntryData {
   const entry: EntryData = {
     id: moment.id,
     author: { kind: "own" },
@@ -146,6 +155,7 @@ export function entryFromMoment(moment: Moment): EntryData {
           }
         : null,
     audience: "private",
+    ownAudience: audience,
     idea: moment.kind === "idea",
     body: moment.body,
   };

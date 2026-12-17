@@ -395,3 +395,11 @@ describe("a moment with photos", () => {
     expect(entryFromMoment(moment).photos).toBeUndefined();
   });
 });
+
+test("an own moment with an unknown audience shows no audience label", () => {
+  const html = render(entryFromMoment(moment, null));
+  expect(html).not.toContain("Só eu");
+  expect(html).not.toContain("Círculo");
+  const known = render(entryFromMoment(moment, "quintal"));
+  expect(known).toContain("Público");
+});

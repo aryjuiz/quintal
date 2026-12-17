@@ -13,6 +13,7 @@ export function navPlaceFor(pathname: string): NavPlace | null {
     return "explorar";
   }
   if (pathname === "/eu" || pathname.startsWith("/eu/")) return "eu";
+  if (pathname === "/circulo") return "eu";
   const room = /^\/comodos\/([^/]+)/.exec(pathname);
   return room ? comodoFromSlug(room[1]) : null;
 }

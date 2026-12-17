@@ -328,3 +328,11 @@ test("a film goes to the Locadora, with a poster and the Vistos shelf", () => {
   expect(html).toMatch(/<a [^>]*href="\/comodos\/locadora"[^>]*>/);
   expect(html).toContain("--cor:var(--comodo-filme)");
 });
+
+test("an own moment with an unknown audience shows no audience label", () => {
+  const html = render(entryFromMoment(moment, null));
+  expect(html).not.toContain("Só eu");
+  expect(html).not.toContain("Círculo");
+  const known = render(entryFromMoment(moment, "quintal"));
+  expect(known).toContain("Público");
+});

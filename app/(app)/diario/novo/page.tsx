@@ -3,12 +3,14 @@ import { CancelLink } from "components/composer/CancelLink";
 import { Composer } from "components/composer/Composer";
 import styles from "components/composer/composer.module.css";
 import { Notebook } from "components/notebook/Notebook";
+import { listMembers } from "models/circle";
 import { requireConsentedViewer } from "models/session";
 
 export const metadata: Metadata = { title: "Novo momento · Quintal" };
 
 export default async function NewMomentPage() {
-  await requireConsentedViewer();
+  const viewer = await requireConsentedViewer();
+  const members = await listMembers(viewer);
   return (
     <main className={styles.page}>
       <header className={styles.bar}>
@@ -17,7 +19,7 @@ export default async function NewMomentPage() {
         <span />
       </header>
       <Notebook>
-        <Composer autoFocus />
+        <Composer autoFocus members={members} />
       </Notebook>
     </main>
   );

@@ -1,4 +1,5 @@
 import database from "infra/database";
+import { cancelDeletion, requestDeletion } from "models/account-deletion";
 import {
   addMember,
   CIRCLE_MAX,
@@ -155,4 +156,20 @@ test("a circle grant without circle_id is rejected by the database", async () =>
       values: [moment.rows[0].id, circleId],
     }),
   ).rejects.toThrow(/moment_grants_circle_target/);
+});
+
+test("a person with an open deletion request leaves other people's circle lists, and returns on cancel", async () => {
+  const ana = await newUser("Ana");
+  const bia = await newUser("Bia");
+  await addMember(ana, bia.id);
+
+  await requestDeletion(ana);
+  expect(await listCirclesIRead(bia)).toEqual([]);
+  await cancelDeletion(ana);
+  expect((await listCirclesIRead(bia)).map((p) => p.id)).toEqual([ana.id]);
+
+  await requestDeletion(bia);
+  expect(await listMembers(ana)).toEqual([]);
+  await cancelDeletion(bia);
+  expect((await listMembers(ana)).map((p) => p.id)).toEqual([bia.id]);
 });

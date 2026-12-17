@@ -5,11 +5,48 @@ import type { Viewer } from "models/session";
 /** Ids de pessoa são texto (UUID ou o id do Better Auth); o resto nem chega ao banco. */
 const PERSON_ID = /^[A-Za-z0-9_-]{1,64}$/;
 
+const ALIAS = /^[a-z_]+$/;
+const PARAM = /^\$\d+$/;
+/** Alias da subconsulta de momentos: um alias de quem chama nunca pode ser este. */
+const INNER_MOMENT = "person_moment";
+
 /**
- * Quem olha pode ver que a pessoa existe? Só quando é ela mesma, quando está
- * no círculo dela ou quando lê pelo menos um momento dela (pelo predicado
- * único). Para todo o resto, inclusive id desconhecido ou malformado, é
- * falso: a página dela é o mesmo 404 de quem não existe. Uma consulta só.
+ * Trecho de WHERE: "quem olha pode ver a pessoa da linha `userAlias` de
+ * `users`". É a regra única de visibilidade de pessoa (perfil, mídia, listas):
+ * ela mesma; ou, sem pedido de exclusão aberto, quem está no círculo dela ou
+ * lê pelo menos um momento dela (pelo predicado único). O alias e o parâmetro
+ * (`$n`, com o `viewer.id`) são conferidos. As subconsultas usam aliases com
+ * algarismo (`c1`, `cm1`, `dr1`) e `person_moment`, que o chamador não pode usar.
+ */
+export function visiblePersonSql(
+  userAlias: string,
+  viewerParam: string,
+): string {
+  if (!ALIAS.test(userAlias) || userAlias === INNER_MOMENT) {
+    throw new Error("Alias de tabela inválido.");
+  }
+  if (!PARAM.test(viewerParam)) throw new Error("Parâmetro inválido.");
+  const u = userAlias;
+  const v = viewerParam;
+  return `(${u}.id = ${v}
+    OR (NOT EXISTS (
+      SELECT 1 FROM deletion_requests dr1
+       WHERE dr1.user_id = ${u}.id AND dr1.canceled_at IS NULL)
+    AND (EXISTS (
+      SELECT 1 FROM circles c1
+        JOIN circle_members cm1 ON cm1.circle_id = c1.id
+       WHERE c1.owner_id = ${u}.id AND cm1.user_id = ${v})
+    OR EXISTS (
+      SELECT 1 FROM moments ${INNER_MOMENT}
+       WHERE ${INNER_MOMENT}.author_id = ${u}.id
+         AND ${visibleMomentSql(INNER_MOMENT, v)}))))`;
+}
+
+/**
+ * Quem olha pode ver que a pessoa existe? Pela `visiblePersonSql`. Para todo
+ * o resto, inclusive id desconhecido ou malformado, é falso. Com pedido de
+ * exclusão aberto, só ela mesma a vê. A página dela é o mesmo 404 de quem não
+ * existe. Uma consulta só.
  */
 export async function canSeePerson(
   viewer: Viewer,
@@ -19,14 +56,7 @@ export async function canSeePerson(
   const result = await database.query<{ visible: boolean }>({
     text: `SELECT EXISTS (
              SELECT 1 FROM users u
-              WHERE u.id = $2
-                AND (u.id = $1
-                     OR EXISTS (SELECT 1 FROM circles c
-                                  JOIN circle_members cm ON cm.circle_id = c.id
-                                 WHERE c.owner_id = u.id AND cm.user_id = $1)
-                     OR EXISTS (SELECT 1 FROM moments m
-                                 WHERE m.author_id = u.id
-                                   AND ${visibleMomentSql("m", "$1")}))
+              WHERE u.id = $2 AND ${visiblePersonSql("u", "$1")}
            ) AS visible`,
     values: [viewer.id, personId],
   });

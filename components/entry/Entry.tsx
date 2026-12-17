@@ -3,6 +3,7 @@ import { SongLine } from "components/moment/SongLine";
 import type { Audience } from "lib/audience";
 import { COMODOS, comodoHref, type Comodo } from "lib/comodo";
 import { formatTime } from "lib/dates";
+import { mediaPath } from "lib/media";
 import { shelfName, tasteComodo } from "lib/taste";
 import type { Moment, SongSnapshot } from "models/moment-data";
 import { EntryActions } from "./EntryActions";
@@ -24,7 +25,14 @@ export type Work = {
   href?: string;
 };
 
-export type Photo = { src: string; alt: string };
+export type Photo = {
+  src: string;
+  alt: string;
+  /** Tamanho e prévia borrada (`data:`) das fotos de verdade; os protótipos não têm. */
+  width?: number;
+  height?: number;
+  placeholder?: string;
+};
 
 export type Reply = {
   name: string;
@@ -128,7 +136,9 @@ export function Entry({ entry, menu }: { entry: EntryData; menu?: ReactNode }) {
  * Um momento do diário como registro. Na M1 todo momento é "Só eu". O livro
  * ligado é o objeto do registro (com ou sem capa), e a música vai para a
  * linha da música. Sem livro, a música com capa vira disco ligado; sem capa,
- * fica na linha da música, mas a margem fica anil do mesmo jeito.
+ * fica na linha da música, mas a margem fica anil do mesmo jeito. As fotos
+ * vão pela rota estável (a permissão é conferida a cada carregamento); sem
+ * descrição, o leitor de tela ouve "Foto".
  */
 export function entryFromMoment(
   moment: Moment,
@@ -149,6 +159,18 @@ export function entryFromMoment(
     idea: moment.kind === "idea",
     body: moment.body,
   };
+  if (moment.media.length > 0) {
+    // Sem otimizador não há srcset: na grade (180 px de altura), a sm basta;
+    // uma foto sozinha aparece grande e leva a md.
+    const variant = moment.media.length > 1 ? "sm" : "md";
+    entry.photos = moment.media.map((photo) => ({
+      src: mediaPath(photo.id, variant),
+      alt: photo.alt ?? "Foto",
+      width: photo.width,
+      height: photo.height,
+      placeholder: photo.placeholder,
+    }));
+  }
   const song = moment.song;
   const taste = moment.taste;
   if (taste) {

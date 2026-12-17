@@ -12,10 +12,20 @@ import { DEFAULT_TZ, type Precision } from "lib/dates";
 import type { Audience } from "lib/audience";
 import { detectShortcut } from "lib/shortcuts";
 import type { Person } from "models/circle";
-import type { MomentKind, MomentTaste, SongSnapshot } from "models/moment-data";
+import type {
+  MomentKind,
+  MomentMedia,
+  MomentTaste,
+  SongSnapshot,
+} from "models/moment-data";
 import { DateChip, useDateChoice } from "./DateChip";
 import { ComposerTools } from "./ComposerTools";
 import { MusicPicker } from "./MusicPicker";
+import {
+  PhotoPicker,
+  photosFromMedia,
+  type PhotoPickerHandle,
+} from "./PhotoPicker";
 import {
   choiceFromTaste,
   tasteFieldValue,
@@ -33,6 +43,7 @@ export type ComposerMoment = {
   tz: string;
   song: SongSnapshot | null;
   taste: MomentTaste | null;
+  media: MomentMedia[];
 };
 
 const initialState: ActionResult = { ok: true };
@@ -72,6 +83,11 @@ export function Composer({
   const discButton = useRef<HTMLButtonElement>(null);
   const bookButton = useRef<HTMLButtonElement>(null);
   const filmButton = useRef<HTMLButtonElement>(null);
+  const [photos, setPhotos] = useState(() => photosFromMedia(moment?.media));
+  const photoButton = useRef<HTMLButtonElement>(null);
+  const photoPicker = useRef<PhotoPickerHandle>(null);
+  // Guardar espera as fotos que ainda sobem.
+  const busy = pending || photos.some((photo) => photo.status === "uploading");
   // Novo momento: o fuso do aparelho. Editar: o fuso em que ele foi escrito.
   const deviceTz = useSyncExternalStore(
     noSubscribe,
@@ -108,7 +124,7 @@ export function Composer({
         // Ctrl ou Cmd + Enter guarda, de qualquer campo.
         if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
           event.preventDefault();
-          if (!pending) event.currentTarget.requestSubmit();
+          if (!busy) event.currentTarget.requestSubmit();
         }
       }}
     >
@@ -134,10 +150,22 @@ export function Composer({
         Ctrl ou Cmd + Enter guarda.
       </p>
 
+      <PhotoPicker
+        photos={photos}
+        onChange={setPhotos}
+        trigger={photoButton}
+        handle={photoPicker}
+      />
+
       <div className={styles.tools}>
         <ComposerTools
-          available={["livro", "filme", "disco"]}
-          refs={{ livro: bookButton, filme: filmButton, disco: discButton }}
+          available={["livro", "filme", "disco", "foto"]}
+          refs={{
+            livro: bookButton,
+            filme: filmButton,
+            disco: discButton,
+            foto: photoButton,
+          }}
           expanded={
             musicOpen
               ? "disco"
@@ -148,6 +176,7 @@ export function Composer({
                   : null
           }
           onChoose={(comodo) => {
+            if (comodo === "foto") photoPicker.current?.pick();
             if (comodo === "disco") setMusicOpen(!musicOpen);
             const group = comodo === "livro" ? "book" : "film";
             if (comodo === "livro" || comodo === "filme") {
@@ -193,7 +222,7 @@ export function Composer({
         {/* Um momento tem uma obra só: livro, filme ou série. */}
         <input type="hidden" name="taste" value={tasteFieldValue(taste)} />
         <AudiencePicker saved={audience} members={members} />
-        <button className={styles.save} type="submit" disabled={pending}>
+        <button className={styles.save} type="submit" disabled={busy}>
           Guardar
         </button>
       </div>

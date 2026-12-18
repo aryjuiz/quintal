@@ -37,7 +37,7 @@ export function toPhotoRef(row: PhotoRow): PhotoRef {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** A foto de perfil e a capa de `ownerId`, ou 404 se o perfil não é visível. */
+/** A foto de perfil e a capa de `ownerId`; 404 se não existe ou está em exclusão. */
 export async function findProfilePhotos(
   viewer: Viewer,
   ownerId: string,
@@ -54,7 +54,7 @@ export async function findProfilePhotos(
            LEFT JOIN media c ON c.id = u.cover_media_id
              AND c.status = 'ready' AND c.owner_id = u.id
            WHERE u.id = $2
-             -- Quem vê o perfil é quem vê a pessoa: a mesma regra da foto.
+             -- Quem vê o perfil é a mesma regra da foto (toda conta, menos em exclusão).
              AND ${visibleProfileMediaSql("u", "$1")}`,
     values: [viewer.id, ownerId],
   });

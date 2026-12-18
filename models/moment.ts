@@ -19,6 +19,11 @@ import {
   type TasteInput,
 } from "models/moment-data";
 import { parseSongSnapshot } from "models/music";
+import {
+  parsePlaceInput,
+  resolvePlace,
+  type ResolvedPlace,
+} from "models/place";
 import type { Viewer } from "models/session";
 import {
   deleteOrphanManualItems,
@@ -72,15 +77,17 @@ export async function createMoment(
     now,
   );
   const tasteInput = parseTasteInput(input.taste);
+  const placeInput = input.place == null ? null : parsePlaceInput(input.place);
   const audience = parseAudience(input.audience);
   return database.withTransaction(async (client) => {
     const taste =
       tasteInput && (await resolveTaste(client, viewer, tasteInput));
+    const place = placeInput && (await resolvePlace(client, placeInput));
     const result = await client.query<MomentRow>({
       text: `INSERT INTO moments AS m (author_id, kind, body, occurred_at,
                occurred_tz, occurred_precision, context_song, taste_item_id,
-               taste_status, rating)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+               taste_status, rating, place_id, place_precision)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
              RETURNING ${COLUMNS}`,
       values: [
         viewer.id,
@@ -91,6 +98,7 @@ export async function createMoment(
         valid.occurredPrecision,
         songValue(valid.song),
         ...tasteValues(taste),
+        ...placeValues(place),
       ],
     });
     const moment = toMoment(result.rows[0]);
@@ -185,11 +193,18 @@ async function updateLocked(
     input.taste === undefined
       ? keptTaste(before)
       : await resolveOptional(client, viewer, parseTasteInput(input.taste));
+  const place =
+    input.place === undefined
+      ? keptPlace(before)
+      : input.place === null
+        ? null
+        : await resolvePlace(client, parsePlaceInput(input.place));
   const result = await client.query<MomentRow>({
     text: `UPDATE moments AS m
            SET kind = $3, body = $4, occurred_at = $5, occurred_tz = $6,
                occurred_precision = $7, context_song = $8, taste_item_id = $9,
-               taste_status = $10, rating = $11, updated_at = now()
+               taste_status = $10, rating = $11, place_id = $12,
+               place_precision = $13, updated_at = now()
            WHERE m.id = $2 AND ${LIVE_AUTHORED}
            RETURNING ${COLUMNS}`,
     values: [
@@ -202,12 +217,25 @@ async function updateLocked(
       valid.occurredPrecision,
       songValue(valid.song),
       ...tasteValues(taste),
+      ...placeValues(place),
     ],
   });
   if (before.taste?.item.provider === "manual") {
     await deleteOrphanManualItems(client, viewer.id);
   }
   return toMoment(result.rows[0]);
+}
+
+/** As duas colunas do lugar, na ordem do SQL: id e precisão. */
+function placeValues(place: ResolvedPlace | null) {
+  return [place?.placeId ?? null, place?.precision ?? null];
+}
+
+/** Ao editar sem mexer no lugar, fica a precisão que já estava gravada. */
+function keptPlace(moment: Moment): ResolvedPlace | null {
+  return moment.place
+    ? { placeId: moment.place.id, precision: moment.place.precision }
+    : null;
 }
 
 function keptTaste(moment: Moment): ResolvedTaste | null {

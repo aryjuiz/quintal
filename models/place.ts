@@ -1,7 +1,9 @@
+import type { PoolClient } from "pg";
 import database from "infra/database";
 import { ServiceError, ValidationError } from "infra/errors";
 import { searchPhoton, type PlaceEntry } from "infra/places/photon";
 import { isPlacePrecision, type Place, type PlacePrecision } from "lib/place";
+import { UUID, type PlaceInput } from "models/moment-data";
 import { consumeRateLimit } from "models/rate-limit";
 import type { Viewer } from "models/session";
 
@@ -135,4 +137,36 @@ export async function searchPlaces(
   const places = await upsertPlaces(entries);
   remember(key, now, places);
   return places;
+}
+
+/** O `{ placeId }` do formulário. Qualquer outra forma é "Lugar inválido.". */
+export function parsePlaceInput(value: unknown): PlaceInput {
+  const invalid = () => new ValidationError({ message: "Lugar inválido." });
+  if (value === null || typeof value !== "object" || Array.isArray(value)) {
+    throw invalid();
+  }
+  const placeId = (value as Record<string, unknown>).placeId;
+  if (typeof placeId !== "string" || !UUID.test(placeId)) throw invalid();
+  return { placeId };
+}
+
+/** As duas colunas do momento, na ordem do SQL: o lugar e a precisão. */
+export type ResolvedPlace = { placeId: string; precision: PlacePrecision };
+
+/**
+ * Confere que o lugar existe no catálogo e devolve a precisão dele agora: é a
+ * precisão do lugar escolhido, copiada para o momento na hora de guardar.
+ */
+export async function resolvePlace(
+  client: PoolClient,
+  input: PlaceInput,
+): Promise<ResolvedPlace> {
+  const result = await client.query<{ precision: PlacePrecision }>({
+    text: "SELECT precision FROM places WHERE id = $1",
+    values: [input.placeId],
+  });
+  if (result.rowCount === 0) {
+    throw new ValidationError({ message: "Lugar inválido." });
+  }
+  return { placeId: input.placeId, precision: result.rows[0].precision };
 }

@@ -7,10 +7,12 @@ import { KINDS, PRECISIONS } from "models/moment-data";
 import type {
   MomentInput,
   MomentKind,
+  PlaceInput,
   SongSnapshot,
   TasteInput,
 } from "models/moment-data";
 import { parseSongSnapshot } from "models/music";
+import { parsePlaceInput } from "models/place";
 import { parseTasteInput } from "models/taste";
 
 // A borda do composer: lê o formulário e devolve um MomentInput. O texto não
@@ -66,9 +68,24 @@ function tasteFromForm(formData: FormData): TasteInput | null | undefined {
   return parseTasteInput(parsed);
 }
 
+/** O campo oculto `place`, com as mesmas regras: ausente mantém, vazio tira. */
+function placeFromForm(formData: FormData): PlaceInput | null | undefined {
+  const value = formData.get("place");
+  if (value === null) return undefined;
+  if (typeof value !== "string") return parsePlaceInput(undefined);
+  if (value === "") return null;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(value);
+  } catch {
+    return parsePlaceInput(undefined);
+  }
+  return parsePlaceInput(parsed);
+}
+
 /**
  * Lê `body`, `kind`, `occurred_local`, `occurred_precision`, `occurred_tz`,
- * `song`, `taste` e `audience`. Data vazia fica de fora (o model usa agora); data
+ * `song`, `taste`, `place` e `audience`. Data vazia fica de fora (o model usa agora); data
  * impossível, tipo ou precisão desconhecidos viram ValidationError. O fuso vem
  * do aparelho, não da pessoa: um que o servidor não conhece vira São Paulo em
  * vez de travar o momento.
@@ -96,6 +113,8 @@ export function momentInputFromForm(formData: FormData): MomentInput {
   if (song !== undefined) input.song = song;
   const taste = tasteFromForm(formData);
   if (taste !== undefined) input.taste = taste;
+  const place = placeFromForm(formData);
+  if (place !== undefined) input.place = place;
 
   // Ausente (formulário antigo): editar mantém a plateia. Presente, vale.
   if (formData.get("audience") !== null) {

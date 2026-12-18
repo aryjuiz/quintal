@@ -1,4 +1,5 @@
 import { ValidationError } from "infra/errors";
+import type { Place } from "lib/place";
 import { ratingFromHalves, type ManualTaste } from "lib/taste";
 import type { TasteKind, TasteStatus } from "lib/taste";
 import {
@@ -68,9 +69,14 @@ export type Moment = {
   occurredPrecision: Precision;
   song: SongSnapshot | null;
   taste: MomentTaste | null;
+  /** O lugar, na precisão em que foi escolhido para este momento. */
+  place: Place | null;
   createdAt: Date;
   updatedAt: Date;
 };
+
+/** O lugar como chega do formulário: o id do catálogo de lugares. */
+export type PlaceInput = { placeId: string };
 
 export type MomentInput = {
   kind: MomentKind;
@@ -80,6 +86,8 @@ export type MomentInput = {
   occurredTz?: string;
   song?: SongSnapshot | null;
   taste?: TasteInput | null;
+  /** Ausente mantém o lugar; `null` tira. */
+  place?: PlaceInput | null;
   /** Quem lê: "private", "circle" ou "quintal". Conferido em `parseAudience`. */
   audience?: unknown;
 };
@@ -111,7 +119,7 @@ export function checkTimeZone(tz: string): void {
 export function validateMomentInput(
   input: MomentInput,
   now: Date,
-): Required<Omit<MomentInput, "taste" | "audience">> {
+): Required<Omit<MomentInput, "taste" | "audience" | "place">> {
   const body = typeof input.body === "string" ? input.body.trim() : "";
   if (body === "") throw invalid("Escreva alguma coisa antes de guardar.");
   if (Array.from(body).length > BODY_MAX) {
@@ -164,7 +172,11 @@ export const COLUMNS = `m.id, m.author_id, m.kind, m.body, m.occurred_at,
   (SELECT u.name FROM users u WHERE u.id = m.author_id) AS author_name,
   (SELECT u.username FROM users u WHERE u.id = m.author_id) AS author_username,
   (SELECT ${TASTE_ITEM_JSON("t")} FROM taste_items t
-    WHERE t.id = m.taste_item_id) AS taste_item`;
+    WHERE t.id = m.taste_item_id) AS taste_item,
+  (SELECT json_build_object('id', p.id, 'precision', m.place_precision,
+     'name', p.name, 'district', p.district, 'city', p.city,
+     'state', p.state, 'countryCode', p.country_code)
+    FROM places p WHERE p.id = m.place_id) AS place`;
 
 export type MomentRow = {
   id: string;
@@ -182,6 +194,7 @@ export type MomentRow = {
   taste_status: TasteStatus | null;
   rating: number | null;
   taste_item: TasteItem | null;
+  place: Place | null;
 };
 
 export function toMoment(row: MomentRow): Moment {
@@ -207,6 +220,7 @@ export function toMoment(row: MomentRow): Moment {
             rating: ratingFromHalves(row.rating),
           }
         : null,
+    place: row.place,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };

@@ -3,6 +3,7 @@ import { SongLine } from "components/moment/SongLine";
 import type { Audience } from "lib/audience";
 import { COMODOS, comodoHref, type Comodo } from "lib/comodo";
 import { formatTime } from "lib/dates";
+import { placeLabel } from "lib/place";
 import { shelfName, tasteComodo } from "lib/taste";
 import type { Moment, SongSnapshot } from "models/moment-data";
 import { EntryActions } from "./EntryActions";
@@ -149,6 +150,7 @@ export function entryFromMoment(
     idea: moment.kind === "idea",
     body: moment.body,
   };
+  if (moment.place) entry.place = placeLabel(moment.place);
   const song = moment.song;
   const taste = moment.taste;
   if (taste) {

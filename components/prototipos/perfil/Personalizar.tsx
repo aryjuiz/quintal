@@ -37,7 +37,8 @@ export function Personalizar({
         Seu diário
       </h2>
       <p className={styles.secaoFrase}>
-        Só muda o seu caderno: quem lê o círculo vê cada um do seu jeito.
+        Aparece no seu diário e no seu perfil. No círculo, todo mundo fica na
+        letra de sempre.
       </p>
 
       <label className={styles.campo}>

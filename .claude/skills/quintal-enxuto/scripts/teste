@@ -9,9 +9,36 @@
 # Só reaproveita o servidor da porta 3000 se ele rodar deste diretório: o de
 # outro worktree serviria o código de outro branch. O código de saída é o do
 # Jest.
+#
+# Pega a trava compartilhada antes de tocar no banco (obstáculo 35): o Jest
+# apaga o quintal_dev, e duas sessões ao mesmo tempo apagam uma a outra.
+# Quem já segura a trava num script por fora exporta QUINTAL_TRAVA_PEGA=1.
 set -euo pipefail
 
 cd "$(git rev-parse --show-toplevel)"
+
+TRAVA=/tmp/quintal-npm-test.lock
+trava_minha=""
+next_pid=""
+# Solta a trava e derruba o next dev em qualquer saída, inclusive por erro.
+cleanup() {
+  if [[ -n "$next_pid" ]]; then
+    kill "$next_pid" 2>/dev/null || true
+    wait "$next_pid" 2>/dev/null || true
+  fi
+  if [[ -n "$trava_minha" ]]; then
+    rmdir "$TRAVA" 2>/dev/null || true
+  fi
+}
+trap cleanup EXIT
+
+if [[ -z "${QUINTAL_TRAVA_PEGA:-}" ]]; then
+  until mkdir "$TRAVA" 2>/dev/null; do
+    echo "Esperando a trava $TRAVA (outra sessão está testando)." >&2
+    sleep 15
+  done
+  trava_minha=1
+fi
 
 export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
 # shellcheck disable=SC1091
@@ -21,19 +48,12 @@ nvm use >/dev/null
 npm run --silent services:up >/dev/null 2>&1
 npm run --silent services:wait:database >/dev/null
 
-next_pid=""
-cleanup() {
-  if [[ -n "$next_pid" ]]; then
-    kill "$next_pid" 2>/dev/null || true
-    wait "$next_pid" 2>/dev/null || true
-  fi
-}
-trap cleanup EXIT
-
 root="$(pwd -P)"
 listeners="$(lsof -tiTCP:3000 -sTCP:LISTEN -n -P 2>/dev/null || true)"
 if [[ -z "$listeners" ]]; then
-  npx next dev >/dev/null 2>&1 &
+  # O mesmo endereço falso de senhas vazadas que o `npm test` usa: sem ele,
+  # os testes de senha vazada falham sempre.
+  PWNED_PASSWORDS_URL=http://127.0.0.1:3901/range/ npx next dev >/dev/null 2>&1 &
   next_pid=$!
 else
   for pid in $listeners; do

@@ -2,8 +2,13 @@ services:
   database:
     container_name: quintal-postgres
     image: postgres:18-alpine
-    env_file:
-      - ../.env.development
+    # Só o que o Postgres lê, com os mesmos valores do .env.development. Um
+    # env_file inteiro recriaria o container a cada variável nova do app (como
+    # STORAGE_*) que muda entre worktrees.
+    environment:
+      POSTGRES_USER: local_user
+      POSTGRES_PASSWORD: local_password
+      POSTGRES_DB: quintal_dev
     # Só nesta máquina: na rede do café ninguém lê o banco de dev.
     ports:
       - "127.0.0.1:5433:5432"

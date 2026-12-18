@@ -83,6 +83,30 @@ export function estiloDoDiario(estilo: EstiloDiario): CSSProperties {
   } as CSSProperties;
 }
 
+/**
+ * O estilo guardado no banco, campo a campo: um valor fora das listas (de uma
+ * versão antiga) cai no padrão em vez de derrubar a página.
+ */
+export function estiloOuPadrao(row: {
+  cor: unknown;
+  capa: unknown;
+  letra: unknown;
+}): EstiloDiario {
+  const ou = <T extends string>(
+    lista: Record<T, unknown>,
+    valor: unknown,
+    padrao: T,
+  ): T =>
+    typeof valor === "string" && Object.hasOwn(lista, valor)
+      ? (valor as T)
+      : padrao;
+  return {
+    cor: ou(CORES, row.cor, ESTILO_PADRAO.cor),
+    capa: ou(CAPAS, row.capa, ESTILO_PADRAO.capa),
+    letra: ou(LETRAS, row.letra, ESTILO_PADRAO.letra),
+  };
+}
+
 /** Confere a escolha de quem veio da borda: só valem as opções das listas. */
 export function estiloValido(input: {
   cor: unknown;

@@ -1,6 +1,12 @@
 import { readFileSync } from "node:fs";
 import { contrastRatio, parseLightDark } from "lib/contrast";
-import { CORES, ESTILO_PADRAO, estiloDoDiario, estiloValido } from "lib/diario";
+import {
+  CORES,
+  ESTILO_PADRAO,
+  estiloDoDiario,
+  estiloOuPadrao,
+  estiloValido,
+} from "lib/diario";
 
 const css = readFileSync("design/tokens.css", "utf8");
 const token = (name: string): { light: string; dark: string } => {
@@ -67,4 +73,21 @@ test("estiloDoDiario sets --cafe and --font-escrita, not --font-read", () => {
     `color-mix(in srgb, ${css["--cafe"]} 35%, var(--margem))`,
   );
   expect(css).not.toHaveProperty("--font-read");
+});
+
+test("estiloOuPadrao keeps a valid trio and falls back field by field", () => {
+  const ok = { cor: "ameixa", capa: "pauta", letra: "maquina" };
+  expect(estiloOuPadrao(ok)).toEqual(ok);
+  expect(estiloOuPadrao({ ...ok, cor: "vermelho" })).toEqual({
+    ...ok,
+    cor: ESTILO_PADRAO.cor,
+  });
+  expect(estiloOuPadrao({ ...ok, capa: "toString", letra: "x" })).toEqual({
+    cor: "ameixa",
+    capa: ESTILO_PADRAO.capa,
+    letra: ESTILO_PADRAO.letra,
+  });
+  expect(estiloOuPadrao({ cor: "a", capa: "b", letra: "c" })).toEqual(
+    ESTILO_PADRAO,
+  );
 });

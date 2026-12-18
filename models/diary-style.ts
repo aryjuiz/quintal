@@ -1,6 +1,6 @@
 import database from "infra/database";
 import { NotFoundError } from "infra/errors";
-import { estiloValido, type EstiloDiario } from "lib/diario";
+import { estiloOuPadrao, estiloValido, type EstiloDiario } from "lib/diario";
 import type { Viewer } from "models/session";
 
 /**
@@ -22,12 +22,12 @@ export async function findDiaryStyle(
   });
   const row = result.rows[0];
   if (!row) throw new NotFoundError();
-  // O CHECK do banco garante que os três valores são das listas.
-  return {
+  // O CHECK do banco só vale para o que for gravado de agora em diante.
+  return estiloOuPadrao({
     cor: row.diary_color,
     capa: row.diary_cover,
     letra: row.diary_font,
-  } as EstiloDiario;
+  });
 }
 
 /** Guarda o estilo do diário de quem está olhando, e só dele. */

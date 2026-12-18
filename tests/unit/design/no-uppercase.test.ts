@@ -3,13 +3,14 @@ import { join, relative } from "node:path";
 
 // A identidade do caderno não usa caixa alta nem sobretítulos: a hierarquia
 // vem de tamanho, peso e posição. Por ora o teste cobre os protótipos, os
-// Cômodos e o composer; as outras telas da M1 entram quando migrarem.
+// Cômodos, o composer e o perfil; as outras telas da M1 entram quando migrarem.
 
 const ROOT = join(__dirname, "..", "..", "..");
 const DIRS = [
   join(ROOT, "components", "prototipos"),
   join(ROOT, "components", "comodos"),
   join(ROOT, "components", "composer"),
+  join(ROOT, "components", "profile"),
 ];
 
 function sources(dir: string): string[] {
@@ -22,7 +23,7 @@ function sources(dir: string): string[] {
 
 const styles = (dir: string) => sources(dir).filter((p) => p.endsWith(".css"));
 
-test("no prototype, room or composer style sets uppercase or small caps", () => {
+test("no prototype, room, composer or profile style sets uppercase or small caps", () => {
   const offenders = DIRS.flatMap(styles)
     .filter((path) => /uppercase|small-caps/.test(readFileSync(path, "utf8")))
     .map((path) => relative(ROOT, path));

@@ -1,0 +1,230 @@
+/*
+ * O perfil como a capa do caderno. A capa leva o padrão (capa.module.css) e
+ * a tinta do diário (--cafe, que a pessoa escolhe), a etiqueta com o título
+ * e, embaixo, a margem de sempre: o rosto em cima da linha e, mais abaixo,
+ * "agora" no lugar do dia. O resto de /eu continua na mesma folha.
+ */
+
+.perfil {
+  --capa-h: 208px;
+  --rosto: 92px;
+
+  position: relative;
+  min-width: 0;
+  padding-bottom: var(--space-7);
+}
+
+@media (max-width: 759px) {
+  .perfil {
+    --capa-h: 156px;
+    --rosto: 72px;
+  }
+}
+
+/* A linha da margem, da capa para baixo, tingida com a tinta do diário */
+.perfil::before {
+  content: "";
+  position: absolute;
+  top: var(--capa-h);
+  bottom: 0;
+  left: var(--margem-x);
+  width: 1px;
+  background: var(--margem-diario, var(--margem));
+  pointer-events: none;
+}
+
+/* ---------- A capa ---------- */
+
+.topo {
+  position: relative;
+}
+
+.capa {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: var(--capa-h);
+  padding-left: calc(var(--margem-x) + 24px);
+  overflow: hidden;
+}
+
+/* A etiqueta do caderno, com o título do diário */
+.etiqueta {
+  max-width: min(80%, 22rem);
+  margin: 0;
+  padding: 10px 18px 11px;
+  border-radius: 3px;
+  background: var(--folha);
+  box-shadow:
+    inset 0 0 0 4px var(--folha),
+    inset 0 0 0 5px color-mix(in srgb, var(--cafe) 45%, var(--folha)),
+    0 1px 2px rgb(36 32 29 / 0.18);
+  color: var(--cafe);
+  font-family: var(--font-read);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: var(--read-tracking);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+/* ---------- O rosto em cima da margem ---------- */
+
+.rosto {
+  position: absolute;
+  top: calc(var(--capa-h) - var(--rosto) / 2);
+  left: calc(var(--margem-x) - var(--rosto) / 2);
+  z-index: 1;
+  display: block;
+}
+
+.rosto > span {
+  --avatar-size: var(--rosto);
+
+  box-shadow: 0 0 0 4px var(--folha);
+}
+
+/* ---------- Nome, @, editar e bio ---------- */
+
+.quem {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px var(--space-4);
+  align-items: start;
+  padding: calc(var(--rosto) / 2 + 14px) 24px 22px calc(var(--margem-x) + 24px);
+}
+
+.nome {
+  grid-row: 1;
+  grid-column: 1;
+  margin: 0;
+  color: var(--tinta);
+  font-family: var(--font-ui);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.usuario {
+  grid-column: 1;
+  margin: 0;
+  color: var(--tinta-2);
+  font-size: 15px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.editar {
+  display: inline-flex;
+  grid-row: 1;
+  grid-column: 2;
+  gap: 6px;
+  align-items: center;
+  align-self: start;
+  min-height: var(--target-min);
+  margin-top: calc(var(--rosto) / -2 - 8px);
+  padding: 0 14px;
+  border: 1px solid var(--pauta);
+  border-radius: 6px;
+  background: var(--folha);
+  color: var(--tinta);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+/* No celular a coluna do botão apertava o nome: ele ganha a linha inteira e o botão desce. */
+@media (max-width: 759px) {
+  .quem {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .editar {
+    grid-row: auto;
+    grid-column: 1;
+    justify-self: start;
+    margin-top: 8px;
+  }
+}
+
+.bio {
+  grid-column: 1 / -1;
+  max-width: 34em;
+  margin: 4px 0 0;
+  color: var(--tinta-2);
+  font-family: var(--font-escrita);
+  font-size: 17px;
+  letter-spacing: var(--read-tracking);
+  line-height: var(--leading-read);
+}
+
+/* ---------- O resto da folha: caminhos e seções ---------- */
+
+.caminhos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
+  margin: 0;
+  padding: 4px 24px 4px calc(var(--margem-x) + 24px);
+  border-top: 1px solid var(--pauta);
+  list-style: none;
+}
+
+.caminhos a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+  color: var(--tinta);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--tinta-3);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.secao {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-6) 24px 0 calc(var(--margem-x) + 24px);
+  border-top: 1px solid var(--pauta);
+  margin-top: var(--space-6);
+  scroll-margin-top: var(--space-4);
+}
+
+.secao > * {
+  max-width: 40rem;
+}
+
+.secaoTitulo {
+  margin: 0;
+  color: var(--tinta);
+  font-family: var(--font-ui);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .editar:hover {
+    border-color: var(--tinta-3);
+  }
+
+  .caminhos a:hover {
+    text-decoration-color: currentcolor;
+  }
+}
+
+@media (max-width: 759px) {
+  .quem,
+  .caminhos,
+  .secao {
+    padding-right: 16px;
+  }
+
+  .etiqueta {
+    max-width: calc(100% - 24px);
+    font-size: 17px;
+  }
+}

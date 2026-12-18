@@ -135,6 +135,20 @@
   text-decoration: none;
 }
 
+/* No celular a coluna do botão apertava o nome: ele ganha a linha inteira e o botão desce. */
+@media (max-width: 759px) {
+  .quem {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .editar {
+    grid-row: auto;
+    grid-column: 1;
+    justify-self: start;
+    margin-top: 8px;
+  }
+}
+
 .bio {
   grid-column: 1 / -1;
   max-width: 34em;

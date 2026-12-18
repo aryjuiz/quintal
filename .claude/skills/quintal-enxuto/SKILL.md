@@ -15,7 +15,7 @@ Complementa `superpowers:subagent-driven-development`; não substitui o processo
 .claude/skills/quintal-enxuto/scripts/teste tests/integration/models/moment.test.ts
 ```
 
-Faz o `nvm use`, sobe Postgres e Mailpit, sobe um `next dev` se a porta 3000 estiver livre (e derruba no fim) e roda o Jest em série com `--silent`. Imprime só o resumo e o detalhe das falhas; o código de saída é o do Jest. Resolve o obstáculo 11 (`npm test -- <caminhos>` não filtra).
+Pega a trava `/tmp/quintal-npm-test.lock` antes de tocar no banco e solta no fim, mesmo com erro (obstáculo 35). Não embrulhe a chamada com outro `until mkdir`: o script esperaria uma trava que o embrulho segura. Quem já segura a trava por fora exporta `QUINTAL_TRAVA_PEGA=1`. Depois faz o `nvm use`, sobe Postgres e Mailpit, sobe um `next dev` com o mesmo `PWNED_PASSWORDS_URL` do `npm test` se a porta 3000 estiver livre (e derruba no fim) e roda o Jest em série com `--silent`. Imprime só o resumo e o detalhe das falhas; o código de saída é o do Jest. Resolve o obstáculo 11 (`npm test -- <caminhos>` não filtra).
 
 - Para iterar, use sempre este script com os caminhos da tarefa.
 - Antes de cada commit, ainda rode a suíte inteira (pelo script) mais Prettier, ESLint e typecheck.

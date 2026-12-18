@@ -10,28 +10,54 @@ const PARAM = /^\$\d+$/;
 /** Alias da subconsulta de momentos: um alias de quem chama nunca pode ser este. */
 const INNER_MOMENT = "person_moment";
 
+/** Confere o alias e o parâmetro antes de entrarem no SQL. */
+function checkSqlNames(userAlias: string, viewerParam: string): void {
+  if (!ALIAS.test(userAlias) || userAlias === INNER_MOMENT) {
+    throw new Error("Alias de tabela inválido.");
+  }
+  if (!PARAM.test(viewerParam)) throw new Error("Parâmetro inválido.");
+}
+
+/** Sem pedido de exclusão aberto para a conta da linha (sem conferir nomes). */
+function noOpenDeletionSql(u: string): string {
+  return `NOT EXISTS (
+      SELECT 1 FROM deletion_requests dr1
+       WHERE dr1.user_id = ${u}.id AND dr1.canceled_at IS NULL)`;
+}
+
+/**
+ * Trecho de WHERE: "a conta da linha `userAlias` de `users` está ativa para
+ * quem olha": é a própria pessoa, ou ela não tem pedido de exclusão aberto.
+ * Não diz nada sobre ler a pessoa; serve ao que toda conta do Quintal vê (a
+ * foto de perfil e a capa). O alias e o parâmetro (`$n`, com o `viewer.id`)
+ * são conferidos; a subconsulta usa `dr1`, que o chamador não pode usar.
+ */
+export function activePersonSql(
+  userAlias: string,
+  viewerParam: string,
+): string {
+  checkSqlNames(userAlias, viewerParam);
+  return `(${userAlias}.id = ${viewerParam} OR ${noOpenDeletionSql(userAlias)})`;
+}
+
 /**
  * Trecho de WHERE: "quem olha pode ver a pessoa da linha `userAlias` de
  * `users`". É a regra única de visibilidade de pessoa (perfil, mídia, listas):
- * ela mesma; ou, sem pedido de exclusão aberto, quem está no círculo dela ou
- * lê pelo menos um momento dela (pelo predicado único). O alias e o parâmetro
- * (`$n`, com o `viewer.id`) são conferidos. As subconsultas usam aliases com
- * algarismo (`c1`, `cm1`, `dr1`) e `person_moment`, que o chamador não pode usar.
+ * ela mesma; ou, sem pedido de exclusão aberto (o de `activePersonSql`), quem
+ * está no círculo dela ou lê pelo menos um momento dela (pelo predicado único).
+ * O alias e o parâmetro (`$n`, com o `viewer.id`) são conferidos. As
+ * subconsultas usam aliases com algarismo (`c1`, `cm1`, `dr1`) e
+ * `person_moment`, que o chamador não pode usar.
  */
 export function visiblePersonSql(
   userAlias: string,
   viewerParam: string,
 ): string {
-  if (!ALIAS.test(userAlias) || userAlias === INNER_MOMENT) {
-    throw new Error("Alias de tabela inválido.");
-  }
-  if (!PARAM.test(viewerParam)) throw new Error("Parâmetro inválido.");
+  checkSqlNames(userAlias, viewerParam);
   const u = userAlias;
   const v = viewerParam;
   return `(${u}.id = ${v}
-    OR (NOT EXISTS (
-      SELECT 1 FROM deletion_requests dr1
-       WHERE dr1.user_id = ${u}.id AND dr1.canceled_at IS NULL)
+    OR (${noOpenDeletionSql(u)}
     AND (EXISTS (
       SELECT 1 FROM circles c1
         JOIN circle_members cm1 ON cm1.circle_id = c1.id

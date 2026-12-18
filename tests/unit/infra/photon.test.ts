@@ -77,20 +77,23 @@ test("point asks for no layer and drops what is not a named place", async () => 
   const found = await searchPhoton("Paraty", "point", fetchImpl);
   expect(urlOf(fetchImpl).searchParams.getAll("layer")).toEqual([]);
   const keys = found.map((p) => p.osmId);
-  // Fora: osm_key place (Paraty município), boundary, a loja com número.
+  // Fora: osm_key place (Paraty município) e boundary.
   expect(keys).not.toContain(1277591);
   expect(keys).not.toContain(14602147);
-  expect(keys).not.toContain(14349999705);
-  // Ficam: a atração e o restaurante com nome, sem número.
-  expect(keys).toEqual(expect.arrayContaining([6701850285, 3714099577]));
+  // Ficam: lugares com nome, também o que tem número de casa (a loja 2950).
+  expect(keys).toEqual(
+    expect.arrayContaining([6701850285, 3714099577, 14349999705]),
+  );
   for (const place of found) expect(place.precision).toBe("point");
 });
 
-test("point drops a result with a housenumber, no name, or a place, highway or unnamed building", async () => {
+test("point keeps a named place with a housenumber; drops no name, or a place, highway or unnamed building", async () => {
   const run = async (body: unknown) =>
     (await searchPhoton("café", "point", fake(body))).length;
-  expect(await run(cafe)).toBe(0); // housenumber 365
-  expect(await run(withProps(cafe, 0, { housenumber: undefined }))).toBe(1);
+  expect(await run(cafe)).toBe(1); // nomeado, housenumber 365
+  expect(
+    await run(withProps(cafe, 0, { housenumber: "10", name: undefined })),
+  ).toBe(0); // endereço sem nome
   expect(
     await run(withProps(cafe, 0, { housenumber: undefined, name: undefined })),
   ).toBe(0);

@@ -43,11 +43,11 @@ const clean = (value: unknown): string | null => {
 };
 
 /**
- * Um ponto é um lugar com nome, nunca um endereço: fora o que tem número de
- * casa, o que é divisão do mapa (`place`, `boundary`) e o que é rua.
+ * Um ponto é um lugar com nome (o endereço sem nome já cai por falta de
+ * `name`): fora o que é divisão do mapa (`place`, `boundary`) e o que é rua.
+ * Um lugar com nome e número de casa fica.
  */
 function isNamedPoint(props: Record<string, unknown>): boolean {
-  if (text(props.housenumber) !== null) return false;
   return !["place", "highway", "boundary"].includes(String(props.osm_key));
 }
 

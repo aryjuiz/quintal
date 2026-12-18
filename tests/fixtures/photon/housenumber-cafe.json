@@ -1,0 +1,26 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_type": "N",
+        "osm_id": 5210966682,
+        "osm_key": "amenity",
+        "osm_value": "cafe",
+        "type": "house",
+        "housenumber": "365",
+        "name": "Café Girondino",
+        "street": "Rua Boa Vista",
+        "locality": "Glicério",
+        "district": "Sé",
+        "city": "São Paulo",
+        "state": "São Paulo",
+        "country": "Brasil",
+        "postcode": "01014-001",
+        "countrycode": "BR"
+      },
+      "geometry": { "type": "Point", "coordinates": [-46.6341124, -23.5445218] }
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 import { ServiceError } from "infra/errors";
 import { logger } from "infra/logger";
 
-export type Provider = "itunes" | "deezer" | "openlibrary" | "tmdb";
+export type Provider = "itunes" | "deezer" | "openlibrary" | "tmdb" | "photon";
 
 const TIMEOUT_MS = 4000;
 const APP = "Quintal/0.1";

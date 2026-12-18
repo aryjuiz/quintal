@@ -1,0 +1,215 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_type": "R",
+        "osm_id": 1277591,
+        "osm_key": "place",
+        "osm_value": "municipality",
+        "type": "city",
+        "name": "Paraty",
+        "state": "Rio de Janeiro",
+        "country": "Brasil",
+        "postcode": "23970-000",
+        "countrycode": "BR",
+        "extra": { "admin_level": "8" },
+        "extent": [-44.8893206, -22.9141538, -44.5024367, -23.3689073]
+      },
+      "geometry": { "type": "Point", "coordinates": [-44.7154196, -23.2196461] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_type": "R",
+        "osm_id": 3119427,
+        "osm_key": "place",
+        "osm_value": "village",
+        "type": "city",
+        "name": "Parata",
+        "county": "Haute-Corse",
+        "state": "Corse",
+        "country": "France",
+        "postcode": "20229",
+        "countrycode": "FR",
+        "extra": { "admin_level": "8" },
+        "extent": [9.4020741, 42.3767989, 9.432826, 42.3549821]
+      },
+      "geometry": { "type": "Point", "coordinates": [9.4091248, 42.3701443] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_type": "R",
+        "osm_id": 41589,
+        "osm_key": "place",
+        "osm_value": "village",
+        "type": "city",
+        "name": "Palata",
+        "county": "Campobasso",
+        "state": "Molise",
+        "country": "Italia",
+        "postcode": "86037",
+        "countrycode": "IT",
+        "extra": { "admin_level": "8" },
+        "extent": [14.7620361, 41.921399, 14.8846799, 41.8310968]
+      },
+      "geometry": { "type": "Point", "coordinates": [14.785357, 41.8905148] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_type": "R",
+        "osm_id": 296537,
+        "osm_key": "place",
+        "osm_value": "municipality",
+        "type": "city",
+        "name": "Araquari",
+        "state": "Santa Catarina",
+        "country": "Brasil",
+        "countrycode": "BR",
+        "extra": { "admin_level": "8" },
+        "extent": [-48.908624, -26.286, -48.6507409, -26.5990119]
+      },
+      "geometry": { "type": "Point", "coordinates": [-48.7210994, -26.3703324] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_type": "R",
+        "osm_id": 18417175,
+        "osm_key": "place",
+        "osm_value": "village",
+        "type": "city",
+        "name": "Паданы",
+        "county": "Медвежьегорский муниципальный округ",
+        "state": "Карелия",
+        "country": "Россия",
+        "countrycode": "RU",
+        "extent": [33.3787009, 63.2988984, 33.4273437, 63.2737395]
+      },
+      "geometry": { "type": "Point", "coordinates": [33.41502, 63.28297] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_type": "R",
+        "osm_id": 19013514,
+        "osm_key": "place",
+        "osm_value": "municipality",
+        "type": "city",
+        "name": "Pîrîta",
+        "county": "Raionul Dubăsari",
+        "country": "Moldova",
+        "postcode": "MD-4575",
+        "countrycode": "MD",
+        "extra": { "admin_level": "8" },
+        "extent": [29.0850771, 47.2507656, 29.2614753, 47.0748098]
+      },
+      "geometry": { "type": "Point", "coordinates": [29.1189297, 47.1039208] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_type": "N",
+        "osm_id": 273880426,
+        "osm_key": "place",
+        "osm_value": "village",
+        "type": "city",
+        "name": "Папрат",
+        "county": "Джебел",
+        "state": "Кърджали",
+        "country": "Бългaрия",
+        "postcode": "6850",
+        "countrycode": "BG"
+      },
+      "geometry": { "type": "Point", "coordinates": [25.2786788, 41.5149073] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_type": "N",
+        "osm_id": 463257308,
+        "osm_key": "place",
+        "osm_value": "village",
+        "type": "city",
+        "name": "Parța",
+        "county": "Timiș",
+        "country": "România",
+        "postcode": "307396",
+        "countrycode": "RO"
+      },
+      "geometry": { "type": "Point", "coordinates": [21.1387727, 45.6288773] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_type": "N",
+        "osm_id": 31346305,
+        "osm_key": "place",
+        "osm_value": "village",
+        "type": "city",
+        "name": "Paproty",
+        "county": "powiat sławieński",
+        "state": "województwo zachodniopomorskie",
+        "country": "Polska",
+        "postcode": "76-142",
+        "countrycode": "PL"
+      },
+      "geometry": { "type": "Point", "coordinates": [16.56798, 54.29542] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_type": "R",
+        "osm_id": 5627856,
+        "osm_key": "place",
+        "osm_value": "village",
+        "type": "city",
+        "name": "Parada",
+        "county": "Viana do Castelo",
+        "country": "Portugal",
+        "countrycode": "PT",
+        "extra": { "admin_level": "8" },
+        "extent": [-8.538933, 41.9301487, -8.4932893, 41.9051767]
+      },
+      "geometry": { "type": "Point", "coordinates": [-8.5248816, 41.919291] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_type": "N",
+        "osm_id": 902952989,
+        "osm_key": "place",
+        "osm_value": "village",
+        "type": "city",
+        "name": "Parade",
+        "county": "Mouhoun",
+        "state": "Mouhoun",
+        "country": "Burkina Faso",
+        "countrycode": "BF"
+      },
+      "geometry": { "type": "Point", "coordinates": [-3.3342718, 12.3537363] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_type": "R",
+        "osm_id": 3554117,
+        "osm_key": "place",
+        "osm_value": "village",
+        "type": "city",
+        "name": "Палатки",
+        "county": "Берестинський район",
+        "state": "Харківська область",
+        "country": "Україна",
+        "postcode": "63258",
+        "countrycode": "UA",
+        "extra": { "admin_level": "9" },
+        "extent": [35.6992961, 49.5958921, 35.7330618, 49.5812131]
+      },
+      "geometry": { "type": "Point", "coordinates": [35.7155784, 49.5885089] }
+    }
+  ]
+}

@@ -1,0 +1,214 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_type": "R",
+        "osm_id": 3186227,
+        "osm_key": "place",
+        "osm_value": "suburb",
+        "type": "district",
+        "name": "Lapa",
+        "city": "Rio de Janeiro",
+        "state": "Rio de Janeiro",
+        "country": "Brasil",
+        "countrycode": "BR",
+        "extra": { "admin_level": "10" },
+        "extent": [-43.186707, -22.9102226, -43.1757202, -22.9179725]
+      },
+      "geometry": { "type": "Point", "coordinates": [-43.1822358, -22.9130257] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_type": "R",
+        "osm_id": 3049357,
+        "osm_key": "place",
+        "osm_value": "suburb",
+        "type": "district",
+        "name": "Lapa",
+        "city": "São Paulo",
+        "state": "São Paulo",
+        "country": "Brasil",
+        "countrycode": "BR",
+        "extra": { "admin_level": "9" },
+        "extent": [-46.7262422, -23.507947, -46.685283, -23.541028]
+      },
+      "geometry": { "type": "Point", "coordinates": [-46.7043491, -23.5215756] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_type": "N",
+        "osm_id": 2293958237,
+        "osm_key": "place",
+        "osm_value": "village",
+        "type": "district",
+        "name": "Lapa",
+        "city": "Giresun",
+        "state": "Giresun",
+        "country": "Türkiye",
+        "countrycode": "TR"
+      },
+      "geometry": { "type": "Point", "coordinates": [38.3505487, 40.8030232] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_type": "N",
+        "osm_id": 2402585245,
+        "osm_key": "place",
+        "osm_value": "village",
+        "type": "district",
+        "name": "Lapa",
+        "city": "Bayat",
+        "state": "Çorum",
+        "country": "Türkiye",
+        "postcode": "19802",
+        "countrycode": "TR"
+      },
+      "geometry": { "type": "Point", "coordinates": [34.1535221, 40.7742481] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_type": "R",
+        "osm_id": 18974304,
+        "osm_key": "place",
+        "osm_value": "village",
+        "type": "district",
+        "name": "Lapat",
+        "city": "Plaški",
+        "county": "Karlovačka županija",
+        "country": "Hrvatska",
+        "countrycode": "HR",
+        "extra": { "admin_level": "8" },
+        "extent": [15.3775782, 45.0806516, 15.4238959, 45.0544643]
+      },
+      "geometry": { "type": "Point", "coordinates": [15.3902402, 45.0698905] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_type": "N",
+        "osm_id": 12912126597,
+        "osm_key": "place",
+        "osm_value": "village",
+        "type": "district",
+        "name": "拉巴",
+        "city": "昌都市 ཆབ་མདོ་གྲོང་ཁྱེར།",
+        "state": "西藏自治区 བོད་རང་སྐྱོང་ལྗོངས།",
+        "country": "中国",
+        "countrycode": "CN"
+      },
+      "geometry": { "type": "Point", "coordinates": [98.9071942, 30.3986313] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_type": "N",
+        "osm_id": 10253054171,
+        "osm_key": "place",
+        "osm_value": "village",
+        "type": "district",
+        "name": "拉巴",
+        "city": "昌都市 ཆབ་མདོ་གྲོང་ཁྱེར།",
+        "state": "西藏自治区 བོད་རང་སྐྱོང་ལྗོངས།",
+        "country": "中国",
+        "countrycode": "CN"
+      },
+      "geometry": { "type": "Point", "coordinates": [97.4271564, 29.6466314] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_type": "N",
+        "osm_id": 2020719551,
+        "osm_key": "place",
+        "osm_value": "suburb",
+        "type": "locality",
+        "name": "Lapad",
+        "district": "Gradski kotar Lapad",
+        "city": "Dubrovnik",
+        "county": "Dubrovačko-neretvanska županija",
+        "country": "Hrvatska",
+        "postcode": "20103",
+        "countrycode": "HR"
+      },
+      "geometry": { "type": "Point", "coordinates": [18.0765953, 42.6562385] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_type": "N",
+        "osm_id": 1497970205,
+        "osm_key": "place",
+        "osm_value": "village",
+        "type": "district",
+        "name": "Lapas",
+        "city": "Torres Novas",
+        "county": "Santarém",
+        "country": "Portugal",
+        "postcode": "2350-087",
+        "countrycode": "PT"
+      },
+      "geometry": { "type": "Point", "coordinates": [-8.5534893, 39.4936137] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_type": "R",
+        "osm_id": 114155,
+        "osm_key": "boundary",
+        "osm_value": "administrative",
+        "type": "district",
+        "name": "Lapanouse",
+        "city": "Sévérac d'Aveyron",
+        "county": "Aveyron",
+        "state": "Occitanie",
+        "country": "France",
+        "postcode": "12150",
+        "countrycode": "FR",
+        "extra": { "admin_level": "9" },
+        "extent": [2.9784841, 44.3778724, 3.0667613, 44.3164245]
+      },
+      "geometry": { "type": "Point", "coordinates": [3.0156865, 44.3471345] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_type": "R",
+        "osm_id": 10664334,
+        "osm_key": "place",
+        "osm_value": "quarter",
+        "type": "locality",
+        "name": "La Paz",
+        "district": "Fuencarral-El Pardo",
+        "city": "Madrid",
+        "state": "Comunidad de Madrid",
+        "country": "España",
+        "countrycode": "ES",
+        "extra": { "admin_level": "10" },
+        "extent": [-3.7092546, 40.4900933, -3.6852275, 40.4739835]
+      },
+      "geometry": { "type": "Point", "coordinates": [-3.6966318, 40.4812105] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_type": "N",
+        "osm_id": 2402585320,
+        "osm_key": "place",
+        "osm_value": "village",
+        "type": "district",
+        "name": "Yoncalı",
+        "city": "Bayat",
+        "state": "Çorum",
+        "country": "Türkiye",
+        "countrycode": "TR"
+      },
+      "geometry": { "type": "Point", "coordinates": [34.173534, 40.784348] }
+    }
+  ]
+}

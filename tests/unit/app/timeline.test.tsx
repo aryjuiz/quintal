@@ -26,6 +26,7 @@ function moment(id: string, occurredAt: string): Moment {
     song: null,
     taste: null,
     place: null,
+    media: [],
     createdAt: new Date(occurredAt),
     updatedAt: new Date(occurredAt),
   };

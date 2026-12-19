@@ -58,6 +58,7 @@ export default async function EditMomentPage({
             song: moment.song,
             taste: moment.taste,
             place: moment.place,
+            media: moment.media,
           }}
         />
       </Notebook>

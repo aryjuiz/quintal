@@ -51,6 +51,15 @@ export type TasteInput = (
   { itemId: string } | { manual: ManualTaste & { kind: TasteKind } }
 ) & { status: TasteStatus; rating: number | null };
 
+/** Uma foto pronta do momento, com a descrição para leitor de tela. */
+export type MomentMedia = {
+  id: string;
+  width: number;
+  height: number;
+  placeholder: string;
+  alt: string | null;
+};
+
 /** Quem escreveu: só o nome e o @, para quem lê ver de quem é. */
 export type MomentAuthor = {
   id: string;
@@ -71,6 +80,7 @@ export type Moment = {
   taste: MomentTaste | null;
   /** O lugar, na precisão em que foi escolhido para este momento. */
   place: Place | null;
+  media: MomentMedia[];
   createdAt: Date;
   updatedAt: Date;
 };
@@ -88,6 +98,8 @@ export type MomentInput = {
   taste?: TasteInput | null;
   /** Ausente mantém o lugar; `null` tira. */
   place?: PlaceInput | null;
+  /** Ausente mantém as fotos; `[]` tira todas. */
+  media?: { id: string; alt?: string | null }[];
   /** Quem lê: "private", "circle" ou "quintal". Conferido em `parseAudience`. */
   audience?: unknown;
 };
@@ -119,7 +131,7 @@ export function checkTimeZone(tz: string): void {
 export function validateMomentInput(
   input: MomentInput,
   now: Date,
-): Required<Omit<MomentInput, "taste" | "audience" | "place">> {
+): Required<Omit<MomentInput, "taste" | "media" | "audience" | "place">> {
   const body = typeof input.body === "string" ? input.body.trim() : "";
   if (body === "") throw invalid("Escreva alguma coisa antes de guardar.");
   if (Array.from(body).length > BODY_MAX) {
@@ -166,6 +178,14 @@ export const TASTE_ITEM_JSON = (alias: string) =>
      'creator', ${alias}.creator, 'year', ${alias}.year,
      'coverUrl', ${alias}.cover_url)`;
 
+/** As fotos prontas do momento, na ordem escolhida, em JSON (`[]` sem fotos). */
+export const MEDIA_SUBQUERY = `COALESCE((SELECT json_agg(json_build_object(
+      'id', md.id, 'width', md.width, 'height', md.height,
+      'placeholder', md.placeholder, 'alt', md.alt) ORDER BY mm.position)
+    FROM moment_media mm JOIN media md ON md.id = mm.media_id
+    WHERE mm.moment_id = m.id AND md.status = 'ready'
+      AND md.owner_id = m.author_id), '[]'::json)`;
+
 export const COLUMNS = `m.id, m.author_id, m.kind, m.body, m.occurred_at,
   m.occurred_tz, m.occurred_precision, m.context_song, m.created_at,
   m.updated_at, m.taste_status, m.rating,
@@ -176,7 +196,8 @@ export const COLUMNS = `m.id, m.author_id, m.kind, m.body, m.occurred_at,
   (SELECT json_build_object('id', p.id, 'precision', m.place_precision,
      'name', p.name, 'district', p.district, 'city', p.city,
      'state', p.state, 'countryCode', p.country_code)
-    FROM places p WHERE p.id = m.place_id) AS place`;
+    FROM places p WHERE p.id = m.place_id) AS place,
+  ${MEDIA_SUBQUERY} AS media`;
 
 export type MomentRow = {
   id: string;
@@ -195,6 +216,7 @@ export type MomentRow = {
   rating: number | null;
   taste_item: TasteItem | null;
   place: Place | null;
+  media: MomentMedia[];
 };
 
 export function toMoment(row: MomentRow): Moment {
@@ -221,6 +243,7 @@ export function toMoment(row: MomentRow): Moment {
           }
         : null,
     place: row.place,
+    media: row.media,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };

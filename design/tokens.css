@@ -72,6 +72,8 @@
 
   /* Tipografia (no app, a serifada é servida pelo próprio site) */
   --font-read: var(--font-literata, "Literata"), Georgia, serif;
+  /* A letra da escrita (texto das pessoas): o diário troca por quem o escolheu */
+  --font-escrita: var(--font-read);
   --font-ui:
     var(--font-figtree, "Figtree"), system-ui, -apple-system, "Segoe UI",
     Roboto, sans-serif;

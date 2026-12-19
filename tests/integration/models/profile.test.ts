@@ -63,13 +63,28 @@ test("each person reads only their own profile", async () => {
   const fabi = await orchestrator.createUser({
     email: "fabi@quintal.local",
     name: "Fabi",
+    username: "fabi",
   });
   const edu = await orchestrator.createUser({ email: "edu@quintal.local" });
   await updateProfile(fabi, { name: "Fabi", bio: "Só a bio." });
   expect(await findProfile(fabi)).toEqual({
     name: "Fabi",
+    username: "fabi",
     diaryTitle: null,
     bio: "Só a bio.",
   });
   expect((await findProfile(edu)).bio).toBeNull();
+});
+
+test("the profile brings the @ when there is one, and null before it is chosen", async () => {
+  const gil = await orchestrator.createUser({
+    email: "gil@quintal.local",
+    username: "gil_lendo",
+  });
+  expect((await findProfile(gil)).username).toBe("gil_lendo");
+  await database.query({
+    text: "UPDATE users SET username = NULL WHERE id = $1",
+    values: [gil.id],
+  });
+  expect((await findProfile(gil)).username).toBeNull();
 });

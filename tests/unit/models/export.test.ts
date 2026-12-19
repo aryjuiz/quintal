@@ -13,6 +13,7 @@ const base: Moment = {
   song: null,
   taste: null,
   place: null,
+  media: [],
   createdAt: new Date(),
   updatedAt: new Date(),
 };

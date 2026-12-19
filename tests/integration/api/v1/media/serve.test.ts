@@ -126,7 +126,7 @@ test("a photo linked to a deleted moment is a 404 for the owner too", async () =
   await expectNotFound(await get(id, "sm", ana.cookie));
 });
 
-test("a loose photo is not a profile photo: someone else's avatar is a 404", async () => {
+test("a loose photo is not a profile photo until it is set as the avatar", async () => {
   const id = await uploadPhoto(ana.cookie, photo, "avatar");
   // Solta e de outro propósito: nem o dono vê enquanto não é o avatar.
   await expectNotFound(await get(id, "sm", ana.cookie));
@@ -135,7 +135,8 @@ test("a loose photo is not a profile photo: someone else's avatar is a 404", asy
     id,
   ]);
   expect((await get(id, "sm", ana.cookie)).status).toBe(302);
-  await expectNotFound(await get(id, "sm", bia.cookie));
+  // Foto de perfil é de todas as contas (decisão da pessoa dona).
+  expect((await get(id, "sm", bia.cookie)).status).toBe(302);
 });
 
 test("a profile photo that was replaced is a 404 for the owner", async () => {
@@ -183,4 +184,23 @@ test("a photo linked to someone else's moment is a 404 for both", async () => {
   );
   await expectNotFound(await get(id, "sm", bia.cookie));
   await expectNotFound(await get(id, "sm", ana.cookie));
+});
+
+test("a profile photo is seen by every account, not without a session, not in deletion", async () => {
+  const eva = await person("eva@quintal.local");
+  const fia = await person("fia@quintal.local");
+  const id = await uploadPhoto(eva.cookie, photo, "avatar");
+  await database.query("UPDATE users SET avatar_media_id = $2 WHERE id = $1", [
+    eva.id,
+    id,
+  ]);
+  expect((await get(id, "sm", fia.cookie)).status).toBe(302);
+  await expectNotFound(await get(id, "sm"));
+  await database.query(
+    `INSERT INTO deletion_requests (user_id, scheduled_for)
+     VALUES ($1, now() + interval '30 days')`,
+    [eva.id],
+  );
+  await expectNotFound(await get(id, "sm", fia.cookie));
+  expect((await get(id, "sm", eva.cookie)).status).toBe(302);
 });

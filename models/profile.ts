@@ -6,6 +6,8 @@ export type ProfileInput = { name: string; diaryTitle?: string; bio?: string };
 
 export type Profile = {
   name: string;
+  /** O @, só leitura aqui; nulo até a pessoa escolher. */
+  username: string | null;
   diaryTitle: string | null;
   bio: string | null;
 };
@@ -14,15 +16,17 @@ export type Profile = {
 export async function findProfile(viewer: Viewer): Promise<Profile> {
   const result = await database.query<{
     name: string;
+    username: string | null;
     diary_title: string | null;
     bio: string | null;
   }>({
-    text: "SELECT name, diary_title, bio FROM users WHERE id = $1",
+    text: "SELECT name, username, diary_title, bio FROM users WHERE id = $1",
     values: [viewer.id],
   });
   const row = result.rows[0];
   return {
     name: row?.name ?? viewer.name,
+    username: row?.username ?? null,
     diaryTitle: row?.diary_title ?? null,
     bio: row?.bio ?? null,
   };

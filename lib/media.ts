@@ -11,3 +11,11 @@ export type MediaPurpose = "moment" | "avatar" | "cover";
 export const VARIANT_SIZES = { sm: 480, md: 1280, lg: 2560 } as const;
 
 export const VARIANTS: readonly MediaVariant[] = ["sm", "md", "lg", "original"];
+
+/**
+ * Rota estável da imagem; quem lê passa pela checagem de acesso. Fica aqui (e
+ * não no model) para o composer e o diário usarem sem puxar o banco.
+ */
+export function mediaPath(id: string, variant: MediaVariant): string {
+  return `/api/v1/media/${id}/${variant}`;
+}

@@ -1,7 +1,7 @@
 "use client";
 
 import { MapPinIcon, XIcon } from "@phosphor-icons/react/ssr";
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useLayoutEffect, useRef } from "react";
 import { COMODOS } from "lib/comodo";
 import { placeLabel, type Place } from "lib/place";
 import { PlaceSearch } from "./PlaceSearch";
@@ -49,6 +49,15 @@ export function PlacePicker({
     document.addEventListener("pointerdown", onPointerDown);
     return () => document.removeEventListener("pointerdown", onPointerDown);
   }, [open, onOpenChange]);
+
+  // Escolhido o lugar, o chip acabou de aparecer: o foco vai para ele depois
+  // do render (síncrono, sem requestAnimationFrame: o modo estrito repete efeitos).
+  const chosen = useRef(false);
+  useLayoutEffect(() => {
+    if (!chosen.current || !place) return;
+    chosen.current = false;
+    chip.current?.focus();
+  }, [place]);
 
   function closeAndFocus() {
     onOpenChange(false);
@@ -119,8 +128,9 @@ export function PlacePicker({
         <PlaceSearch
           inputRef={first}
           initialPrecision={place?.precision}
-          onChoose={(chosen) => {
-            onChange(chosen);
+          onChoose={(picked) => {
+            chosen.current = true;
+            onChange(picked);
             closeAndFocus();
           }}
         />

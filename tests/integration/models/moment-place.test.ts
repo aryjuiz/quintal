@@ -10,6 +10,7 @@ import {
   updateMoment,
 } from "models/moment";
 import { searchPlaces } from "models/place";
+import { momentEditFromForm } from "models/moment-form";
 import { searchMoments } from "models/search";
 import type { Viewer } from "models/session";
 import orchestrator from "tests/orchestrator";
@@ -190,4 +191,36 @@ test("diary and search keep working with places", async () => {
   expect(page.items[0].place?.name).toBe("Paraty");
   const hits = await searchMoments(ana, "Tarde");
   expect(hits[0].place?.name).toBe("Paraty");
+});
+
+test("editing with the same place id keeps the saved precision, by model and by form", async () => {
+  const place = await pick(ana, "point");
+  const moment = await write({ place: { placeId: place.id } });
+  // Outra pessoa busca o mesmo objeto como cidade: o catálogo muda.
+  await pick(bia, "city");
+
+  const byModel = await updateMoment(
+    ana,
+    moment.id,
+    { kind: "thought", body: "Texto novo.", place: { placeId: place.id } },
+    NOW,
+  );
+  expect(byModel.place?.precision).toBe("point");
+
+  const form = new FormData();
+  form.set("body", "Outro texto.");
+  form.set("kind", "thought");
+  form.set("place", JSON.stringify({ placeId: place.id }));
+  const byForm = await updateMoment(
+    ana,
+    moment.id,
+    momentEditFromForm(form),
+    NOW,
+  );
+  expect(byForm.place?.precision).toBe("point");
+  const row = await database.query(
+    "SELECT place_precision FROM moments WHERE id = $1",
+    [moment.id],
+  );
+  expect(row.rows[0].place_precision).toBe("point");
 });

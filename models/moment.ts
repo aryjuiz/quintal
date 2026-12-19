@@ -198,7 +198,7 @@ async function updateLocked(
       ? keptPlace(before)
       : input.place === null
         ? null
-        : await resolvePlace(client, parsePlaceInput(input.place));
+        : await keepOrResolvePlace(client, before, input.place);
   const result = await client.query<MomentRow>({
     text: `UPDATE moments AS m
            SET kind = $3, body = $4, occurred_at = $5, occurred_tz = $6,
@@ -229,6 +229,20 @@ async function updateLocked(
 /** As duas colunas do lugar, na ordem do SQL: id e precisão. */
 function placeValues(place: ResolvedPlace | null) {
   return [place?.placeId ?? null, place?.precision ?? null];
+}
+
+/**
+ * O mesmo lugar de antes não copia a precisão de novo: a do catálogo pode ter
+ * mudado por uma busca de outra pessoa, e o momento guarda a que foi escolhida.
+ */
+async function keepOrResolvePlace(
+  client: PoolClient,
+  before: Moment,
+  value: unknown,
+): Promise<ResolvedPlace> {
+  const input = parsePlaceInput(value);
+  if (before.place?.id === input.placeId) return keptPlace(before)!;
+  return resolvePlace(client, input);
 }
 
 /** Ao editar sem mexer no lugar, fica a precisão que já estava gravada. */

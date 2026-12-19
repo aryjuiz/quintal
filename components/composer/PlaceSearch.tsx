@@ -114,6 +114,7 @@ export function PlaceSearch({
           <label key={option} className={styles.option}>
             <input
               type="radio"
+              form=""
               name={name}
               value={option}
               checked={precision === option}
@@ -168,7 +169,7 @@ export function PlaceSearch({
             ? "Nada encontrado. Tente outro nome ou outra precisão."
             : results.length === 1
               ? "Um lugar encontrado."
-              : `${results.length} lugares encontrados.`)}
+              : "Lugares encontrados.")}
       </p>
 
       {results.length > 0 && (

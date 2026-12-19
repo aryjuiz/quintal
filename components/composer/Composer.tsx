@@ -9,6 +9,7 @@ import {
 } from "app/(app)/diario/actions";
 import { AudiencePicker } from "components/audience/AudiencePicker";
 import { DEFAULT_TZ, type Precision } from "lib/dates";
+import type { Place } from "lib/place";
 import type { Audience } from "lib/audience";
 import { detectShortcut } from "lib/shortcuts";
 import type { Person } from "models/circle";
@@ -16,6 +17,7 @@ import type { MomentKind, MomentTaste, SongSnapshot } from "models/moment-data";
 import { DateChip, useDateChoice } from "./DateChip";
 import { ComposerTools } from "./ComposerTools";
 import { MusicPicker } from "./MusicPicker";
+import { PlacePicker } from "./PlacePicker";
 import {
   choiceFromTaste,
   tasteFieldValue,
@@ -33,6 +35,7 @@ export type ComposerMoment = {
   tz: string;
   song: SongSnapshot | null;
   taste: MomentTaste | null;
+  place: Place | null;
 };
 
 const initialState: ActionResult = { ok: true };
@@ -69,6 +72,8 @@ export function Composer({
     choiceFromTaste(moment?.taste ?? null),
   );
   const [tasteOpen, setTasteOpen] = useState<"book" | "film" | null>(null);
+  const [place, setPlace] = useState<Place | null>(moment?.place ?? null);
+  const [placeOpen, setPlaceOpen] = useState(false);
   const discButton = useRef<HTMLButtonElement>(null);
   const bookButton = useRef<HTMLButtonElement>(null);
   const filmButton = useRef<HTMLButtonElement>(null);
@@ -154,6 +159,12 @@ export function Composer({
               setTasteOpen(tasteOpen === group ? null : group);
             }
           }}
+        />
+        <PlacePicker
+          place={place}
+          onChange={setPlace}
+          open={placeOpen}
+          onOpenChange={setPlaceOpen}
         />
         <label className={styles.idea}>
           <input

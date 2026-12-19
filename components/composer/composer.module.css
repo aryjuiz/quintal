@@ -81,6 +81,7 @@
 .tools {
   position: relative;
   display: flex;
+  min-width: 0; /* item da grade: um chip longo corta com reticências, não alarga a folha */
   flex-wrap: wrap;
   gap: 2px;
   align-items: center;

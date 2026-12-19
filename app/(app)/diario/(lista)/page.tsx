@@ -10,6 +10,7 @@ import { UndoNotice } from "components/diary/UndoNotice";
 import { Notebook } from "components/notebook/Notebook";
 import styles from "components/diary/diary.module.css";
 import { ValidationError } from "infra/errors";
+import { estiloDoDiario } from "lib/diario";
 import { dayKey, DEFAULT_TZ, longDayLabel, zonedInputToDate } from "lib/dates";
 import {
   dayFromParam,
@@ -19,6 +20,7 @@ import {
 } from "lib/diary-params";
 import { readAudiences } from "models/audience";
 import { listMembers } from "models/circle";
+import { findDiaryStyle } from "models/diary-style";
 import { listDiary, listMomentDays, type DiaryPage } from "models/moment";
 import { UUID } from "models/moment-data";
 import { findProfile } from "models/profile";
@@ -90,15 +92,17 @@ export default async function DiaryPage({
     (day && !fellBack
       ? { year: Number(day.slice(0, 4)), month: Number(day.slice(5, 7)) }
       : current);
-  const [daysWithMoments, profile, audiences, members] = await Promise.all([
-    listMomentDays(viewer, monthRange(shown, tz)),
-    findProfile(viewer),
-    readAudiences(
-      viewer,
-      page.items.map((moment) => moment.id),
-    ),
-    listMembers(viewer),
-  ]);
+  const [daysWithMoments, profile, audiences, members, style] =
+    await Promise.all([
+      listMomentDays(viewer, monthRange(shown, tz)),
+      findProfile(viewer),
+      readAudiences(
+        viewer,
+        page.items.map((moment) => moment.id),
+      ),
+      listMembers(viewer),
+      findDiaryStyle(viewer, viewer.id),
+    ]);
 
   const browsing = !fellBack && (day !== undefined || Boolean(cursor));
   const notices = (
@@ -109,7 +113,7 @@ export default async function DiaryPage({
   );
 
   return (
-    <main className={styles.main}>
+    <main className={styles.main} style={estiloDoDiario(style)}>
       <DiaryHeader
         viewerId={viewer.id}
         name={profile.name}

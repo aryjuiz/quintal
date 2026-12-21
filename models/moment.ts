@@ -15,8 +15,6 @@ import {
   type Moment,
   type MomentInput,
   type MomentRow,
-  type SongSnapshot,
-  type TasteInput,
 } from "models/moment-data";
 import {
   parseMediaInput,
@@ -24,18 +22,22 @@ import {
   setMomentMedia,
   type ParsedMedia,
 } from "models/moment-media";
-import { parseSongSnapshot } from "models/music";
 import {
-  parsePlaceInput,
-  resolvePlace,
-  type ResolvedPlace,
-} from "models/place";
+  keepOrResolvePlace,
+  keptPlace,
+  keptTaste,
+  placeValues,
+  resolveOptional,
+  songValue,
+  tasteValues,
+} from "models/moment-write";
+import { parseSongSnapshot } from "models/music";
+import { parsePlaceInput, resolvePlace } from "models/place";
 import type { Viewer } from "models/session";
 import {
   deleteOrphanManualItems,
   parseTasteInput,
   resolveTaste,
-  type ResolvedTaste,
 } from "models/taste";
 
 export {
@@ -61,15 +63,6 @@ const LIVE_AUTHORED = `${authoredMomentSql("m", "$1")} AND m.deleted_at IS NULL`
 
 function checkId(id: string): void {
   if (typeof id !== "string" || !UUID.test(id)) throw new NotFoundError();
-}
-
-function songValue(song: SongSnapshot | null): string | null {
-  return song === null ? null : JSON.stringify(song);
-}
-
-/** As três colunas do gosto, na ordem do SQL: item, status e nota. */
-function tasteValues(taste: ResolvedTaste | null) {
-  return [taste?.itemId ?? null, taste?.status ?? null, taste?.halves ?? null];
 }
 
 export async function createMoment(
@@ -244,50 +237,6 @@ async function updateLocked(
   }
   const moment = toMoment(result.rows[0]);
   return media ? withMedia(client, viewer, moment, media) : moment;
-}
-
-/** As duas colunas do lugar, na ordem do SQL: id e precisão. */
-function placeValues(place: ResolvedPlace | null) {
-  return [place?.placeId ?? null, place?.precision ?? null];
-}
-
-/**
- * O mesmo lugar de antes não copia a precisão de novo: a do catálogo pode ter
- * mudado por uma busca de outra pessoa, e o momento guarda a que foi escolhida.
- */
-async function keepOrResolvePlace(
-  client: PoolClient,
-  before: Moment,
-  value: unknown,
-): Promise<ResolvedPlace> {
-  const input = parsePlaceInput(value);
-  if (before.place?.id === input.placeId) return keptPlace(before)!;
-  return resolvePlace(client, input);
-}
-
-/** Ao editar sem mexer no lugar, fica a precisão que já estava gravada. */
-function keptPlace(moment: Moment): ResolvedPlace | null {
-  return moment.place
-    ? { placeId: moment.place.id, precision: moment.place.precision }
-    : null;
-}
-
-function keptTaste(moment: Moment): ResolvedTaste | null {
-  if (!moment.taste) return null;
-  const { item, status, rating } = moment.taste;
-  return {
-    itemId: item.id,
-    status,
-    halves: rating === null ? null : rating * 2,
-  };
-}
-
-async function resolveOptional(
-  client: PoolClient,
-  viewer: Viewer,
-  input: TasteInput | null,
-): Promise<ResolvedTaste | null> {
-  return input === null ? null : resolveTaste(client, viewer, input);
 }
 
 /** Marca como apagado: some de toda leitura; `restoreMoment` traz de volta. */

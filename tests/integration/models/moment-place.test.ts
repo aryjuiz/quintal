@@ -224,3 +224,59 @@ test("editing with the same place id keeps the saved precision, by model and by 
   );
   expect(row.rows[0].place_precision).toBe("point");
 });
+
+async function readyPhoto(ownerId: string): Promise<string> {
+  const result = await database.query({
+    text: `INSERT INTO media (owner_id, purpose, status, content_type,
+                              size_bytes, width, height, placeholder)
+           VALUES ($1, 'moment', 'ready', 'image/jpeg', 1000, 4000, 3000,
+                   'data:image/webp;base64,AAAA')
+           RETURNING id`,
+    values: [ownerId],
+  });
+  return result.rows[0].id;
+}
+
+test("a moment with a photo and a place round-trips, survives a text edit, and stays hidden from others", async () => {
+  const place = await pick(ana, "point");
+  const photoId = await readyPhoto(ana.id);
+  const moment = await write({
+    place: { placeId: place.id },
+    media: [{ id: photoId, alt: "Mesa do café" }],
+  });
+  expect(moment.place).toEqual(place);
+  expect(moment.media).toEqual([
+    expect.objectContaining({ id: photoId, alt: "Mesa do café" }),
+  ]);
+  const found = await findMomentForViewer(ana, moment.id);
+  expect(found.place).toEqual(place);
+  expect(found.media.map((m) => m.id)).toEqual([photoId]);
+
+  // Outra pessoa muda a precisão no catálogo; a edição só do texto não mexe.
+  await pick(bia, "city");
+  const form = new FormData();
+  form.set("body", "Só o texto mudou.");
+  form.set("kind", "thought");
+  form.set("place", JSON.stringify({ placeId: place.id }));
+  form.set("media", JSON.stringify([{ id: photoId, alt: "Mesa do café" }]));
+  const edited = await updateMoment(
+    ana,
+    moment.id,
+    momentEditFromForm(form),
+    NOW,
+  );
+  expect(edited.body).toBe("Só o texto mudou.");
+  expect(edited.place?.precision).toBe("point");
+  expect(edited.place?.id).toBe(place.id);
+  expect(edited.media.map((m) => m.id)).toEqual([photoId]);
+  const row = await database.query(
+    "SELECT place_precision FROM moments WHERE id = $1",
+    [moment.id],
+  );
+  expect(row.rows[0].place_precision).toBe("point");
+
+  await expect(findMomentForViewer(bia, moment.id)).rejects.toBeInstanceOf(
+    NotFoundError,
+  );
+  expect((await listDiary(bia, { limit: 10 })).items).toEqual([]);
+});

@@ -3,6 +3,7 @@ import { SongLine } from "components/moment/SongLine";
 import type { Audience } from "lib/audience";
 import { COMODOS, comodoHref, type Comodo } from "lib/comodo";
 import { formatTime } from "lib/dates";
+import { placeLabel } from "lib/place";
 import { mediaPath } from "lib/media";
 import { shelfName, tasteComodo } from "lib/taste";
 import type { Moment, SongSnapshot } from "models/moment-data";
@@ -159,6 +160,7 @@ export function entryFromMoment(
     idea: moment.kind === "idea",
     body: moment.body,
   };
+  if (moment.place) entry.place = placeLabel(moment.place);
   if (moment.media.length > 0) {
     // Sem otimizador não há srcset: na grade (180 px de altura), a sm basta;
     // uma foto sozinha aparece grande e leva a md.

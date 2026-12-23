@@ -34,6 +34,7 @@ test("editing a moment with a series shows it in the film chip only", () => {
         precision: "minute",
         tz: "America/Sao_Paulo",
         song: null,
+        place: null,
         media: [],
         taste: {
           item: {
@@ -55,6 +56,13 @@ test("editing a moment with a series shows it in the film chip only", () => {
   expect(html).not.toContain("Livro: </span>");
   expect(html).toContain("Vendo");
   expect(html).toContain("&quot;itemId&quot;:&quot;22222222");
+});
+
+test("the composer has a place button, a hidden place field and no geolocation", () => {
+  const html = renderToString(createElement(Composer, {}));
+  expect(html).toContain('aria-label="Lugar"');
+  expect(html.match(/name="place"/g)).toHaveLength(1);
+  expect(html).not.toMatch(/localização|geolocation/i);
 });
 
 test("the photo button comes last, in the photo color, with an empty media field", () => {
@@ -83,6 +91,7 @@ test("editing starts with the photos the moment has, each with its alt and Tirar
         tz: "America/Sao_Paulo",
         song: null,
         taste: null,
+        place: null,
         media: [
           {
             id: "44444444-4444-4444-8444-444444444444",

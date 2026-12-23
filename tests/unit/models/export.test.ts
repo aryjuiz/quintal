@@ -12,6 +12,7 @@ const base: Moment = {
   occurredPrecision: "minute",
   song: null,
   taste: null,
+  place: null,
   media: [],
   createdAt: new Date(),
   updatedAt: new Date(),

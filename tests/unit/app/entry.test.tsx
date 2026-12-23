@@ -20,6 +20,7 @@ const moment: Moment = {
   occurredPrecision: "minute",
   song: null,
   taste: null,
+  place: null,
   media: [],
   createdAt: new Date("2026-12-05T01:14:00.000Z"),
   updatedAt: new Date("2026-12-05T01:14:00.000Z"),
@@ -402,4 +403,19 @@ test("an own moment with an unknown audience shows no audience label", () => {
   expect(html).not.toContain("Círculo");
   const known = render(entryFromMoment(moment, "quintal"));
   expect(known).toContain("Público");
+});
+
+test("a moment with a place shows its label in the entry line", () => {
+  const place = {
+    id: "33333333-3333-4333-8333-333333333333",
+    precision: "district" as const,
+    name: "Lapa",
+    district: null,
+    city: "Rio de Janeiro",
+    state: "Rio de Janeiro",
+    countryCode: "BR",
+  };
+  const html = renderMoment({ ...moment, place });
+  expect(html).toContain("Lapa, Rio de Janeiro");
+  expect(renderMoment(moment)).not.toContain("Rio de Janeiro");
 });

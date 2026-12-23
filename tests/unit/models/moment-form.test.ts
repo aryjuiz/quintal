@@ -216,3 +216,18 @@ describe("the hidden taste field", () => {
     }
   });
 });
+
+test("the place field: absent keeps, empty removes, JSON picks, anything else is refused", () => {
+  expect("place" in momentInputFromForm(formWith({}))).toBe(false);
+  expect(momentInputFromForm(formWith({ place: "" })).place).toBeNull();
+  const id = "5b0d2c1e-8a41-4f7e-9c33-2f1d6a8b7e90";
+  expect(
+    momentInputFromForm(formWith({ place: JSON.stringify({ placeId: id }) }))
+      .place,
+  ).toEqual({ placeId: id });
+  for (const bad of ["{", "3", "null", '{"placeId":3}', '{"placeId":"x"}']) {
+    expect(() => momentInputFromForm(formWith({ place: bad }))).toThrow(
+      "Lugar inválido.",
+    );
+  }
+});

@@ -1,0 +1,228 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_type": "R",
+        "osm_id": 1277591,
+        "osm_key": "place",
+        "osm_value": "municipality",
+        "type": "city",
+        "name": "Paraty",
+        "state": "Rio de Janeiro",
+        "country": "Brasil",
+        "postcode": "23970-000",
+        "countrycode": "BR",
+        "extra": { "admin_level": "8" },
+        "extent": [-44.8893206, -22.9141538, -44.5024367, -23.3689073]
+      },
+      "geometry": { "type": "Point", "coordinates": [-44.7154196, -23.2196461] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_type": "R",
+        "osm_id": 14602147,
+        "osm_key": "boundary",
+        "osm_value": "administrative",
+        "type": "district",
+        "name": "Paraty",
+        "city": "Paraty",
+        "state": "Rio de Janeiro",
+        "country": "Brasil",
+        "postcode": "23970-000",
+        "countrycode": "BR",
+        "extra": { "admin_level": "9" },
+        "extent": [-44.8893206, -23.0133983, -44.6155361, -23.2999715]
+      },
+      "geometry": { "type": "Point", "coordinates": [-44.7638648, -23.1567549] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_type": "R",
+        "osm_id": 6888640,
+        "osm_key": "place",
+        "osm_value": "neighbourhood",
+        "type": "locality",
+        "name": "Paraty",
+        "district": "Quadrante Sudoeste",
+        "city": "Pouso Alegre",
+        "state": "Minas Gerais",
+        "country": "Brasil",
+        "countrycode": "BR",
+        "extra": { "admin_level": "10" },
+        "extent": [-45.9153952, -22.2830989, -45.9111867, -22.2903306]
+      },
+      "geometry": { "type": "Point", "coordinates": [-45.9135621, -22.2867579] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_type": "N",
+        "osm_id": 6701850285,
+        "osm_key": "tourism",
+        "osm_value": "attraction",
+        "type": "house",
+        "name": "Paraty",
+        "street": "BR-101 Via Desativada",
+        "district": "Portal de Paraty",
+        "city": "Paraty",
+        "state": "Rio de Janeiro",
+        "country": "Brasil",
+        "postcode": "23970-000",
+        "countrycode": "BR"
+      },
+      "geometry": { "type": "Point", "coordinates": [-44.7327041, -23.2230097] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_type": "N",
+        "osm_id": 14349999705,
+        "osm_key": "shop",
+        "osm_value": "pet",
+        "type": "house",
+        "housenumber": "2950",
+        "name": "Paraty",
+        "street": "Avenida Millán",
+        "district": "Atahualpa",
+        "city": "Montevideo",
+        "state": "Montevideo",
+        "country": "Uruguay",
+        "postcode": "11700",
+        "countrycode": "UY"
+      },
+      "geometry": { "type": "Point", "coordinates": [-56.1895632, -34.8722144] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_type": "N",
+        "osm_id": 6540665274,
+        "osm_key": "shop",
+        "osm_value": "yes",
+        "type": "house",
+        "name": "Paraty",
+        "street": "Rua Floriano Peixoto",
+        "district": "Centro",
+        "city": "Ijuí",
+        "state": "Rio Grande do Sul",
+        "country": "Brasil",
+        "postcode": "98700-000",
+        "countrycode": "BR"
+      },
+      "geometry": { "type": "Point", "coordinates": [-53.9156116, -28.3879985] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_type": "N",
+        "osm_id": 4791600322,
+        "osm_key": "amenity",
+        "osm_value": "bar",
+        "type": "house",
+        "name": "paraty",
+        "street": "Αρναίας - Ιερισσού",
+        "city": "Στρατώνι",
+        "county": "Περιφερειακή Ενότητα Χαλκιδικής",
+        "state": "Αποκεντρωμένη Διοίκηση Μακεδονίας - Θράκης",
+        "country": "Ελλάς",
+        "postcode": "630 82",
+        "countrycode": "GR"
+      },
+      "geometry": { "type": "Point", "coordinates": [23.8264903, 40.5102359] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_type": "N",
+        "osm_id": 3714099577,
+        "osm_key": "amenity",
+        "osm_value": "restaurant",
+        "type": "house",
+        "name": "Paraty",
+        "street": "Rua da Lapa",
+        "district": "Centro Histórico",
+        "city": "Paraty",
+        "state": "Rio de Janeiro",
+        "country": "Brasil",
+        "postcode": "23970-000",
+        "countrycode": "BR"
+      },
+      "geometry": { "type": "Point", "coordinates": [-44.7152891, -23.219682] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_type": "N",
+        "osm_id": 11091977040,
+        "osm_key": "office",
+        "osm_value": "company",
+        "type": "house",
+        "name": "Paraty",
+        "street": "Avenida Maria Antônia Camargo de Oliveira",
+        "district": "Vila Melhado",
+        "city": "Araraquara",
+        "state": "São Paulo",
+        "country": "Brasil",
+        "postcode": "14800-280",
+        "countrycode": "BR"
+      },
+      "geometry": { "type": "Point", "coordinates": [-48.1742743, -21.8073299] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_type": "N",
+        "osm_id": 2998352384,
+        "osm_key": "building",
+        "osm_value": "house",
+        "type": "house",
+        "name": "Paraty",
+        "street": "B. Franklin",
+        "city": "Punta del Este",
+        "state": "Maldonado",
+        "country": "Uruguay",
+        "postcode": "20100",
+        "countrycode": "UY"
+      },
+      "geometry": { "type": "Point", "coordinates": [-54.9540949, -34.9325265] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_type": "R",
+        "osm_id": 14602146,
+        "osm_key": "boundary",
+        "osm_value": "administrative",
+        "type": "district",
+        "name": "Paraty-Mirim",
+        "city": "Paraty",
+        "state": "Rio de Janeiro",
+        "country": "Brasil",
+        "countrycode": "BR",
+        "extra": { "admin_level": "9" },
+        "extent": [-44.7877625, -23.1828699, -44.5024367, -23.3689073]
+      },
+      "geometry": { "type": "Point", "coordinates": [-44.7136337, -23.2976489] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_type": "N",
+        "osm_id": 416645307,
+        "osm_key": "place",
+        "osm_value": "village",
+        "type": "district",
+        "name": "Paraty-Mirim",
+        "city": "Paraty",
+        "state": "Rio de Janeiro",
+        "country": "Brasil",
+        "countrycode": "BR"
+      },
+      "geometry": { "type": "Point", "coordinates": [-44.6374083, -23.2422432] }
+    }
+  ]
+}

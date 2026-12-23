@@ -15,8 +15,6 @@ import {
   type Moment,
   type MomentInput,
   type MomentRow,
-  type SongSnapshot,
-  type TasteInput,
 } from "models/moment-data";
 import {
   parseMediaInput,
@@ -24,13 +22,22 @@ import {
   setMomentMedia,
   type ParsedMedia,
 } from "models/moment-media";
+import {
+  keepOrResolvePlace,
+  keptPlace,
+  keptTaste,
+  placeValues,
+  resolveOptional,
+  songValue,
+  tasteValues,
+} from "models/moment-write";
 import { parseSongSnapshot } from "models/music";
+import { parsePlaceInput, resolvePlace } from "models/place";
 import type { Viewer } from "models/session";
 import {
   deleteOrphanManualItems,
   parseTasteInput,
   resolveTaste,
-  type ResolvedTaste,
 } from "models/taste";
 
 export {
@@ -58,15 +65,6 @@ function checkId(id: string): void {
   if (typeof id !== "string" || !UUID.test(id)) throw new NotFoundError();
 }
 
-function songValue(song: SongSnapshot | null): string | null {
-  return song === null ? null : JSON.stringify(song);
-}
-
-/** As três colunas do gosto, na ordem do SQL: item, status e nota. */
-function tasteValues(taste: ResolvedTaste | null) {
-  return [taste?.itemId ?? null, taste?.status ?? null, taste?.halves ?? null];
-}
-
 export async function createMoment(
   viewer: Viewer,
   input: MomentInput,
@@ -78,16 +76,18 @@ export async function createMoment(
     now,
   );
   const tasteInput = parseTasteInput(input.taste);
+  const placeInput = input.place == null ? null : parsePlaceInput(input.place);
   const media = parseMediaInput(input.media);
   const audience = parseAudience(input.audience);
   return database.withTransaction(async (client) => {
     const taste =
       tasteInput && (await resolveTaste(client, viewer, tasteInput));
+    const place = placeInput && (await resolvePlace(client, placeInput));
     const result = await client.query<MomentRow>({
       text: `INSERT INTO moments AS m (author_id, kind, body, occurred_at,
                occurred_tz, occurred_precision, context_song, taste_item_id,
-               taste_status, rating)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+               taste_status, rating, place_id, place_precision)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
              RETURNING ${COLUMNS}`,
       values: [
         viewer.id,
@@ -98,6 +98,7 @@ export async function createMoment(
         valid.occurredPrecision,
         songValue(valid.song),
         ...tasteValues(taste),
+        ...placeValues(place),
       ],
     });
     const moment = toMoment(result.rows[0]);
@@ -204,11 +205,18 @@ async function updateLocked(
     input.taste === undefined
       ? keptTaste(before)
       : await resolveOptional(client, viewer, parseTasteInput(input.taste));
+  const place =
+    input.place === undefined
+      ? keptPlace(before)
+      : input.place === null
+        ? null
+        : await keepOrResolvePlace(client, before, input.place);
   const result = await client.query<MomentRow>({
     text: `UPDATE moments AS m
            SET kind = $3, body = $4, occurred_at = $5, occurred_tz = $6,
                occurred_precision = $7, context_song = $8, taste_item_id = $9,
-               taste_status = $10, rating = $11, updated_at = now()
+               taste_status = $10, rating = $11, place_id = $12,
+               place_precision = $13, updated_at = now()
            WHERE m.id = $2 AND ${LIVE_AUTHORED}
            RETURNING ${COLUMNS}`,
     values: [
@@ -221,6 +229,7 @@ async function updateLocked(
       valid.occurredPrecision,
       songValue(valid.song),
       ...tasteValues(taste),
+      ...placeValues(place),
     ],
   });
   if (before.taste?.item.provider === "manual") {
@@ -228,24 +237,6 @@ async function updateLocked(
   }
   const moment = toMoment(result.rows[0]);
   return media ? withMedia(client, viewer, moment, media) : moment;
-}
-
-function keptTaste(moment: Moment): ResolvedTaste | null {
-  if (!moment.taste) return null;
-  const { item, status, rating } = moment.taste;
-  return {
-    itemId: item.id,
-    status,
-    halves: rating === null ? null : rating * 2,
-  };
-}
-
-async function resolveOptional(
-  client: PoolClient,
-  viewer: Viewer,
-  input: TasteInput | null,
-): Promise<ResolvedTaste | null> {
-  return input === null ? null : resolveTaste(client, viewer, input);
 }
 
 /** Marca como apagado: some de toda leitura; `restoreMoment` traz de volta. */

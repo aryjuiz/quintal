@@ -57,6 +57,7 @@ export default async function EditMomentPage({
             tz: moment.occurredTz,
             song: moment.song,
             taste: moment.taste,
+            place: moment.place,
             media: moment.media,
           }}
         />

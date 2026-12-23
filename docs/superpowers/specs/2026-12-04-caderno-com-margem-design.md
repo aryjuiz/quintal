@@ -73,7 +73,8 @@ Todo texto nessas cores passa 5:1 sobre `--papel`, `--folha` e o fundo de bilhet
 
 - **Objetos** têm proporção verdadeira e cantos de 1 a 3 px. O livro tem 2:3 e uma sombra de lombada à esquerda; o filme tem 2:3; o disco é quadrado e maior (104 px contra 76 px no computador); as fotos ficam numa grade 1,6 : 1 : 1 com "+N".
 - **Pessoas** são redondas (44 px no computador, 34 px no celular). **Grupos** são quadrados com cantos de 9 px.
-- **Controles:** só o seletor de público e os botões Guardar e Escrever são pílulas. As ações do registro são ícone com rótulo, sem caixa.
+- **Controles:** só o seletor de público e os botões Guardar e Escrever são pílulas, e também as opções dos painéis do campo de escrever: a data e a precisão do lugar (Cidade, Bairro, Ponto), decisão da pessoa dona no #35. As ações do registro são ícone com rótulo, sem caixa.
+- **Alvos de 44 px**, com uma exceção: o link no meio de uma frase (como "colaboradores do OpenStreetMap" no crédito da busca de lugar) fica na altura da linha. O WCAG 2.5.8 isenta o alvo dentro de texto corrido; decisão da pessoa dona no #35.
 - **O feed não tem cartões.** É uma folha contínua, com registros separados por uma linha de 1 px.
 
 ## Composição

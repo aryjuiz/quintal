@@ -3,7 +3,7 @@ import {
   providerFailure,
   text,
 } from "infra/providers/fetch-json";
-import type { PlacePrecision } from "lib/place";
+import { placeDetail, type PlacePrecision } from "lib/place";
 
 /** Um lugar como o Photon (OpenStreetMap) o descreve, já limpo. */
 export type PlaceEntry = {
@@ -91,7 +91,11 @@ function toEntry(
 
 /**
  * Busca lugares no Photon (sem chave), na precisão pedida: busca 12, tira o
- * que não serve e devolve até 8, sem repetir o mesmo objeto do mapa.
+ * que não serve e devolve até 8. Não repete o mesmo objeto do mapa nem dois
+ * objetos que a lista mostraria iguais (mesmo nome e mesmo detalhe).
+ *
+ * `lang=default` dá o nome local, em português no Brasil. O Photon público só
+ * aceita default, de, en e fr: `lang=pt` responde 400.
  */
 export async function searchPhoton(
   term: string,
@@ -117,9 +121,10 @@ export async function searchPhoton(
   for (const feature of body.features as Feature[]) {
     const entry = toEntry(feature, precision);
     if (entry === null) continue;
-    const key = `${entry.osmType}${entry.osmId}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
+    const id = `${entry.osmType}${entry.osmId}`;
+    const label = `${entry.name}\n${placeDetail(entry)}`;
+    if (seen.has(id) || seen.has(label)) continue;
+    seen.add(id).add(label);
     entries.push(entry);
   }
   return entries.slice(0, RESULTS_MAX);

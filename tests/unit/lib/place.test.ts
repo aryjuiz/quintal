@@ -1,4 +1,4 @@
-import { placeLabel, type Place } from "lib/place";
+import { placeDetail, placeLabel, type Place } from "lib/place";
 
 const base: Place = {
   id: "x",
@@ -37,4 +37,35 @@ test("without a city (or the same as the name) the label is the name", () => {
   expect(placeLabel({ ...base, precision: "point", city: "Paraty" })).toBe(
     "Paraty",
   );
+});
+
+test("the detail line says what the name alone does not, without repeating it", () => {
+  expect(placeDetail(base)).toBe("Rio de Janeiro");
+  expect(
+    placeDetail({
+      ...base,
+      precision: "city",
+      name: "São Paulo",
+      state: "São Paulo",
+    }),
+  ).toBe("");
+  expect(
+    placeDetail({
+      ...base,
+      precision: "district",
+      name: "Lapa",
+      city: "Rio de Janeiro",
+      district: "Centro",
+    }),
+  ).toBe("Rio de Janeiro");
+  expect(
+    placeDetail({
+      ...base,
+      precision: "point",
+      name: "Café Girondino",
+      district: "Centro",
+      city: "Belo Horizonte",
+      state: "Minas Gerais",
+    }),
+  ).toBe("Centro, Belo Horizonte, Minas Gerais");
 });

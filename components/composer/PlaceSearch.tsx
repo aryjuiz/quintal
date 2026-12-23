@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type RefObject } from "react";
 import {
   DEFAULT_PLACE_PRECISION,
   PLACE_PRECISIONS,
+  placeDetail,
   PRECISION_LABELS,
   type Place,
   type PlacePrecision,
@@ -24,19 +25,6 @@ type Search =
   | { status: "loading" }
   | { status: "done"; results: Place[] }
   | { status: "error"; message: string };
-
-/** A segunda linha de um resultado: o que o nome sozinho não diz. */
-function detail(place: Place): string {
-  const parts =
-    place.precision === "point"
-      ? [place.district, place.city, place.state]
-      : [place.precision === "district" ? place.city : null, place.state];
-  return parts
-    .filter(
-      (part, i) => part && part !== place.name && parts.indexOf(part) === i,
-    )
-    .join(", ");
-}
 
 /**
  * Precisão, busca e resultados. A pessoa escolhe quanto o lugar revela antes
@@ -182,8 +170,10 @@ export function PlaceSearch({
                 onClick={() => onChoose(place)}
               >
                 <span className={styles.resultTitle}>{place.name}</span>
-                {detail(place) && (
-                  <span className={styles.resultDetail}>{detail(place)}</span>
+                {placeDetail(place) && (
+                  <span className={styles.resultDetail}>
+                    {placeDetail(place)}
+                  </span>
                 )}
               </button>
             </li>

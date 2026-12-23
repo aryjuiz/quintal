@@ -30,6 +30,8 @@ const withProps = (
   ],
 });
 
+// lang=default dá o nome local (em português no Brasil). O Photon público só
+// aceita default, de, en e fr: lang=pt responde 400 e derrubaria toda busca.
 test("city asks for layer=city, lang=default and limit=12, and returns at most 8", async () => {
   const fetchImpl = fake(city);
   const found = await searchPhoton("Paraty", "city", fetchImpl);
@@ -141,4 +143,33 @@ test("a body that is not a feature collection is a ServiceError", async () => {
   await expect(
     searchPhoton("x", "city", fake({ nope: 1 })),
   ).rejects.toBeInstanceOf(ServiceError);
+});
+
+test("two map objects that read the same in the list show once", async () => {
+  const found = await searchPhoton("Lapa", "district", fake(district));
+  const names = found.map((p) => p.name);
+  // Dois nós 拉巴 com a mesma cidade e o mesmo estado: um só.
+  expect(names.filter((n) => n === "拉巴")).toHaveLength(1);
+  // A Lapa do Rio e a de São Paulo se distinguem pela cidade: ficam as duas.
+  expect(names.filter((n) => n === "Lapa").length).toBeGreaterThanOrEqual(2);
+});
+
+test("cities with the same name stay apart by state, and collapse within one", async () => {
+  const twin = (state: string) => ({
+    features: [0, 1].map((i) => ({
+      ...city.features[i],
+      properties: {
+        ...city.features[i].properties,
+        name: "São Francisco",
+        state,
+      },
+    })),
+  });
+  const run = async (body: unknown) =>
+    (await searchPhoton("sao francisco", "city", fake(body))).length;
+  expect(await run(twin("Minas Gerais"))).toBe(1);
+  const apart = {
+    features: [twin("Minas Gerais").features[0], twin("Sergipe").features[1]],
+  };
+  expect(await run(apart)).toBe(2);
 });

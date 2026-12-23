@@ -37,3 +37,21 @@ export function placeLabel(place: Place): string {
   }
   return `${place.name}, ${place.city}`;
 }
+
+/**
+ * A segunda linha de um resultado de busca: o que o nome sozinho não diz.
+ * Nome e detalhe juntos são o que a pessoa lê para distinguir dois lugares.
+ */
+export function placeDetail(
+  place: Pick<Place, "precision" | "name" | "district" | "city" | "state">,
+): string {
+  const parts =
+    place.precision === "point"
+      ? [place.district, place.city, place.state]
+      : [place.precision === "district" ? place.city : null, place.state];
+  return parts
+    .filter(
+      (part, i) => part && part !== place.name && parts.indexOf(part) === i,
+    )
+    .join(", ");
+}
